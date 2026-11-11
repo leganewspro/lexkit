@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- A release workflow (`.github/workflows/release.yml`) that builds static Linux binaries for x86_64 and aarch64 on a `vX.Y.Z` tag and publishes
+  them with their SHA-256, and `docs/release.md` with the steps. It has not run yet: the first tag will be its first test.
+
 ## 0.7.0 - 2026-11-11
 
 ### Changed
