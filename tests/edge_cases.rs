@@ -1,0 +1,498 @@
+//! Edge cases from Annotation Specification v1, section 6.
+//!
+//! EC01-EC08 are complete titles with gold records in
+//! `tests/data/edge_cases.v1.jsonl`; `gold_records_match` compares the
+//! identity-bearing fields of each. EC09-EC20 use the fragments quoted in the
+//! spec, completed only where needed to form a title.
+
+use legal_titles::lexicon::Family;
+use legal_titles::model::{
+    AppliesTo, PartyRole, Record, ReferenceKind, Role, Scheme, Status, Sufficiency,
+};
+use legal_titles::{normalize, parse_title, Options};
+use serde_json::Value;
+
+fn parse(title: &str) -> Record {
+    parse_title(title, &Options::default())
+}
+
+fn raws(rec: &Record, act: usize) -> Vec<String> {
+    rec.acts[act]
+        .references
+        .iter()
+        .map(|r| r.m.raw.clone().unwrap())
+        .collect()
+}
+
+fn iso(rec: &Record, act: usize) -> Option<String> {
+    rec.acts[act].date.iso.clone()
+}
+
+fn subject(rec: &Record) -> (String, AppliesTo) {
+    let s = rec.subject.as_ref().expect("subject");
+    (s.m.raw.clone().unwrap(), s.applies_to)
+}
+
+fn sorted(mut v: Vec<&'static str>) -> Vec<&'static str> {
+    v.sort();
+    v
+}
+
+/// The fields `scripts/compare.py` scores, read from a JSON record.
+fn scored(r: &Value) -> Value {
+    let mention = |m: &Value| serde_json::json!([m["span"], m["status"]]);
+    let acts: Vec<Value> = r["acts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| {
+            let mut rel: Vec<Value> = a["relations"].as_array().cloned().unwrap_or_default();
+            rel.sort_by_key(|v| v.to_string());
+            serde_json::json!({
+                "role": a["role"],
+                "relations": rel,
+                "relation_span": a.get("relation_span").cloned().unwrap_or(Value::Null),
+                "type": [a["document_type"]["value"], mention(&a["document_type"])],
+                "date": [a["date"]["iso"], mention(&a["date"])],
+                "refs": a["references"].as_array().unwrap().iter().map(|x| serde_json::json!([
+                    mention(x), x["canonical"], x["kind"], x["scheme"],
+                    x.get("date").map(|d| d["iso"].clone()).unwrap_or(Value::Null)
+                ])).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    let mut flags: Vec<Value> = r["flags"].as_array().unwrap().clone();
+    flags.sort_by_key(|v| v.to_string());
+    let mut basis: Vec<Value> = r["identity"]["basis"].as_array().unwrap().clone();
+    basis.sort_by_key(|v| v.to_string());
+    let subject = r.get("subject").cloned().unwrap_or(Value::Null);
+    serde_json::json!({
+        "family": r["family"],
+        "jurisdiction": r["jurisdiction"]["value"],
+        "acts": acts,
+        "subject": if subject.is_null() { Value::Null } else { serde_json::json!([mention(&subject), subject["applies_to"]]) },
+        "flags": flags,
+        "basis": basis,
+        "sufficiency": r["identity"]["sufficiency"],
+    })
+}
+
+#[test]
+fn gold_records_match() {
+    let gold = include_str!("data/edge_cases.v1.jsonl");
+    for line in gold.lines().filter(|l| !l.trim().is_empty()) {
+        let g: Value = serde_json::from_str(line).unwrap();
+        let rec = parse(g["title"].as_str().unwrap());
+        let p = serde_json::to_value(&rec).unwrap();
+        assert_eq!(scored(&p), scored(&g), "record {}", g["record_id"]);
+    }
+}
+
+#[test]
+fn ec01_baseline_ordinance() {
+    let r = parse("Ordonnance n° 26/136 du 11 septembre 2026 portant institution, organisation et fonctionnement du comité d'organisation du dialogue national pour la paix, la cohésion et la refondation de la République démocratique du Congo");
+    assert_eq!(r.family, Family::Legislation);
+    assert_eq!(r.acts[0].document_type.value, Some("ordonnance"));
+    assert_eq!(r.acts[0].references[0].m.span, Some((14, 20)));
+    assert_eq!(r.acts[0].references[0].scheme, Scheme::Legislative);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2026-09-11"));
+    assert!(subject(&r).0.starts_with("institution, organisation"));
+    assert_eq!(r.identity.sufficiency, Sufficiency::Sufficient);
+    assert!(r.flags.is_empty());
+}
+
+#[test]
+fn ec02_number_starting_with_letters() {
+    let r = parse("Arrêté ministériel N° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroélectriques en République démocratique du Congo");
+    assert_eq!(r.acts[0].document_type.value, Some("arrete_ministeriel"));
+    assert_eq!(raws(&r, 0), vec!["CAB-M/RHE/ASM/257/2026"]);
+    assert_eq!(r.acts[0].references[0].scheme, Scheme::Administrative);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2026-09-16"));
+}
+
+#[test]
+fn ec03_two_numbers_two_dates() {
+    let r = parse("Arrêté interministériel n° 012/CAB/MIN-ETAT/UH/AGM/2026 du 19 août 2026 et n° 023/CAB/MIN/EN/AKM/2026 du 08 septembre 2026 portant numérisation du processus de délivrance de permis de construire en République démocratique du Congo");
+    let a = &r.acts[0];
+    assert_eq!(a.references.len(), 2);
+    assert_eq!(
+        a.references[0].date.as_ref().unwrap().iso.as_deref(),
+        Some("2026-08-19")
+    );
+    assert_eq!(
+        a.references[1].date.as_ref().unwrap().iso.as_deref(),
+        Some("2026-09-08")
+    );
+    assert_eq!(a.date.m.status, Status::Absent);
+    assert_eq!(sorted(r.flags.clone()), vec!["multi_date", "multi_number"]);
+    assert_eq!(r.acts.len(), 1, "no related act");
+}
+
+#[test]
+fn ec04_date_inside_number() {
+    let r = parse("Arrêté interministériel n°007/CAB/MIN.AT/JLB/06/2026 et n°085/MIN.FIN/16/06/2026 du 16 juin 2026 portant mise en place de l'Unité de Gestion du Programme multisectoriel de l'initiative intégrée de la Ville durable de Boma, « UGP-Ville durable Boma » en sigle");
+    assert_eq!(
+        raws(&r, 0),
+        vec!["007/CAB/MIN.AT/JLB/06/2026", "085/MIN.FIN/16/06/2026"]
+    );
+    assert_eq!(iso(&r, 0).as_deref(), Some("2026-06-16"));
+    assert!(r.acts[0].references.iter().all(|x| x.date.is_none()));
+    assert_eq!(
+        sorted(r.flags.clone()),
+        vec!["embedded_date_in_number", "multi_number", "sigle_clause"]
+    );
+    assert!(subject(&r).0.ends_with("en sigle"));
+}
+
+#[test]
+fn ec05_leading_zeros_and_lowercase() {
+    let r = parse("Arrêté interministériel n°0007/CAB/MINETAT/UH/AGM/2026 et n°118/CAB/MIN/AFF.FONC/ONM/jna/2026 du 08 juin 2026 portant réglementation sur les servitudes");
+    let c: Vec<_> = r.acts[0]
+        .references
+        .iter()
+        .map(|x| x.canonical.clone().unwrap())
+        .collect();
+    assert_eq!(
+        c,
+        vec![
+            "0007/CAB/MINETAT/UH/AGM/2026",
+            "118/CAB/MIN/AFF.FONC/ONM/JNA/2026"
+        ]
+    );
+    assert_eq!(
+        subject(&r),
+        (
+            "réglementation sur les servitudes".into(),
+            AppliesTo::Primary
+        )
+    );
+}
+
+#[test]
+fn ec06_amending_law() {
+    let r = parse("Loi n° 26/017 du 30 juin 2026 modifiant et complétant la loi n°17/001 du 08 février 2017 fixant les règles applicables à la sous-traitance dans le secteur privé");
+    assert_eq!(r.acts.len(), 2);
+    assert_eq!(raws(&r, 0), vec!["26/017"]);
+    let rel = &r.acts[1];
+    assert_eq!(rel.role, Role::Related);
+    assert_eq!(rel.spec_relations(), vec!["amends", "completes"]);
+    assert_eq!(rel.relation_span, Some((30, 53)));
+    assert_eq!(rel.document_type.m.span, Some((57, 60)));
+    assert_eq!(raws(&r, 1), vec!["17/001"]);
+    assert_eq!(iso(&r, 1).as_deref(), Some("2017-02-08"));
+    let s = r.subject.as_ref().unwrap();
+    assert_eq!(
+        (s.m.span, s.applies_to),
+        (Some((96, 160)), AppliesTo::Related)
+    );
+}
+
+#[test]
+fn ec07_withdrawing_act() {
+    let r = parse("Arrêté ministériel n° 040/CAB/MIN/EDD-NEC/MNN/PJ/dld/02/2026 du 06 mai 2026 rapportant l'Arrêté ministériel n° 026/CAB/MIN/EDD-NEC/MNN/TBK/BIM/pkm/03/2026 du 16 avril 2026 portant mise en œuvre, encadrement institutionnel, suivi, évaluation et contrôle du programme de gestion des déchets des équipements électriques, et pneumatiques, en sigle PGDEEEP, et portant création du comité de suivi d'évaluation et de contrôle du PGDEEEP");
+    assert_eq!(raws(&r, 0), vec!["040/CAB/MIN/EDD-NEC/MNN/PJ/dld/02/2026"]);
+    assert_eq!(r.acts[1].spec_relations(), vec!["withdraws"]);
+    assert_eq!(r.acts[1].relations[0].relation_type, "repeals");
+    assert_eq!(r.acts[1].document_type.value, Some("arrete_ministeriel"));
+    assert_eq!(iso(&r, 1).as_deref(), Some("2026-04-16"));
+    let (s, applies) = subject(&r);
+    assert!(s.starts_with("mise en œuvre") && s.ends_with("du PGDEEEP"));
+    assert_eq!(applies, AppliesTo::Related);
+}
+
+#[test]
+fn ec08_typographic_variant_has_the_same_identity_key_as_ec02() {
+    let a = parse("Arrêté ministériel N° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroélectriques en République démocratique du Congo");
+    let b = parse("ARRETE ministeriel n° CAB-M/RHE/ASM/257/2026 du 16 Septembre 2026 portant cartographie des sites hydroelectriques en RDC");
+    let (na, nb) = (normalize(&a), normalize(&b));
+    assert!(na.key.is_some());
+    assert_eq!(na.key, nb.key);
+    assert_eq!(na.fingerprint, nb.fingerprint);
+    assert_eq!(b.acts[0].document_type.m.status, Status::Clear);
+}
+
+#[test]
+fn ec09_bare_number_with_suffix() {
+    let r =
+        parse("Décret 24/08B modifiant le décret 13/056 portant statut des mandataires publics");
+    assert_eq!(raws(&r, 0), vec!["24/08B"]);
+    assert_eq!(raws(&r, 1), vec!["13/056"]);
+    assert_eq!(r.acts[1].spec_relations(), vec!["amends"]);
+    assert_eq!(subject(&r).1, AppliesTo::Related);
+}
+
+#[test]
+fn ec10_title_date_is_used_not_csv_date() {
+    let opts = Options {
+        csv_date: Some("2000-03-24".into()),
+        ..Options::default()
+    };
+    let r = parse_title("Instruction n° 44 du 24 mars 2020", &opts);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2020-03-24"));
+    assert_eq!(r.source.csv_date.as_deref(), Some("2000-03-24"));
+}
+
+#[test]
+fn ec11_year_inside_number_is_not_the_date() {
+    let r = parse("Arrêté ministériel n° 12/CAB.MIN/TPS/115/2005 du 26 octobre 2005");
+    assert_eq!(raws(&r, 0), vec!["12/CAB.MIN/TPS/115/2005"]);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2005-10-26"));
+}
+
+#[test]
+fn ec12_prefix_spacing_and_suffix_variants() {
+    for (title, canonical) in [
+        ("Décret n°24/003 du 3 mars 2024", "24/003"),
+        ("Décret N°002 du 3 mars 2024", "002"),
+        ("Décret nº24/020 du 3 mars 2024", "24/020"),
+        ("Décret no002 du 3 mars 2024", "002"),
+        ("Décret n °21 du 3 mars 2024", "21"),
+        (
+            "Arrêté ministériel n° 001 /CAB/MIN/2024 du 3 mars 2024",
+            "001/CAB/MIN/2024",
+        ),
+        (
+            "Arrêté ministériel n° 189 / CAB/MIN/2024 du 3 mars 2024",
+            "189/CAB/MIN/2024",
+        ),
+        ("Décret n° 23/14b du 3 mars 2024", "23/14B"),
+        ("Décret n° 23/14 B du 3 mars 2024", "23/14B"),
+        ("Arrêté ministériel n° 083 bis du 3 mars 2024", "083BIS"),
+    ] {
+        let r = parse(title);
+        assert_eq!(
+            r.acts[0].references[0].canonical.as_deref(),
+            Some(canonical),
+            "{title}"
+        );
+        let raw = r.acts[0].references[0].m.raw.clone().unwrap();
+        assert!(
+            !raw.starts_with('n') && !raw.starts_with('N'),
+            "{title}: span excludes the prefix"
+        );
+    }
+}
+
+#[test]
+fn ec13_to_ec15_ocr_suspects_are_not_repaired() {
+    for (title, raw) in [
+        (
+            "Arrêté ministériel N° 03%/CAB/ME/MIN/I&GS/2024 du 12 mars 2024",
+            "03%/CAB/ME/MIN/I&GS/2024",
+        ),
+        (
+            "Arrêté ministériel N° 0.13/CAB/MIN/FINANCES/2024 du 12 mars 2024",
+            "0.13/CAB/MIN/FINANCES/2024",
+        ),
+        (
+            "Arrêté ministériel N°251CAB/VPM/MININTERSEDECAC/2024 du 12 mars 2024",
+            "251CAB/VPM/MININTERSEDECAC/2024",
+        ),
+    ] {
+        let r = parse(title);
+        let x = &r.acts[0].references[0];
+        assert_eq!(x.m.raw.as_deref(), Some(raw));
+        assert_eq!(x.canonical.as_deref(), Some(raw));
+        assert_eq!(x.m.status, Status::OcrSuspected);
+        assert!(r.has_flag("malformed_reference"));
+    }
+}
+
+#[test]
+fn ec16_ccja_decision_after_parties() {
+    let r = parse("CCJA : Société X c/ Société Y, Arrêt n°046/2023 du 09 mars 2023");
+    assert_eq!(r.family, Family::Judicial);
+    assert_eq!(r.jurisdiction.value, Some("OHADA"));
+    assert_eq!(r.court.as_ref().unwrap().raw.as_deref(), Some("CCJA"));
+    assert_eq!(raws(&r, 0), vec!["046/2023"]);
+    assert_eq!(r.acts[0].references[0].scheme, Scheme::Judicial);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2023-03-09"));
+    let names: Vec<_> = r
+        .parties
+        .iter()
+        .map(|p| (p.m.raw.clone().unwrap(), p.party_role))
+        .collect();
+    assert_eq!(
+        names,
+        vec![
+            ("Société X".into(), PartyRole::Claimant),
+            ("Société Y".into(), PartyRole::Respondent)
+        ]
+    );
+    assert_eq!(r.identity.sufficiency, Sufficiency::Sufficient);
+}
+
+#[test]
+fn ec17_case_number_only_is_partial() {
+    let r = parse("Cour constitutionnelle : R.const. 2245");
+    assert_eq!(r.acts[0].references[0].kind, ReferenceKind::CaseNumber);
+    assert_eq!(raws(&r, 0), vec!["R.const. 2245"]);
+    assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
+}
+
+#[test]
+fn ec18_avenant_and_parent_contract() {
+    let r = parse("Avenant n°1 au contrat de partage de production n°010/11");
+    assert_eq!(r.acts[0].references[0].kind, ReferenceKind::SequenceNumber);
+    assert_eq!(r.acts[1].document_type.value, Some("contrat"));
+    assert_eq!(raws(&r, 1), vec!["010/11"]);
+    assert_eq!(r.acts[1].spec_relations(), vec!["amends"]);
+    assert!(r.identity.basis.contains(&"parent_contract"));
+    assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
+}
+
+#[test]
+fn ec19_protocol_parties() {
+    let r = parse("Protocole d'accord entre la RDC et Jin Cheng Mining Limited");
+    assert_eq!(r.acts[0].document_type.value, Some("protocole_accord"));
+    let names: Vec<_> = r.parties.iter().map(|p| p.m.raw.clone().unwrap()).collect();
+    assert_eq!(names, vec!["la RDC", "Jin Cheng Mining Limited"]);
+    assert!(r.subject.is_none());
+    assert!(r.has_flag("no_number") && r.has_flag("no_date"));
+    assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
+}
+
+#[test]
+fn ec20_constitution() {
+    let r = parse("Constitution du 18 février 2006");
+    assert_eq!(r.family, Family::Unnumbered);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2006-02-18"));
+    assert!(r.has_flag("no_number"));
+    assert_eq!(r.identity.sufficiency, Sufficiency::Sufficient);
+}
+
+#[test]
+fn g8_primary_subject_stops_before_operator() {
+    let r = parse("Décret n° 24/13 du 14 octobre 2024 portant statut des mandataires publics et abrogeant le décret n° 13/056 du 21 octobre 2013");
+    assert_eq!(
+        subject(&r),
+        ("statut des mandataires publics".into(), AppliesTo::Primary)
+    );
+    assert_eq!(r.acts[1].spec_relations(), vec!["repeals"]);
+    assert_eq!(iso(&r, 1).as_deref(), Some("2013-10-21"));
+}
+
+#[test]
+fn platform_rewritten_judicial_titles() {
+    let opts = Options {
+        court: Some("Cour Commune de Justice et d'Arbitrage".into()),
+        work_kind: Some("case-law".into()),
+        ..Options::default()
+    };
+    let r = parse_title(
+        "KINDO MOUMOUNI C/ Jean Claude MIANET -Arrêt N° 292/2020 du 1er octobre 2020",
+        &opts,
+    );
+    assert_eq!(r.family, Family::Judicial);
+    assert_eq!(r.jurisdiction.value, Some("OHADA"));
+    assert_eq!(r.court.as_ref().unwrap().status, Status::Inferred);
+    assert_eq!(raws(&r, 0), vec!["292/2020"]);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2020-10-01"));
+    assert_eq!(r.parties.len(), 2);
+    assert_eq!(r.identity.sufficiency, Sufficiency::Sufficient);
+
+    let r = parse_title(
+        "Arrêt Rôle Constitutionnel 1699 du 15 mars 2022 : demande en inconstitutionnalité",
+        &Options {
+            court: Some("Cour constitutionnelle".into()),
+            ..Options::default()
+        },
+    );
+    assert_eq!(r.acts[0].references[0].kind, ReferenceKind::CaseNumber);
+    assert_eq!(raws(&r, 0), vec!["Rôle Constitutionnel 1699"]);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2022-03-15"));
+    assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
+}
+
+#[test]
+fn canonical_titles_rewrite_the_head_only() {
+    let r = parse("ARRETE ministeriel n°  CAB-M/RHE/ASM/257/2026 du 16 Septembre 2026 portant cartographie des sites");
+    assert_eq!(
+        normalize(&r).canonical_title,
+        "Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites"
+    );
+}
+
+#[test]
+fn unparseable_titles_are_flagged_not_guessed() {
+    let r = parse("Texte sans structure reconnue");
+    assert!(r.has_flag("unparseable") && r.has_flag("needs_adjudication"));
+    assert!(r.acts.is_empty());
+}
+
+#[test]
+fn spans_always_reproduce_raw_text() {
+    let titles = [
+        "Arrêté interministériel n°007/CAB/MIN.AT/JLB/06/2026 et n°085/MIN.FIN/16/06/2026 du 16 juin 2026 portant mise en place « UGP » en sigle",
+        "Loi n° 26/017 du 30 juin 2026 modifiant et complétant la loi n°17/001 du 08 février 2017 fixant les règles",
+        "Protocole d'accord entre la RDC et Jin Cheng Mining Limited",
+        "CCJA : Société X c/ Société Y, Arrêt n°046/2023 du 09 mars 2023",
+    ];
+    for title in titles {
+        let r = parse(title);
+        let chars: Vec<char> = title.chars().collect();
+        let check = |span: Option<(usize, usize)>, raw: &Option<String>| {
+            if let (Some((s, e)), Some(raw)) = (span, raw) {
+                assert_eq!(&chars[s..e].iter().collect::<String>(), raw);
+            }
+        };
+        for a in &r.acts {
+            check(a.document_type.m.span, &a.document_type.m.raw);
+            check(a.date.m.span, &a.date.m.raw);
+            for x in &a.references {
+                check(x.m.span, &x.m.raw);
+            }
+        }
+        if let Some(s) = &r.subject {
+            check(s.m.span, &s.m.raw);
+        }
+        for p in &r.parties {
+            check(p.m.span, &p.m.raw);
+        }
+    }
+}
+
+#[test]
+fn citations_named_after_tel_que_describe_the_cited_act() {
+    use legal_titles::{scan, Statement};
+    let c = scan(
+        "Loi n° 18-006 du 27 juin 2018 modifiant et complétant la loi 06-006 du 9 mars 2006 portant organisation des élections, telle que modifiée et complétée par la loi 15-001 du 12 février 2015 et la loi 17-013 du 24 décembre 2017",
+        Statement::Title,
+    );
+    assert_eq!(c.len(), 4);
+    assert_eq!(c[1].relation.as_ref().unwrap().relation_type, "amends");
+    assert!(c[2].relation.is_none() && c[3].relation.is_none());
+}
+
+#[test]
+fn corpus_shapes_found_in_the_platform_works() {
+    let r = parse("Arrêté interministériel n°012/CAB/MIN/PF/2022, n°200/CAB/MIN/AFF.FONC/2022,n°00058/CAB/MIN/TCD/2022 et n°145/CAB/MIN/FINANCES/2022 du 16 novembre 2022 portant x");
+    assert_eq!(r.acts[0].references.len(), 4);
+    assert_eq!(iso(&r, 0).as_deref(), Some("2022-11-16"));
+
+    let r = parse("Arrêté interministériel n° CAB/MIN/PTNTIC/EON/JA/006/2018 et CAB/MIN/FINANCES/2018/015 du 15 février 2018 portant fixation des taux");
+    assert_eq!(
+        raws(&r, 0),
+        vec![
+            "CAB/MIN/PTNTIC/EON/JA/006/2018",
+            "CAB/MIN/FINANCES/2018/015"
+        ]
+    );
+
+    let r = parse("Décret n° 068/2003 3 avril 2003 portant statuts du cadastre minier");
+    assert_eq!(iso(&r, 0).as_deref(), Some("2003-04-03"));
+
+    let r =
+        parse("Ordonnance d’organisation judiciaire n° 23/054 du 29 avril 2023 portant nomination");
+    assert_eq!(raws(&r, 0), vec!["23/054"]);
+
+    let r = parse("Edit n°007/AP/EQ/2022 du 28 novembre 2022 portant création d'un fonds");
+    assert_eq!(normalize(&r).work_type, Some("edict"));
+
+    let r = parse_title(
+        "Antoine YALANZELE D’ANGOUALI C/ Union Gabonaise de Banque (UGB) Arrêt N° 332/2020 du 22 octobre 2020",
+        &Options { court: Some("Cour Commune de Justice et d'Arbitrage".into()), ..Options::default() },
+    );
+    assert_eq!(raws(&r, 0), vec!["332/2020"]);
+    assert_eq!(r.parties.len(), 2);
+}

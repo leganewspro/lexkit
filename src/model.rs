@@ -1,0 +1,344 @@
+//! Record types of Annotation Specification v1 and their JSON form.
+//!
+//! The JSON written by serde is the record of section 3 and validates against
+//! `schema/annotation.schema.v1.json`. Fields that only serve the crate
+//! (platform keys, where the primary zone ends) are skipped on output, since
+//! the schema refuses unknown properties.
+
+use serde::{Serialize, Serializer};
+
+use crate::lexicon::Family;
+use crate::text::Text;
+
+/// `[start, end)` in code points of the title.
+pub type Span = (usize, usize);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Status {
+    Clear,
+    Inferred,
+    Ambiguous,
+    OcrSuspected,
+    Unknown,
+    Absent,
+}
+
+fn span_json<S: Serializer>(span: &Option<Span>, s: S) -> Result<S::Ok, S::Error> {
+    match span {
+        Some((a, b)) => [a, b].serialize(s),
+        None => s.serialize_none(),
+    }
+}
+
+/// A piece of the title: where it is, what it says, how sure we are.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Mention {
+    #[serde(serialize_with = "span_json")]
+    pub span: Option<Span>,
+    pub raw: Option<String>,
+    pub status: Status,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+impl Mention {
+    pub fn at(t: &Text, s: usize, e: usize, status: Status) -> Self {
+        Mention {
+            span: Some((s, e)),
+            raw: Some(t.slice(s, e)),
+            status,
+            note: None,
+        }
+    }
+
+    pub fn clear(t: &Text, s: usize, e: usize) -> Self {
+        Self::at(t, s, e, Status::Clear)
+    }
+
+    pub fn missing(status: Status, note: &str) -> Self {
+        Mention {
+            span: None,
+            raw: None,
+            status,
+            note: Some(note.to_string()),
+        }
+    }
+
+    pub fn with_note(mut self, note: &str) -> Self {
+        self.note = Some(note.to_string());
+        self
+    }
+
+    pub fn start(&self) -> Option<usize> {
+        self.span.map(|s| s.0)
+    }
+
+    pub fn end(&self) -> Option<usize> {
+        self.span.map(|s| s.1)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Precision {
+    Day,
+    Month,
+    Year,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DateMention {
+    #[serde(flatten)]
+    pub m: Mention,
+    pub iso: Option<String>,
+    pub precision: Option<Precision>,
+}
+
+impl DateMention {
+    pub fn absent(note: &str) -> Self {
+        DateMention {
+            m: Mention::missing(Status::Absent, note),
+            iso: None,
+            precision: None,
+        }
+    }
+
+    /// The ISO date when it is a full day the title states clearly.
+    pub fn day(&self) -> Option<&str> {
+        (self.precision == Some(Precision::Day) && self.m.status == Status::Clear)
+            .then_some(self.iso.as_deref())
+            .flatten()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ReferenceKind {
+    Number,
+    CaseNumber,
+    SequenceNumber,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Scheme {
+    Legislative,
+    Administrative,
+    Judicial,
+    Historical,
+    Other,
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Reference {
+    #[serde(flatten)]
+    pub m: Mention,
+    pub kind: ReferenceKind,
+    pub scheme: Scheme,
+    pub canonical: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<DateMention>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DocType {
+    #[serde(flatten)]
+    pub m: Mention,
+    pub value: Option<&'static str>,
+    /// Platform Work Type key, kept for normalisation, not in the record.
+    #[serde(skip)]
+    pub work_type: Option<&'static str>,
+    #[serde(skip)]
+    pub family: Family,
+}
+
+impl DocType {
+    pub fn unknown() -> Self {
+        DocType {
+            m: Mention::missing(Status::Unknown, "No document type recognised"),
+            value: None,
+            work_type: None,
+            family: Family::Unknown,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Role {
+    Primary,
+    Related,
+}
+
+/// What the primary act does to a related act, in both vocabularies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Relation {
+    /// Value of the specification's `relations` list.
+    pub spec: &'static str,
+    /// Relation Type of the platform.
+    pub relation_type: &'static str,
+}
+
+fn relations_json<S: Serializer>(rels: &[Relation], s: S) -> Result<S::Ok, S::Error> {
+    let v: Vec<&str> = rels.iter().map(|r| r.spec).collect();
+    v.serialize(s)
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Act {
+    pub act_id: String,
+    pub role: Role,
+    #[serde(
+        serialize_with = "relations_json",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub relations: Vec<Relation>,
+    #[serde(serialize_with = "span_json", skip_serializing_if = "Option::is_none")]
+    pub relation_span: Option<Span>,
+    pub document_type: DocType,
+    pub references: Vec<Reference>,
+    pub date: DateMention,
+}
+
+impl Act {
+    pub fn spec_relations(&self) -> Vec<&'static str> {
+        self.relations.iter().map(|r| r.spec).collect()
+    }
+
+    /// Canonical forms of the act's `number` references, in title order.
+    pub fn numbers(&self) -> Vec<&str> {
+        self.references
+            .iter()
+            .filter(|r| r.kind == ReferenceKind::Number)
+            .filter_map(|r| r.canonical.as_deref())
+            .collect()
+    }
+
+    /// The act's day: its own date, or the only date its numbers carry.
+    pub fn day(&self) -> Option<&str> {
+        self.date.day().or_else(|| {
+            let mut days = self
+                .references
+                .iter()
+                .filter_map(|r| r.date.as_ref().and_then(DateMention::day));
+            let first = days.next()?;
+            days.all(|d| d == first).then_some(first)
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppliesTo {
+    Primary,
+    Related,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Subject {
+    #[serde(flatten)]
+    pub m: Mention,
+    pub applies_to: AppliesTo,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Jurisdiction {
+    pub value: Option<&'static str>,
+    pub status: Status,
+    #[serde(serialize_with = "span_json")]
+    pub span: Option<Span>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PartyRole {
+    Claimant,
+    Respondent,
+    Signatory,
+    Other,
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Party {
+    #[serde(flatten)]
+    pub m: Mention,
+    pub party_role: PartyRole,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Sufficiency {
+    Sufficient,
+    Partial,
+    Insufficient,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Identity {
+    pub basis: Vec<&'static str>,
+    pub sufficiency: Sufficiency,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Origin {
+    CorpusRow,
+    UserSupplied,
+    Constructed,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Source {
+    pub dataset: String,
+    pub origin: Origin,
+    pub row: Option<u64>,
+    pub csv_date: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Annotation {
+    pub annotator: String,
+    pub review_status: &'static str,
+}
+
+/// One title, annotated (specification, section 3).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Record {
+    pub spec_version: &'static str,
+    pub record_id: String,
+    pub source: Source,
+    pub title: String,
+    pub family: Family,
+    pub jurisdiction: Jurisdiction,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub court: Option<Mention>,
+    pub acts: Vec<Act>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub parties: Vec<Party>,
+    pub identity: Identity,
+    pub flags: Vec<&'static str>,
+    pub annotation: Annotation,
+    /// Where the identification of the primary act ends: the rest of the
+    /// title is operators, cited acts and the subject.
+    #[serde(skip)]
+    pub head_end: usize,
+}
+
+impl Record {
+    pub fn primary(&self) -> Option<&Act> {
+        self.acts.iter().find(|a| a.role == Role::Primary)
+    }
+
+    pub fn related(&self) -> impl Iterator<Item = &Act> {
+        self.acts.iter().filter(|a| a.role == Role::Related)
+    }
+
+    pub fn has_flag(&self, f: &str) -> bool {
+        self.flags.contains(&f)
+    }
+}

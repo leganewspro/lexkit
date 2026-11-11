@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/drc-legal-title/annotation.schema.v1.json",
+  "title": "DRC legal title annotation record, spec v1",
+  "description": "One JSON object per line (JSONL). All spans are [start, end) offsets in Unicode code points of the unmodified `title` string.",
+  "type": "object",
+  "required": ["spec_version", "record_id", "source", "title", "family", "jurisdiction", "acts", "identity", "flags", "annotation"],
+  "unevaluatedProperties": false,
+  "properties": {
+    "spec_version": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "record_id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+    "source": {
+      "type": "object",
+      "required": ["dataset", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "dataset": { "type": "string" },
+        "origin": { "enum": ["corpus_row", "user_supplied", "constructed"] },
+        "row": { "type": ["integer", "null"], "minimum": 1 },
+        "csv_date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "family": { "enum": ["legislation", "administrative", "judicial", "agreement", "unnumbered", "other", "unknown"] },
+    "jurisdiction": {
+      "type": "object",
+      "required": ["value", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["string", "null"], "pattern": "^(CD|CD-[A-Z0-9]{2,5}|OHADA|INTL)$" },
+        "status": { "$ref": "#/$defs/status" },
+        "span": { "$ref": "#/$defs/span_or_null" },
+        "note": { "type": "string" }
+      }
+    },
+    "court": { "$ref": "#/$defs/mention" },
+    "acts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/act" }
+    },
+    "subject": {
+      "allOf": [
+        { "$ref": "#/$defs/mention" },
+        {
+          "type": "object",
+          "properties": { "applies_to": { "enum": ["primary", "related"] } }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "parties": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/mention" },
+          {
+            "type": "object",
+            "properties": { "party_role": { "enum": ["claimant", "respondent", "signatory", "other", "unknown"] } }
+          }
+        ],
+        "unevaluatedProperties": false
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["basis", "sufficiency"],
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["type", "number", "date", "jurisdiction", "court", "parties", "case_number", "parent_contract", "sequence_number", "name"] }
+        },
+        "sufficiency": { "enum": ["sufficient", "partial", "insufficient"] },
+        "note": { "type": "string" }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "multi_number", "multi_date", "embedded_date_in_number", "cites_other_acts",
+          "no_number", "no_date", "malformed_reference", "ocr_noise", "truncated_title",
+          "consolidated_mention", "republication_mention", "corrigendum_mention",
+          "sigle_clause", "unparseable", "needs_adjudication"
+        ]
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "required": ["annotator", "review_status"],
+      "additionalProperties": false,
+      "properties": {
+        "annotator": { "type": "string" },
+        "annotated_at": { "type": "string", "format": "date-time" },
+        "review_status": { "enum": ["draft", "reviewed", "adjudicated"] },
+        "notes": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["flags"],
+        "properties": { "flags": { "contains": { "const": "unparseable" } } }
+      },
+      "else": {
+        "properties": {
+          "acts": {
+            "minItems": 1,
+            "contains": { "required": ["role"], "properties": { "role": { "const": "primary" } } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "span": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "span_or_null": {
+      "oneOf": [{ "$ref": "#/$defs/span" }, { "type": "null" }]
+    },
+    "status": {
+      "enum": ["clear", "inferred", "ambiguous", "ocr_suspected", "unknown", "absent"]
+    },
+    "mention": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "span": { "$ref": "#/$defs/span_or_null" },
+        "raw": { "type": ["string", "null"] },
+        "status": { "$ref": "#/$defs/status" },
+        "note": { "type": "string" }
+      },
+      "if": {
+        "properties": { "status": { "enum": ["clear", "ocr_suspected"] } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["span", "raw"],
+        "properties": { "span": { "$ref": "#/$defs/span" }, "raw": { "type": "string" } }
+      }
+    },
+    "date": {
+      "allOf": [
+        { "$ref": "#/$defs/mention" },
+        {
+          "type": "object",
+          "properties": {
+            "iso": { "type": ["string", "null"], "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$" },
+            "precision": { "enum": ["day", "month", "year", null] }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "document_type": {
+      "allOf": [
+        { "$ref": "#/$defs/mention" },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "loi", "loi_organique", "ordonnance_loi", "ordonnance", "decret_loi", "decret",
+                "arrete_ministeriel", "arrete_interministeriel", "arrete_provincial",
+                "instruction", "circulaire", "decision", "arret", "jugement", "avis",
+                "constitution", "accord", "convention", "protocole_accord", "contrat", "avenant",
+                "other", null
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "reference": {
+      "allOf": [
+        { "$ref": "#/$defs/mention" },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["number", "case_number", "sequence_number"] },
+            "scheme": { "enum": ["legislative", "administrative", "judicial", "historical", "other", "unknown"] },
+            "canonical": { "type": ["string", "null"] },
+            "date": { "$ref": "#/$defs/date" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "act": {
+      "type": "object",
+      "required": ["act_id", "role", "document_type", "references", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "act_id": { "type": "string", "pattern": "^a[0-9]+$" },
+        "role": { "enum": ["primary", "related"] },
+        "relations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["amends", "completes", "repeals", "withdraws", "extends", "implements", "cites", "other"] }
+        },
+        "relation_span": { "$ref": "#/$defs/span_or_null" },
+        "document_type": { "$ref": "#/$defs/document_type" },
+        "references": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
+        "date": { "$ref": "#/$defs/date" }
+      },
+      "if": { "properties": { "role": { "const": "related" } }, "required": ["role"] },
+      "then": { "required": ["relations"], "properties": { "relations": { "minItems": 1 } } }
+    }
+  }
+}
