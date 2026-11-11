@@ -24,6 +24,16 @@
 
 ### Fixed
 
+- Citation detection, measured on the citation gold set (relation accuracy 0.80 to 1.00, recall 0.96 to 1.00):
+  - plural kinds name one joint act (« les Arrêtés interministériels n° … et n° … »); with no number or date, a plural
+    kind is a common noun (« portant approbation des décisions de l'assemblée générale »);
+  - a date after the name of an act is read (« la Convention du caissier de l'État du 20 janvier 2004 »);
+  - passive phrases (« … sont abrogées », « Sont abrogées l'Ordonnance … », « est modifié comme suit ») act on the act
+    named before them in the clause, or after them when the clause opens with them;
+  - a phrase after « tel(le)(s) que » with no act named before it no longer speaks for this text, so « Vu tel que
+    modifié … le décret … » stays `based-on`;
+  - an outgoing scope must be attached to the cited act (« les articles 3 et 4 du Décret », « l'annexe I à l'arrêté »),
+    and an incoming one must be a unit of this text before the phrase (« Article 13. - Modifié par »).
 - A number that ends with a slash (`005/CAB/MIN-FP/MEL/ du …`) no longer takes the next word. 16 corpus numbers lose a
   trailing « du », with their canonical form and fingerprint.
 

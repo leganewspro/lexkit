@@ -33,6 +33,11 @@ pub struct RelationPhrase {
     pub direction: Direction,
     #[serde(skip)]
     pub participial: bool,
+    /// A passive phrase (« … sont abrogées », « est modifié comme suit »): this
+    /// text acts on the act named before it in the clause, or after it when
+    /// the clause opens with the phrase (« Sont abrogées l'Ordonnance … »).
+    #[serde(skip)]
+    pub passive: bool,
     pub span: Span,
     pub raw: String,
 }
@@ -47,6 +52,7 @@ struct Entry {
     relation_type: &'static str,
     direction: Direction,
     participial: bool,
+    passive: bool,
 }
 
 fn catalogue() -> &'static [Entry] {
@@ -80,15 +86,30 @@ fn catalogue() -> &'static [Entry] {
             (r"\bvu\b".into(), "based-on", Outgoing, false),
             (format!(r"\bsur\s+(?:la\s+)?base\s+{OF}|\bsur\s+le\s+fondement\s+{OF}|\bfondee?\s+sur\b|\ben\s+vertu\s+{OF}|\bconformement\s+(?:a|au|aux)\b|\baux\s+termes\s+{OF}"), "based-on", Outgoing, true),
         ];
+        // Passive voice of this text's own operations. Followed by « par », the
+        // same words are incoming (« sont abrogées par le décret … »), and are skipped here.
+        let passive: Vec<(String, &'static str)> = vec![
+            (r"\b(?:est|sont)\s+(?:(?:ainsi|donc|egalement|expressement)\s+)?(?:abrog|rapport|annul|retir|supprim)ee?s?\b".into(), "repeals"),
+            (format!(r"\b(?:est|sont)\s+(?:(?:ainsi|donc|egalement)\s+)?{AMEND}(?:\s*(?:,|et)\s*{AMEND})*\b"), "amends"),
+            (r"\b(?:est|sont)\s+(?:(?:ainsi|donc|egalement)\s+)?(?:remplac|substitu)ee?s?\b".into(), "replaces"),
+        ];
+        let entry = |p: &str, relation_type, direction, participial, passive| Entry {
+            regex: Regex::new(&format!("(?i){p}")).expect("relation phrase pattern"),
+            relation_type,
+            direction,
+            participial,
+            passive,
+        };
         rows.into_iter()
-            .map(|(p, relation_type, direction, participial)| Entry {
-                regex: Regex::new(&format!("(?i){p}")).expect("relation phrase pattern"),
-                relation_type,
-                direction,
-                participial,
-            })
+            .map(|(p, relation_type, direction, participial)| entry(&p, relation_type, direction, participial, false))
+            .chain(passive.into_iter().map(|(p, relation_type)| entry(&p, relation_type, Outgoing, false, true)))
             .collect()
     })
+}
+
+fn followed_by_par() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(&format!(r"^\s+(?:{ADVERB}\s+)*par\b")).expect("par pattern"))
 }
 
 /// Every relation phrase of `t`, without overlaps (the earliest, then the longest, wins),
@@ -98,11 +119,15 @@ pub fn relation_phrases(t: &Text) -> Vec<RelationPhrase> {
     let mut found: Vec<RelationPhrase> = Vec::new();
     for e in catalogue() {
         for m in e.regex.find_iter(&folded) {
+            if e.passive && followed_by_par().is_match(&folded[m.end()..]) {
+                continue;
+            }
             let (s, end) = (map[m.start()], map[m.end()]);
             found.push(RelationPhrase {
                 relation_type: e.relation_type,
                 direction: e.direction,
                 participial: e.participial,
+                passive: e.passive,
                 span: (s, end),
                 raw: t.slice(s, end),
             });

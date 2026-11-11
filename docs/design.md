@@ -69,9 +69,14 @@ text ─┬─ reference ─┐
   decision named after the parties, a roll, the parties.
 - `identity` holds the sufficiency rule of section 2 and builds `Normalized`. The fingerprint matches
   `IdentifiedWork::fingerprintOf` exactly, so the platform can look an act up with it.
-- `relation_phrase` is the platform's `RelationInductionCatalogue`, rewritten for folded text. `citation` attaches a
-  phrase to the acts after it, under the platform's rules: a finite verb and « Vu » speak about this text, a participle
-  only before another text is named, and a phrase after « tel(le)(s) que » describes the text named before it.
+- `relation_phrase` is the platform's `RelationInductionCatalogue`, rewritten for folded text, plus the passive voice
+  of this text's own operations (« … sont abrogées », « est modifié comme suit »). `citation` attaches a phrase to the
+  acts after it, under the platform's rules: a finite verb and « Vu » speak about this text, a participle only before
+  another text is named, and a phrase after « tel(le)(s) que » describes the text named before it, or, when none is,
+  leaves the reach of the phrase before it. A passive phrase acts on the acts named before it in its clause. A scope
+  makes an outgoing effect partial only when it is attached to the cited act (« les articles 3 et 4 du Décret »,
+  « l'annexe I à l'arrêté »), and an incoming one only when it is a unit of this text before the phrase
+  (« Article 13. - Modifié par »).
 - `index` resolves a citation by fingerprint, then by Work Type, then gives up. A joint act cited by one of its
   numbers is found through that number.
 

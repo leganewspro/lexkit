@@ -7,8 +7,8 @@
 
 use crate::date::{ambiguous, parse_dated_by};
 use crate::lexicon::{
-    DocumentKind, Family, Operator, ABBREVIATED_KINDS, BARE_ORDER, DETERMINERS, JUDICIAL_KINDS,
-    NORMATIVE_KINDS, OPERATORS,
+    DocumentKind, Family, Operator, ABBREVIATED_KINDS, BARE_ORDER, DETERMINERS, INTRODUCERS,
+    JUDICIAL_KINDS, NORMATIVE_KINDS, OPERATORS,
 };
 use crate::model::*;
 use crate::reference::{build, prefix_at, read_reference};
@@ -27,7 +27,18 @@ fn doc_type(t: &Text, s: usize, e: usize, k: &DocumentKind) -> DocType {
         value: Some(k.spec),
         work_type: Some(k.work_type),
         family: k.family,
+        plural: !k.words.is_empty() && t.match_phrase(s, k.words) != Some(e),
     }
+}
+
+/// The words of a kind at `p`, singular or plural: « les Arrêtés
+/// interministériels n° … » names one joint act like « l'Arrêté interministériel ».
+fn match_kind_words(t: &Text, p: usize, words: &[&str]) -> Option<usize> {
+    let ws = t.words_from(p, words.len());
+    let fits = |w: &str, k: &str| w == k || (k.len() > 2 && w.strip_suffix('s') == Some(k));
+    (ws.len() == words.len() && ws.iter().zip(words).all(|(w, k)| fits(&w.folded, k)))
+        .then(|| ws.last().map(|w| w.end))
+        .flatten()
 }
 
 /// The kind of act named at `p`, if any.
@@ -50,7 +61,7 @@ pub fn match_type(t: &Text, p: usize, ctx: KindContext) -> Option<DocType> {
     };
     // The longest phrase wins: `loi de finances rectificative` over `loi de finances`.
     let longest = candidates
-        .filter_map(|k| t.match_phrase(p, k.words).map(|e| (e, k)))
+        .filter_map(|k| match_kind_words(t, p, k.words).map(|e| (e, k)))
         .max_by_key(|(e, _)| *e);
     if let Some((e, k)) = longest {
         return Some(doc_type(t, p, e, k));
@@ -290,6 +301,9 @@ pub fn read_named_act(t: &Text, p: usize) -> Option<(Option<DocType>, Zone)> {
     let dt = match_type(t, p, KindContext::Normative);
     let type_end = dt.as_ref().and_then(|d| d.m.end()).unwrap_or(p);
     let zone = parse_zone(t, type_end);
+    // A plural kind with no number or date is a common noun (« portant
+    // approbation des décisions de l'assemblée générale »), not an act.
+    let dt = dt.filter(|d| !(d.plural && zone.refs.is_empty() && zone.dates.is_empty()));
     if dt.is_none() && zone.refs.is_empty() {
         return None;
     }
@@ -344,6 +358,54 @@ pub fn embedded_operator(t: &Text, from: usize) -> Option<(usize, usize)> {
         } else {
             i += 1;
         }
+    }
+    None
+}
+
+/// Words that end the name of an act before its date: the name is over.
+const NAME_STOPS: &[&str] = &[
+    "tel",
+    "telle",
+    "tels",
+    "telles",
+    "ainsi",
+    "notamment",
+    "specialement",
+];
+
+/// A date written after the name of an act (« la Convention du caissier de
+/// l'État du 20 janvier 2004 », « la Constitution de la République
+/// démocratique du Congo du 18 février 2006 »). The name runs at most
+/// fourteen words from `from` and stops at punctuation, a subject introducer,
+/// another act or a number.
+pub fn date_after_name(t: &Text, from: usize) -> Option<(DateMention, usize)> {
+    let mut p = from;
+    for _ in 0..14 {
+        let q = t.skip_ws(p);
+        let c = t.at(q)?;
+        if matches!(
+            c,
+            ',' | ';' | ':' | '(' | ')' | '«' | '»' | '.' | '-' | '–' | '—'
+        ) {
+            return None;
+        }
+        if let Some(found) = parse_dated_by(t, q) {
+            return Some(found);
+        }
+        let we = t.word_end(q)?;
+        let w = t.folded(q, we);
+        if INTRODUCERS.contains(&w.as_str())
+            || NAME_STOPS.contains(&w.as_str())
+            || match_type(t, q, KindContext::Normative).is_some()
+            || prefix_at(t, q).is_some()
+        {
+            return None;
+        }
+        p = if t.at(we).is_some_and(is_apostrophe) {
+            we + 1
+        } else {
+            we
+        };
     }
     None
 }

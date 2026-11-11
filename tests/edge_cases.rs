@@ -644,3 +644,85 @@ fn a_merging_act_replaces_the_acts_it_merges() {
         ("création du comité".into(), AppliesTo::Related)
     );
 }
+
+mod citation_rules {
+    use legal_titles::{scan, Statement};
+
+    fn rels(text: &str) -> Vec<(Vec<String>, Option<String>, Option<&'static str>)> {
+        scan(text, Statement::Text)
+            .into_iter()
+            .map(|c| (c.numbers, c.date, c.relation.map(|r| r.relation_type)))
+            .collect()
+    }
+
+    #[test]
+    fn plural_kinds_name_one_joint_act() {
+        let c = rels("Vu les Arretés Interministériels n° 005/CAB/MIN-ECONAT/2011, n°019/CAB/MINHYDRO/2011 et n°330/CAB/MIN/FINANCES/2011 du 31 décembre 2011 ;");
+        assert_eq!(c.len(), 1);
+        assert_eq!(c[0].0.len(), 3);
+        assert_eq!(c[0].2, Some("based-on"));
+    }
+
+    #[test]
+    fn a_date_after_the_name_of_the_act() {
+        let c = rels("Vu la Convention du caissier de l’Etat du 20 janvier 2004, spécialement en ses articles 2 et 4;");
+        assert_eq!(c[0].1.as_deref(), Some("2004-01-20"));
+        // A comma ends the name: the date after it belongs to no act.
+        let c = rels("Vu la Constitution, telle que révisée le 20 janvier 2011 ;");
+        assert_eq!(c[0].1, None);
+    }
+
+    #[test]
+    fn passive_phrases_act_on_the_act_named_before_or_after() {
+        assert_eq!(rels("L’Ordonnance n° 81-067 du 07 mai 1981 ainsi que toutes les dispositions antérieures contraires au présent Décret sont abrogées.")[0].2, Some("repeals"));
+        assert_eq!(rels("Sont abrogées l’Ordonnance n° 14/010 du 14 mai 2014 ainsi que toutes les dispositions contraires.")[0].2, Some("repeals"));
+        assert_eq!(rels("Les articles 11 et 190 de la Loi n° 22-069 du 27 décembre 2022 sont modifiés comme suit :")[0].2, Some("partially-amends"));
+        assert_eq!(
+            rels("Article 2 : Le Décret n° 051/2001 du 19 septembre 2001 est abrogé.")[0].2,
+            Some("repeals")
+        );
+        // Followed by « par », the same words are incoming.
+        let c = scan(
+            "Le présent arrêté est abrogé par le Décret n° 13/015 du 29 mai 2013",
+            Statement::Text,
+        );
+        let r = c[0].relation.as_ref().unwrap();
+        assert_eq!(
+            (r.relation_type, r.direction),
+            (
+                "repeals",
+                legal_titles::relation_phrase::Direction::Incoming
+            )
+        );
+    }
+
+    #[test]
+    fn tel_que_before_any_act_does_not_speak_for_this_text() {
+        let c = rels("Vu tel que modifié et complété à ce jour le décret 20/025 du 12 octobre 2020, le décret 18/018 du 24 mai 2018 portant création ;");
+        assert_eq!(
+            c.iter().map(|x| x.2).collect::<Vec<_>>(),
+            vec![Some("based-on"), Some("based-on")]
+        );
+    }
+
+    #[test]
+    fn a_scope_narrows_the_act_it_is_attached_to() {
+        // The article of the cited law, not of this text: not partial.
+        assert_eq!(
+            rels("*Modifié par l’article 1er de la Loi n° 11-003 du 25 juin 2011.")[0].2,
+            Some("amends")
+        );
+        // This text's article before the phrase: partial.
+        assert_eq!(
+            rels("Article 13. - Modifié par l’article 1er du Décret n° 011/43 du 22 novembre 2011")
+                [0]
+            .2,
+            Some("partially-amends")
+        );
+        // A sentence stop ends this text's unit.
+        assert_eq!(rels("dans les conditions fixées à l'article 12 de la présente ordonnance. ( - Modifié par l'Ordonnance n° 76-366 du 23 décembre 1976 )")[0].2, Some("amends"));
+        // The scope is attached to the act, or to an annex of it.
+        assert_eq!(rels("Sont abrogées toutes les dispositions contraires au présent Décret, notamment le Décret n° 10/22 du 02 juin 2010.")[0].2, Some("repeals"));
+        assert_eq!(rels("modifiant et complétant l’annexe I à l’arrêté interministériel 001/CAB/MIN-ECONAT/2010 du 13 mai 2010")[0].2, Some("partially-amends"));
+    }
+}

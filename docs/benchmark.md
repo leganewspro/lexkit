@@ -88,25 +88,21 @@ python3 scripts/compare_citations.py tests/data/citations.v1.jsonl pred.jsonl
 A predicted citation matches a gold one when their spans overlap. The report gives precision, recall and F1 of
 detection and the accuracy of each field of the matched pairs, overall and per category, then every difference.
 
-## Baseline (legal-titles 0.4.0)
+## Baseline
 
 | Metric | Value |
 | --- | --- |
 | Extraction, gold records exact | 8 of 8 |
-| Citations, detection F1 | 0.98 (precision 1.00, recall 0.96) |
-| Citations, relation accuracy | 0.80 |
-| Citations, date accuracy | 0.94 |
+| Citations, detection F1 | 1.00 (53 of 53 found, no extra) |
+| Citations, relation, date, numbers, Work Type | 1.00 each |
 | Corpus, sufficient / partial / insufficient | 4,279 / 813 / 214 |
 | Corpus, unparseable | 55 |
 | Corpus, subjects clear / ambiguous | 2,666 / 719 |
-| Relations, cited acts resolved to a Work | 150 of 582 |
+| Relations, cited acts resolved to a Work | 152 of 615 |
 | Relations, platform non-visa relations also stated in a title | 28 of 146 |
 
-The citation misses are known gaps of the scanner:
-
-- plural kinds (« les Arrêtés interministériels n° … ») are not read;
-- a date after the name of an act (« la Convention du caissier de l'État du 20 janvier 2004 ») is not read;
-- passive operative phrases (« … sont abrogées », « est modifié comme suit ») are not in the relation catalogue;
-- « tel que modifié » before any named act is read as this text amending the act;
-- for an incoming phrase, the scope is looked for after the phrase instead of before it, so « Modifié par l'article 1er
-  de la Loi … » comes out partial.
+The citation gold set was used to find and fix five gaps of the scanner (plural kinds, a date after the name of an act,
+passive operative phrases, « tel que » before any named act, and where a scope attaches), so 1.00 on it is not an
+independent measure any more. A held-out sample of 25 other statements from the same units read correctly, apart from
+« Loi-organique » written with a hyphen, which the kind list does not hold. Grow the gold set with new statements before
+reading the score as accuracy.

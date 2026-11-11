@@ -152,6 +152,9 @@ pub struct DocType {
     pub work_type: Option<&'static str>,
     #[serde(skip)]
     pub family: Family,
+    /// Written in the plural (« les Arrêtés interministériels »).
+    #[serde(skip)]
+    pub plural: bool,
 }
 
 impl DocType {
@@ -161,6 +164,7 @@ impl DocType {
             value: None,
             work_type: None,
             family: Family::Unknown,
+            plural: false,
         }
     }
 }
