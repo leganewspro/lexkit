@@ -123,16 +123,17 @@ Measured on `works.csv` with the release build, which parses the 5,306 titles in
   resolved pairs are not in `work_relations.csv`, so the platform does not yet hold them as relations. Of the 146
   platform relations that are not visas, 28 are also stated in a title.
 
-## Benchmark against gold records
+## Benchmark
 
 ```sh
-python3 -c 'import json; [print(json.loads(l)["title"]) for l in open("tests/data/edge_cases.v1.jsonl")]' \
-  | cargo run -q -- parse > pred.jsonl
-python3 scripts/compare.py tests/data/edge_cases.v1.jsonl pred.jsonl --schema schema/annotation.schema.v1.json
+cargo build --release
+python3 scripts/benchmark.py
 ```
 
-Today the parser gets all eight gold records fully right. Once the 300 to 500 gold titles of the calibration round are
-annotated, the same script becomes the extraction benchmark.
+It scores extraction against gold title records, citation detection against gold statements, and reads the whole
+corpus, then compares every number with `benchmarks/baseline.json` and fails on a regression. `scripts/sample_gold.py`
+draws the 400-title calibration set of the specification into `gold/v1/` for annotators. See
+[docs/benchmark.md](docs/benchmark.md) for what each metric means, how to annotate, and the current baseline.
 
 ## Known gaps
 
@@ -166,7 +167,9 @@ src/citation.rs         citation detection in free text
 src/index.rs            resolving citations to Works
 src/bin/legal-titles.rs the command line
 schema/                 the specification's JSON Schema
-tests/                  EC01 to EC20, gold records, corpus regressions
-scripts/                compare.py (benchmark), export-dataset.sh
+tests/                  EC01 to EC20, gold title and citation records, corpus regressions
+scripts/                benchmark.py, compare.py, compare_citations.py, sample_gold.py, export-dataset.sh
+gold/v1/                calibration drafts and blind titles to annotate
+benchmarks/             baseline.json, the numbers the benchmark compares against
 dataset/                export of the platform corpus
 ```

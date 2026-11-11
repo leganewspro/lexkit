@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `scripts/benchmark.py`: one command that scores extraction and citation detection against gold records, reads the
+  corpus (sufficiency, flags, schema validity, shared keys, resolved citations, platform relations recovered) and
+  times `parse`. It compares each metric with `benchmarks/baseline.json` and exits with 1 on a regression.
+- `tests/data/citations.v1.jsonl`: 42 statements from the platform's expression units with 53 hand-checked citations,
+  and `scripts/compare_citations.py` to score them.
+- `scripts/sample_gold.py` and `gold/v1/`: the 400-title calibration set of section 7, drawn by stratum with duplicate
+  groups, as 360 pre-filled drafts and 40 blind titles.
+
 ## 0.4.0 - 2026-11-11
 
 ### Changed
