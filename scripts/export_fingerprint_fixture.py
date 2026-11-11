@@ -21,6 +21,8 @@ EDGE_TITLES = [
     "Arrêté ministériel n° CAB/MIN/FIN/001/2020 et n° 002/CAB/MIN/2020 du 3 mars 2020",
     "Ordonnance-loi n° 10/002 du 20 août 2010",
     "Loi n° 16/009 du 15 juillet 2016",
+    "Loi n° 11-002 du 20 janvier 2011 portant révision de certains articles de la Constitution",
+    "Loi n° 11/002 du 20 janvier 2011 portant révision de certains articles de la Constitution",
     "Arrêté interministériel n° 020/CAB/VPM/ETPS/WM/2015 et CAB/MIN/FINANCES/2015/0143 du 12 mai 2015",
 ]
 
