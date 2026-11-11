@@ -1,9 +1,9 @@
 //! Operators (« modifiant », « portant abrogation de ») and the acts they name.
 
-use super::kind::{match_type, KindContext};
+use super::document_type::{match_type, TypeContext};
 use super::zone::{assemble, parse_zone, Zone};
 use crate::lexicon::{Operator, DETERMINERS, OPERATORS};
-use crate::record::{Act, ActIds, DocType, ReferenceKind, Relation, Role, Span};
+use crate::record::{Act, ActIds, DocumentTypeMention, ReferenceKind, Relation, Role, Span};
 use crate::text::{is_apostrophe, Text};
 
 fn match_op(t: &Text, p: usize) -> Option<(&'static Operator, usize)> {
@@ -80,12 +80,12 @@ pub fn skip_determiners(t: &Text, mut p: usize) -> usize {
 }
 
 /// An act named at `p` (after determiners): its type and zone, or nothing.
-pub fn read_named_act(t: &Text, p: usize) -> Option<(Option<DocType>, Zone)> {
+pub fn read_named_act(t: &Text, p: usize) -> Option<(Option<DocumentTypeMention>, Zone)> {
     let p = skip_determiners(t, p);
-    let dt = match_type(t, p, KindContext::Normative);
+    let dt = match_type(t, p, TypeContext::Normative);
     let type_end = dt.as_ref().and_then(|d| d.m.end()).unwrap_or(p);
     let zone = parse_zone(t, type_end);
-    // A plural kind with no number or date is a common noun (« portant
+    // A plural document type with no number or date is a common noun (« portant
     // approbation des décisions de l'assemblée générale »), not an act.
     let dt = dt.filter(|d| !(d.plural && zone.refs.is_empty() && zone.dates.is_empty()));
     if dt.is_none() && zone.refs.is_empty() {
@@ -111,13 +111,13 @@ pub fn parse_related(
             role: Role::Related,
             relations: rels.clone(),
             relation_span: Some(op_span),
-            document_type: dt.unwrap_or_else(DocType::unknown),
+            document_type: dt.unwrap_or_else(DocumentTypeMention::unknown),
             references: a.references,
             date: a.date,
         });
         // `… et la loi n° …` cites a second act with the same operation.
         match t.word_is(t.skip_ws_punct(pos), "et") {
-            Some(e) if match_type(t, skip_determiners(t, e), KindContext::Normative).is_some() => {
+            Some(e) if match_type(t, skip_determiners(t, e), TypeContext::Normative).is_some() => {
                 pos = e;
             }
             _ => break,

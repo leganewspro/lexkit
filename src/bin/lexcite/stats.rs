@@ -28,7 +28,7 @@ impl Stats {
             *self.flags.entry(f.as_str()).or_default() += 1;
         }
         let title_day = rec.primary().and_then(|a| a.day());
-        if let (Some(c), Some(d)) = (rec.source.csv_date.as_deref(), title_day) {
+        if let (Some(c), Some(d)) = (rec.provenance.csv_date.as_deref(), title_day) {
             if c != d {
                 self.date_conflicts += 1;
             }

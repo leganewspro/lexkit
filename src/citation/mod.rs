@@ -1,10 +1,10 @@
 //! Citation detection: the acts a free text names, and what it says about them.
 //!
 //! `scan` reads a statement (a title, a visa, the `État` part of a source
-//! line, a paragraph) and returns every act it names with a kind, numbers
+//! line, a paragraph) and returns every act it names with a document type, numbers
 //! and a date, each with its span in code points. Three collaborators do the work:
 //!
-//! - `finder` finds the acts the text names, by a kind word or a Markdown link;
+//! - `finder` finds the acts the text names, by a document type or a Markdown link;
 //! - `phrases` finds the relation phrases (« modifiant », « abrogé par », « Vu »);
 //! - `governance` decides which phrase speaks about which act, with `scope`
 //!   deciding whether the effect is partial.

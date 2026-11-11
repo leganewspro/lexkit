@@ -2,6 +2,23 @@
 
 use super::{op, Operator};
 
+/// The Relation Types of the platform (`RelationType` in the Corpus domain).
+/// Every operator, and every relation phrase of citation detection, names one.
+pub const PLATFORM_RELATION_TYPES: &[&str] = &[
+    "cites",
+    "amends",
+    "partially-amends",
+    "repeals",
+    "partially-repeals",
+    "implements",
+    "applies",
+    "ratifies",
+    "based-on",
+    "interprets",
+    "consolidates",
+    "replaces",
+];
+
 /// Operators linking the primary act to a related act (rule G1, section 4).
 ///
 /// An operator only names a relation when an act follows it. Many open a
@@ -170,12 +187,12 @@ pub const OPERATORS: &[Operator] = &[
     // Interpretation.
     op(&["interpretant"], "other", "interprets"),
     op(&["portant", "interpretation"], "other", "interprets"),
-    // Creation, institution and organisation. `creates` is not a platform
-    // Relation Type; it stays inside the crate.
-    op(&["portant", "creation"], "creates", "creates"),
-    op(&["creant"], "creates", "creates"),
-    op(&["portant", "institution"], "creates", "creates"),
-    op(&["instituant"], "creates", "creates"),
+    // Creation, institution and organisation. The platform has no `creates`
+    // Relation Type: an act that creates something and names another act cites it.
+    op(&["portant", "creation"], "creates", "cites"),
+    op(&["creant"], "creates", "cites"),
+    op(&["portant", "institution"], "creates", "cites"),
+    op(&["instituant"], "creates", "cites"),
     op(&["portant", "organisation"], "other", "implements"),
     op(&["organisant"], "other", "implements"),
     op(&["portant", "reorganisation"], "amends", "implements"),

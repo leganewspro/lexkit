@@ -161,7 +161,22 @@ pub fn partial_of(relation_type: &str) -> Option<&'static str> {
 mod tests {
     use super::*;
 
-    fn kinds(s: &str) -> Vec<(&'static str, Direction, String)> {
+    #[test]
+    fn every_phrase_names_a_platform_relation_type() {
+        let partials = ["partially-amends", "partially-repeals"];
+        for e in catalogue() {
+            assert!(
+                crate::lexicon::PLATFORM_RELATION_TYPES.contains(&e.relation_type),
+                "{} is not a platform Relation Type",
+                e.relation_type
+            );
+        }
+        for p in partials {
+            assert!(crate::lexicon::PLATFORM_RELATION_TYPES.contains(&p));
+        }
+    }
+
+    fn found(s: &str) -> Vec<(&'static str, Direction, String)> {
         relation_phrases(&Text::new(s))
             .into_iter()
             .map(|p| (p.relation_type, p.direction, p.raw))
@@ -171,11 +186,11 @@ mod tests {
     #[test]
     fn incoming_phrases() {
         assert_eq!(
-            kinds("Abrogé par le Décret n° 18/027 du 14 juillet 2018"),
+            found("Abrogé par le Décret n° 18/027 du 14 juillet 2018"),
             vec![("repeals", Direction::Incoming, "Abrogé par".into())]
         );
         assert_eq!(
-            kinds("modifié et complété par la Loi"),
+            found("modifié et complété par la Loi"),
             vec![(
                 "amends",
                 Direction::Incoming,
@@ -187,9 +202,9 @@ mod tests {
     #[test]
     fn outgoing_phrases_merge() {
         assert_eq!(
-            kinds("modifie et complète l'Instruction"),
+            found("modifie et complète l'Instruction"),
             vec![("amends", Direction::Outgoing, "modifie et complète".into())]
         );
-        assert_eq!(kinds("Vu la Loi")[0].0, "based-on");
+        assert_eq!(found("Vu la Loi")[0].0, "based-on");
     }
 }

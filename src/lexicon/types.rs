@@ -1,9 +1,9 @@
-//! Kinds of acts: the words that name a law, a decree, an order, a ruling.
+//! Document types: the words that name a law, a decree, an order, a ruling.
 
-use super::{kind, DocumentKind, Family::*};
+use super::{kind, DocumentType, Family::*};
 
-/// Kinds of normative acts and agreements, read anywhere a title or a citation names an act.
-pub const NORMATIVE_KINDS: &[DocumentKind] = &[
+/// Document types of normative acts and agreements, read anywhere a title or a citation names an act.
+pub const NORMATIVE_TYPES: &[DocumentType] = &[
     // Constitutional and fundamental texts.
     kind(
         &["constitution"],
@@ -529,10 +529,10 @@ pub const NORMATIVE_KINDS: &[DocumentKind] = &[
 ];
 
 /// `Arrêté` with no qualifier: an order of unknown rank.
-pub const BARE_ORDER: DocumentKind = kind(&["arrete"], "other", "order", Administrative);
+pub const BARE_ORDER: DocumentType = kind(&["arrete"], "other", "order", Administrative);
 
 /// Dotted abbreviations (`A.M.`, `A.I.M.`), matched on the folded characters.
-pub const ABBREVIATED_KINDS: &[(&str, DocumentKind)] = &[
+pub const ABBREVIATED_TYPES: &[(&str, DocumentType)] = &[
     (
         "a.i.m.",
         kind(
@@ -562,11 +562,11 @@ pub const ABBREVIATED_KINDS: &[(&str, DocumentKind)] = &[
     ),
 ];
 
-/// Kinds of decisions, read only in a judicial title, where `Ordonnance`
+/// Document types of decisions, read only in a judicial title, where `Ordonnance`
 /// is an order of a court and `Avis` an advisory opinion. In a judicial title
-/// this list wins over the judicial kinds of `NORMATIVE_KINDS` when both match
+/// this list wins over the judicial types of `NORMATIVE_TYPES` when both match
 /// the same words.
-pub const JUDICIAL_KINDS: &[DocumentKind] = &[
+pub const JUDICIAL_TYPES: &[DocumentType] = &[
     // Judicial decisions and awards.
     kind(
         &["decision", "constitutionnelle"],

@@ -30,7 +30,7 @@ pub mod title;
 
 pub use citation::{scan, Citation, Statement};
 pub use identity::{normalize, Normalized};
-pub use index::{Resolution, WorkIndex};
+pub use index::{CitationResolution, WorkIndex};
 pub use title::{parse_title, Options};
 
 /// Version of the annotation specification this crate emits.

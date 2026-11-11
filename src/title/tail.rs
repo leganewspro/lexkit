@@ -6,7 +6,7 @@ use super::head::Head;
 use crate::lexicon::INTRODUCERS;
 use crate::reading::operator::{embedded_operator, parse_ops, parse_related};
 use crate::record::{
-    Act, ActIds, AppliesTo, Mention, ReferenceKind, Scheme, Span, Status, Subject,
+    Act, ActIds, AppliesTo, Mention, ReferenceKind, Scheme, Span, Status, SubjectClause,
 };
 use crate::text::Text;
 
@@ -14,7 +14,7 @@ use crate::text::Text;
 pub(crate) struct Tail {
     /// Related acts, in reading order.
     pub(crate) related: Vec<Act>,
-    pub(crate) subject: Option<Subject>,
+    pub(crate) subject: Option<SubjectClause>,
     /// Where the identification of the primary act ends: the rest of the
     /// title is operators, cited acts and the subject.
     pub(crate) head_end: usize,
@@ -61,7 +61,7 @@ fn avenant(t: &Text, zone_end: usize, primary: &mut Act, ids: &mut ActIds) -> Ta
 }
 
 /// What follows a decision is its description; the parties were read with the head.
-fn judicial_description(t: &Text, zone_end: usize, head: &Head) -> Option<Subject> {
+fn judicial_description(t: &Text, zone_end: usize, head: &Head) -> Option<SubjectClause> {
     let p = t.skip_ws_punct(zone_end);
     let party_spans: Vec<Span> = head.parties.iter().filter_map(|x| x.m.span).collect();
     let description_end = party_spans
@@ -147,9 +147,9 @@ fn intro_at(t: &Text, p: usize) -> Option<usize> {
     }
 }
 
-fn subject_from(t: &Text, s: usize, e: usize, applies_to: AppliesTo) -> Option<Subject> {
+fn subject_from(t: &Text, s: usize, e: usize, applies_to: AppliesTo) -> Option<SubjectClause> {
     let e = t.trim_end(s, e);
-    (e > s).then(|| Subject {
+    (e > s).then(|| SubjectClause {
         m: Mention::clear(t, s, e),
         applies_to,
     })

@@ -143,7 +143,7 @@ pub struct Reference {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct DocType {
+pub struct DocumentTypeMention {
     #[serde(flatten)]
     pub m: Mention,
     pub value: Option<&'static str>,
@@ -157,9 +157,9 @@ pub struct DocType {
     pub plural: bool,
 }
 
-impl DocType {
+impl DocumentTypeMention {
     pub fn unknown() -> Self {
-        DocType {
+        DocumentTypeMention {
             m: Mention::missing(Status::Unknown, "No document type recognised"),
             value: None,
             work_type: None,
@@ -201,7 +201,7 @@ pub struct Act {
     pub relations: Vec<Relation>,
     #[serde(serialize_with = "span_json", skip_serializing_if = "Option::is_none")]
     pub relation_span: Option<Span>,
-    pub document_type: DocType,
+    pub document_type: DocumentTypeMention,
     pub references: Vec<Reference>,
     pub date: DateMention,
 }
@@ -240,8 +240,11 @@ pub enum AppliesTo {
     Related,
 }
 
+/// What a title says the act is about: the clause after its introducer
+/// (« portant … »), the specification's `subject`. Not a Subject of the
+/// platform, which is a legal topic within a Classification.
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct Subject {
+pub struct SubjectClause {
     #[serde(flatten)]
     pub m: Mention,
     pub applies_to: AppliesTo,
@@ -378,8 +381,11 @@ pub enum Origin {
     Constructed,
 }
 
+/// Where a record comes from (dataset, row, corpus date): the specification's
+/// `source`. Not a Work Source of the platform, which is the publisher a Work
+/// was collected from.
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct Source {
+pub struct Provenance {
     pub dataset: String,
     pub origin: Origin,
     pub row: Option<u64>,
@@ -397,7 +403,9 @@ pub struct Annotation {
 pub struct Record {
     pub spec_version: &'static str,
     pub record_id: String,
-    pub source: Source,
+    /// Where the record comes from: the specification's `source`.
+    #[serde(rename = "source")]
+    pub provenance: Provenance,
     pub title: String,
     pub family: Family,
     /// The legal order (`CD`, `OHADA`): the specification's `jurisdiction`.
@@ -407,8 +415,9 @@ pub struct Record {
     #[serde(rename = "court", skip_serializing_if = "Option::is_none")]
     pub jurisdiction: Option<Mention>,
     pub acts: Vec<Act>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subject: Option<Subject>,
+    /// The subject clause: the specification's `subject`.
+    #[serde(rename = "subject", skip_serializing_if = "Option::is_none")]
+    pub subject_clause: Option<SubjectClause>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub parties: Vec<Party>,
     pub identity: Identity,

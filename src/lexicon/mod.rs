@@ -1,7 +1,7 @@
-//! Closed word lists: document kinds, relation operators, subject introducers,
+//! Closed word lists: document types, relation operators, subject introducers,
 //! scope words, Jurisdictions, months and Work Types.
 //!
-//! All entries are folded (lower-case, no accents). Where several kinds match
+//! All entries are folded (lower-case, no accents). Where several document types match
 //! at one position, the longest phrase wins, so the order of a list does not
 //! matter (`loi de finances rectificative` is not a `loi de finances`). Each entry
 //! names both vocabularies it belongs to: the closed `document_type` value of
@@ -16,18 +16,18 @@
 mod calendar;
 mod jurisdiction_names;
 mod jurisdictions;
-mod kinds;
 mod operators;
 mod scope;
+mod types;
 mod words;
 mod work_types;
 
 pub use calendar::{MONTHS, MONTH_NAMES};
 pub use jurisdiction_names::{JURISDICTION_ALIASES, JURISDICTION_OPENINGS};
 pub use jurisdictions::PLATFORM_JURISDICTIONS;
-pub use kinds::{ABBREVIATED_KINDS, BARE_ORDER, JUDICIAL_KINDS, NORMATIVE_KINDS};
-pub use operators::OPERATORS;
+pub use operators::{OPERATORS, PLATFORM_RELATION_TYPES};
 pub use scope::{is_scope_adverb, SCOPE_WORDS};
+pub use types::{ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES};
 pub use words::{DETERMINERS, INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};
 pub use work_types::{
     held_work_type, work_type_label, work_type_parent, work_types_compatible, PLATFORM_WORK_TYPES,
@@ -46,9 +46,10 @@ pub enum Family {
     Unknown,
 }
 
-/// One way of naming a kind of act.
+/// One way of naming a type of act: its words, the specification's
+/// `document_type` value, its platform Work Type and its family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct DocumentKind {
+pub struct DocumentType {
     pub words: &'static [&'static str],
     /// Value of the specification's closed `document_type` list.
     pub spec: &'static str,
@@ -57,13 +58,14 @@ pub struct DocumentKind {
     pub family: Family,
 }
 
+/// Builds a [`DocumentType`]; named `kind` to keep the long lists short.
 const fn kind(
     words: &'static [&'static str],
     spec: &'static str,
     work_type: &'static str,
     family: Family,
-) -> DocumentKind {
-    DocumentKind {
+) -> DocumentType {
+    DocumentType {
         words,
         spec,
         work_type,
@@ -140,7 +142,7 @@ mod tests {
 
     #[test]
     fn every_kind_has_a_french_label() {
-        for k in NORMATIVE_KINDS.iter().chain(JUDICIAL_KINDS) {
+        for k in NORMATIVE_TYPES.iter().chain(JUDICIAL_TYPES) {
             assert!(work_type_label(k.work_type).is_some(), "{}", k.work_type);
         }
     }
@@ -170,18 +172,18 @@ mod tests {
             .collect()
     }
 
-    fn all_kinds() -> impl Iterator<Item = &'static DocumentKind> {
-        NORMATIVE_KINDS
+    fn all_types() -> impl Iterator<Item = &'static DocumentType> {
+        NORMATIVE_TYPES
             .iter()
-            .chain(JUDICIAL_KINDS)
-            .chain(ABBREVIATED_KINDS.iter().map(|(_, k)| k))
+            .chain(JUDICIAL_TYPES)
+            .chain(ABBREVIATED_TYPES.iter().map(|(_, k)| k))
             .chain(std::iter::once(&BARE_ORDER))
     }
 
     #[test]
     fn spec_values_are_values_the_schema_accepts() {
         let types = schema_enum("/$defs/document_type/allOf/1/properties/value/enum");
-        for k in all_kinds() {
+        for k in all_types() {
             assert!(
                 types.iter().any(|v| v == k.spec),
                 "document_type {:?} of {:?}",
@@ -201,8 +203,20 @@ mod tests {
     }
 
     #[test]
+    fn every_operator_names_a_platform_relation_type() {
+        for o in OPERATORS {
+            assert!(
+                PLATFORM_RELATION_TYPES.contains(&o.relation_type),
+                "{:?} has Relation Type {:?}, which the platform does not hold",
+                o.words,
+                o.relation_type
+            );
+        }
+    }
+
+    #[test]
     fn every_work_type_reaches_a_type_the_platform_holds() {
-        let mut orphans: Vec<&str> = all_kinds()
+        let mut orphans: Vec<&str> = all_types()
             .map(|k| k.work_type)
             .filter(|w| held_work_type(w).is_none())
             .collect();
@@ -213,10 +227,10 @@ mod tests {
 
     #[test]
     fn no_kind_is_longer_than_the_reader_looks() {
-        let longest = all_kinds().map(|k| k.words.len()).max().unwrap();
+        let longest = all_types().map(|k| k.words.len()).max().unwrap();
         assert!(
             longest <= 7,
-            "raise MAX_KIND_WORDS in reading/kind.rs to {longest}"
+            "raise MAX_TYPE_WORDS in reading/document_type.rs to {longest}"
         );
     }
 
@@ -255,12 +269,12 @@ mod tests {
         };
         let lists: Vec<(&str, Vec<String>)> = vec![
             (
-                "NORMATIVE_KINDS",
-                NORMATIVE_KINDS.iter().map(|k| k.words.join(" ")).collect(),
+                "NORMATIVE_TYPES",
+                NORMATIVE_TYPES.iter().map(|k| k.words.join(" ")).collect(),
             ),
             (
-                "JUDICIAL_KINDS",
-                JUDICIAL_KINDS.iter().map(|k| k.words.join(" ")).collect(),
+                "JUDICIAL_TYPES",
+                JUDICIAL_TYPES.iter().map(|k| k.words.join(" ")).collect(),
             ),
             (
                 "OPERATORS",

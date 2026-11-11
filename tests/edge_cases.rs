@@ -30,7 +30,7 @@ fn iso(rec: &Record, act: usize) -> Option<String> {
 }
 
 fn subject(rec: &Record) -> (String, AppliesTo) {
-    let s = rec.subject.as_ref().expect("subject");
+    let s = rec.subject_clause.as_ref().expect("subject");
     (s.m.raw.clone().unwrap(), s.applies_to)
 }
 
@@ -182,7 +182,7 @@ fn ec06_amending_law() {
     assert_eq!(rel.document_type.m.span, Some((57, 60)));
     assert_eq!(raws(&r, 1), vec!["17/001"]);
     assert_eq!(iso(&r, 1).as_deref(), Some("2017-02-08"));
-    let s = r.subject.as_ref().unwrap();
+    let s = r.subject_clause.as_ref().unwrap();
     assert_eq!(
         (s.m.span, s.applies_to),
         (Some((96, 160)), AppliesTo::Related)
@@ -231,7 +231,7 @@ fn ec10_title_date_is_used_not_csv_date() {
     };
     let r = parse_title("Instruction n° 44 du 24 mars 2020", &opts);
     assert_eq!(iso(&r, 0).as_deref(), Some("2020-03-24"));
-    assert_eq!(r.source.csv_date.as_deref(), Some("2000-03-24"));
+    assert_eq!(r.provenance.csv_date.as_deref(), Some("2000-03-24"));
 }
 
 #[test]
@@ -352,7 +352,7 @@ fn ec19_protocol_parties() {
     assert_eq!(r.acts[0].document_type.value, Some("protocole_accord"));
     let names: Vec<_> = r.parties.iter().map(|p| p.m.raw.clone().unwrap()).collect();
     assert_eq!(names, vec!["la RDC", "Jin Cheng Mining Limited"]);
-    assert!(r.subject.is_none());
+    assert!(r.subject_clause.is_none());
     assert!(r.has_flag(Flag::NoNumber) && r.has_flag(Flag::NoDate));
     assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
 }
@@ -448,7 +448,7 @@ fn spans_always_reproduce_raw_text() {
                 check(x.m.span, &x.m.raw);
             }
         }
-        if let Some(s) = &r.subject {
+        if let Some(s) = &r.subject_clause {
             check(s.m.span, &s.m.raw);
         }
         for p in &r.parties {
@@ -622,7 +622,7 @@ fn joined_introducers_are_left_out_of_the_subject() {
     );
 
     let r = parse("Loi de finances n° 17-005 du 23 juin 2017 pour l’exercice 2017");
-    assert_eq!(r.subject.as_ref().unwrap().m.status, Status::Clear);
+    assert_eq!(r.subject_clause.as_ref().unwrap().m.status, Status::Clear);
     assert_eq!(subject(&r).0, "l’exercice 2017");
 }
 

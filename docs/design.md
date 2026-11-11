@@ -22,12 +22,18 @@ schema fixes them; `record.rs` maps them with serde.
 | --- | --- | --- |
 | Work | An act the corpus holds; `WorkIndex` finds the Work a citation names | — |
 | Work Kind | `case-law` or `normative-act`, given beside a title (`Options::work_kind`) | `family` is finer |
-| Work Type | The platform key of a kind of act (`ministerial-order`) | `document_type.value` |
+| Work Type | The platform key of a type of act (`ministerial-order`) | — |
+| Document type | A way of naming a type of act in a title (`lexicon::DocumentType`), mapped to a Work Type | `document_type.value` |
 | Jurisdiction | The court or authority a decision is filed under (`lexicon::Jurisdiction`, 377 held) | `court` |
 | Jurisdiction Branch | Constitutional, judicial, administrative or international (`JurisdictionBranch`) | — |
 | Legal order | `CD` or `OHADA`, taken from the Jurisdiction Branch (`record::LegalOrder`) | `jurisdiction` |
 | Relation Type | What one act does to another, platform key (`repeals`, `based-on`) | `relations` (coarser) |
 | Identified Work fingerprint | Sorted numbers and day, as `IdentifiedWork::fingerprintOf` computes it | — |
+| Subject clause | What a title says the act is about, after « portant » (`record::SubjectClause`); not a platform Subject, which is a topic within a Classification | `subject` |
+| Provenance | Where a record comes from: dataset, row, corpus date (`record::Provenance`); not a Work Source, which is a Work's publisher | `source` |
+| Citation | An act a text names, with its relation to the text (`citation::Citation`); once resolved to a Work it is what the platform calls a Citation Link | — |
+| Citation resolution | Whether a citation found its Work (`index::CitationResolution`); not a Resolution Notice, which is a Work Request email | — |
+| Act | Anything a title names, primary or related; a Work once the corpus holds it, an Identified Work before | `acts` |
 
 ## Two vocabularies
 
@@ -36,11 +42,11 @@ one field.
 
 | Concept | Specification (`Record`) | Platform (`Normalized`, `Citation`) |
 | --- | --- | --- |
-| Kind of act | `document_type.value`, a closed list of 28 values plus `other` | Work Type key: `ministerial-order`, `edict`, `court-order`… |
+| Type of act | `document_type.value`, a closed list of 28 values plus `other` | Work Type key: `ministerial-order`, `edict`, `court-order`… |
 | What an act does to another | `relations`: `amends`, `completes`, `withdraws`, `extends`… | Relation Type: `amends`, `repeals`, `partially-repeals`, `based-on`… |
 | Identity of an unregistered act | `identity.basis` and `identity.sufficiency` | Identified Work fingerprint: sorted numbers and day |
 
-Each entry of `lexicon::NORMATIVE_KINDS` and `lexicon::OPERATORS` carries both names. A record stays valid against the
+Each entry of `lexicon::NORMATIVE_TYPES` and `lexicon::OPERATORS` carries both names. A record stays valid against the
 schema, which refuses unknown properties, because the platform names live in fields that serde skips
 (`DocType::work_type`, `Relation::relation_type`). `rapportant` is `withdraws` for the specification and `repeals` for
 the platform; `complétant` is `completes` and `amends`.

@@ -26,10 +26,10 @@ pub struct IndexedWork {
     pub work_type: Option<String>,
 }
 
-/// Why a citation has no Work.
+/// Whether a citation found its Work, and why not when it did not.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
-pub enum Resolution {
+pub enum CitationResolution {
     Resolved,
     /// No number or no day: nothing to match on.
     NotIdentifiable,
@@ -126,13 +126,13 @@ impl WorkIndex {
     }
 
     /// The Work a citation names, by numbers and day, then Work Type.
-    pub fn resolve(&self, c: &Citation) -> (Resolution, Option<&IndexedWork>) {
+    pub fn resolve(&self, c: &Citation) -> (CitationResolution, Option<&IndexedWork>) {
         if let Some(id) = &c.linked_work_id {
             let found = self.works.iter().find(|w| w.id.eq_ignore_ascii_case(id));
-            return (Resolution::Resolved, found);
+            return (CitationResolution::Resolved, found);
         }
         let Some(fp) = &c.fingerprint else {
-            return (Resolution::NotIdentifiable, None);
+            return (CitationResolution::NotIdentifiable, None);
         };
         let found = self.by_fingerprint.get(fp).or_else(|| {
             (c.numbers.len() == 1)
@@ -140,19 +140,19 @@ impl WorkIndex {
                 .flatten()
         });
         let Some(found) = found else {
-            return (Resolution::Unknown, None);
+            return (CitationResolution::Unknown, None);
         };
         match self.narrow(found, c.work_type).as_slice() {
-            [i] => (Resolution::Resolved, Some(&self.works[*i])),
-            [] => (Resolution::Unknown, None),
-            _ => (Resolution::Ambiguous, None),
+            [i] => (CitationResolution::Resolved, Some(&self.works[*i])),
+            [] => (CitationResolution::Unknown, None),
+            _ => (CitationResolution::Ambiguous, None),
         }
     }
 
     /// Resolve every citation in place.
     pub fn resolve_all(&self, cites: &mut [Citation]) {
         for c in cites.iter_mut() {
-            if let (Resolution::Resolved, Some(w)) = self.resolve(c) {
+            if let (CitationResolution::Resolved, Some(w)) = self.resolve(c) {
                 c.resolved_work_id = Some(w.id.clone());
             }
         }
@@ -205,6 +205,6 @@ mod tests {
         );
         assert!(c
             .iter()
-            .all(|x| x.numbers.is_empty() || idx.resolve(x).0 != Resolution::Resolved));
+            .all(|x| x.numbers.is_empty() || idx.resolve(x).0 != CitationResolution::Resolved));
     }
 }

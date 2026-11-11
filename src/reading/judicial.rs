@@ -9,17 +9,17 @@
 //! the roll (`Arrêt Rôle Constitutionnel 1699 du 15 mars 2022`), so a
 //! Jurisdiction may also arrive as a hint beside the title.
 
-use crate::reading::kind::{match_type, KindContext};
-use crate::record::{DocType, Mention, Party, PartyRole, Span};
+use crate::reading::document_type::{match_type, TypeContext};
+use crate::record::{DocumentTypeMention, Mention, Party, PartyRole, Span};
 use crate::text::Text;
 
-/// The decision kind that follows the parties: a judicial kind word after a
+/// The decision type that follows the parties: a judicial document type after a
 /// separator (`-ARRET`, `, Arrêt`, `– Jugement`), or written in capitals.
-pub fn decision_after_parties(t: &Text, from: usize) -> Option<DocType> {
+pub fn decision_after_parties(t: &Text, from: usize) -> Option<DocumentTypeMention> {
     let mut i = from;
     while i < t.len() {
         if t.word_end(i).is_some() {
-            if let Some(dt) = match_type(t, i, KindContext::Judicial) {
+            if let Some(dt) = match_type(t, i, TypeContext::Judicial) {
                 let before = (from..i).rev().find(|&j| !t.chars[j].is_whitespace());
                 let after_sep = before.is_none_or(|j| {
                     matches!(

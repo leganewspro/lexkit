@@ -1,8 +1,8 @@
-//! Finding the acts a text names: by a kind word with a number or a date, or by a Markdown link to a Work.
+//! Finding the acts a text names: by a document type with a number or a date, or by a Markdown link to a Work.
 
 use crate::citation::{Citation, CitationRole};
 use crate::identity::platform_fingerprint;
-use crate::reading::kind::{attached_at, match_type, KindContext};
+use crate::reading::document_type::{attached_at, match_type, TypeContext};
 use crate::reading::name::date_after_name;
 use crate::reading::zone::{assemble, parse_zone};
 use crate::record::{Act, ReferenceKind};
@@ -18,7 +18,7 @@ fn link_regex() -> &'static Regex {
     })
 }
 
-/// Acts named by a kind word, in text order.
+/// Acts named by a document type, in text order.
 fn named_acts(t: &Text) -> Vec<Citation> {
     let mut out: Vec<Citation> = Vec::new();
     let mut i = 0;
@@ -27,7 +27,7 @@ fn named_acts(t: &Text) -> Vec<Citation> {
             i += 1;
             continue;
         }
-        let Some(dt) = match_type(t, i, KindContext::Normative) else {
+        let Some(dt) = match_type(t, i, TypeContext::Normative) else {
             i = t.word_end(i).unwrap_or(i + 1);
             continue;
         };
@@ -52,7 +52,7 @@ fn named_acts(t: &Text) -> Vec<Citation> {
         };
         let numbers: Vec<String> = act.numbers().into_iter().map(str::to_string).collect();
         let date = act.day().map(str::to_string);
-        // A kind word alone (« la loi », « le présent arrêté ») names no act.
+        // A document type alone (« la loi », « le présent arrêté ») names no act.
         let is_constitution = act.document_type.value == Some("constitution");
         if !numbers.is_empty() || date.is_some() || is_constitution {
             out.push(Citation {
@@ -93,7 +93,7 @@ fn linked_acts(text: &str, t: &Text) -> Vec<Citation> {
             let m = c.get(0).unwrap();
             let (s, e) = (byte_to_cp[m.start()], byte_to_cp[m.end()]);
             let label = Text::new(&c[1]);
-            let dt = match_type(&label, 0, KindContext::Normative);
+            let dt = match_type(&label, 0, TypeContext::Normative);
             Citation {
                 span: (s, e),
                 raw: t.slice(s, e),
@@ -111,7 +111,7 @@ fn linked_acts(text: &str, t: &Text) -> Vec<Citation> {
         .collect()
 }
 
-/// Every act `text` names, in text order: by a link, or by a kind word
+/// Every act `text` names, in text order: by a link, or by a document type
 /// outside any link.
 pub(crate) fn find(text: &str, t: &Text) -> Vec<Citation> {
     let links = linked_acts(text, t);

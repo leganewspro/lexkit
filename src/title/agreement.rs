@@ -2,11 +2,11 @@
 
 use crate::reading::operator::skip_determiners;
 
-use crate::reading::kind::{match_type, KindContext};
+use crate::reading::document_type::{match_type, TypeContext};
 use crate::reading::reference::prefix_at;
 use crate::reading::zone::{assemble, parse_zone};
 use crate::record::{
-    Act, ActIds, Mention, Party, PartyRole, ReferenceKind, Relation, Role, Subject,
+    Act, ActIds, Mention, Party, PartyRole, ReferenceKind, Relation, Role, SubjectClause,
 };
 use crate::text::Text;
 
@@ -17,7 +17,7 @@ pub(crate) fn parent_contract(t: &Text, zone_end: usize, ids: &mut ActIds) -> Op
         .word_is(p, "au")
         .or_else(|| t.word_is(p, "aux"))
         .or_else(|| t.word_is(p, "a").map(|e| skip_determiners(t, e)))?;
-    let dt = match_type(t, q, KindContext::Normative).filter(|d| {
+    let dt = match_type(t, q, TypeContext::Normative).filter(|d| {
         matches!(
             d.value,
             Some("contrat" | "convention" | "accord" | "protocole_accord")
@@ -44,7 +44,7 @@ pub(crate) fn parent_contract(t: &Text, zone_end: usize, ids: &mut ActIds) -> Op
 }
 
 /// `entre A et B`: the two signatories of an agreement.
-pub(crate) fn parties(t: &Text, s: &Subject) -> Option<Vec<Party>> {
+pub(crate) fn parties(t: &Text, s: &SubjectClause) -> Option<Vec<Party>> {
     let (ss, se) = s.m.span?;
     let e = t.word_is(ss, "entre")?;
     let ps = t.skip_ws(e);

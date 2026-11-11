@@ -23,7 +23,7 @@ mod tail;
 
 use crate::identity::{assess, Evidence};
 use crate::lexicon::Family;
-use crate::record::{ActIds, Annotation, Flag, LegalOrder, Origin, Record, Source, Status};
+use crate::record::{ActIds, Annotation, Flag, LegalOrder, Origin, Provenance, Record, Status};
 use crate::text::Text;
 use flags::Flags;
 use head::Head;
@@ -102,7 +102,7 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
     Record {
         spec_version: crate::SPEC_VERSION,
         record_id: opts.record_id.clone(),
-        source: Source {
+        provenance: Provenance {
             dataset: opts.dataset.clone(),
             origin: opts.origin,
             row: opts.row,
@@ -117,7 +117,7 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
         },
         jurisdiction: head.jurisdiction,
         acts: if unparseable { vec![] } else { acts },
-        subject,
+        subject_clause: subject,
         parties,
         identity,
         flags: flags.into_vec(),

@@ -1,7 +1,7 @@
 //! The name of an act and the date written after it (« la Convention de Vienne …, adoptée du 18 avril 1961 »).
 
 use super::date::{parse_date, parse_dated_by};
-use super::kind::{attached_at, match_type, KindContext};
+use super::document_type::{attached_at, match_type, TypeContext};
 use super::reference::prefix_at;
 use crate::lexicon::{INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};
 use crate::record::DateMention;
@@ -66,7 +66,7 @@ pub fn date_after_name(t: &Text, from: usize) -> Option<(DateMention, usize)> {
         }
         if MAKING.contains(&w.as_str()) {
             made = true;
-        } else if let Some(inner) = match_type(t, q, KindContext::Normative) {
+        } else if let Some(inner) = match_type(t, q, TypeContext::Normative) {
             // « Protocole à la Charte africaine … du 11 juillet 2003 »: the act the
             // instrument is attached to is part of its name. Any other act ends it.
             if !attached_at(t, q) {

@@ -1,18 +1,18 @@
-//! The head of a title: its Jurisdiction, the primary act's kind, numbers and dates.
+//! The head of a title: its Jurisdiction, the primary act's document type, numbers and dates.
 
 use super::Options;
 use crate::lexicon::Family;
 use crate::reading::date::parse_dated_by;
+use crate::reading::document_type::{match_type, TypeContext};
 use crate::reading::judicial::{decision_after_parties, parties_in, party_segment};
 use crate::reading::jurisdiction::{jurisdiction_from_hint, jurisdiction_prefix};
-use crate::reading::kind::{match_type, KindContext};
 use crate::reading::reference::{build, case_number_at};
 use crate::reading::zone::{assemble, parse_zone, Zone};
-use crate::record::{Act, DocType, Mention, Party, ReferenceKind, Role, Scheme, Span};
+use crate::record::{Act, DocumentTypeMention, Mention, Party, ReferenceKind, Role, Scheme, Span};
 use crate::text::Text;
 
 /// What the head of the title gave: the Jurisdiction of a decision, the primary
-/// act's kind, its identification zone, and for a decision its case number and parties.
+/// act's document type, its identification zone, and for a decision its case number and parties.
 pub(crate) struct Head {
     /// The Jurisdiction a decision names, or the corpus names beside it.
     pub(crate) jurisdiction: Option<Mention>,
@@ -20,7 +20,7 @@ pub(crate) struct Head {
     pub(crate) jurisdiction_key: Option<&'static str>,
     /// The legal order (`CD`, `OHADA`).
     pub(crate) legal_order: &'static str,
-    pub(crate) primary_type: Option<DocType>,
+    pub(crate) primary_type: Option<DocumentTypeMention>,
     pub(crate) zone: Zone,
     pub(crate) case_number: Option<Span>,
     pub(crate) parties: Vec<Party>,
@@ -53,7 +53,10 @@ impl Head {
             role: Role::Primary,
             relations: vec![],
             relation_span: None,
-            document_type: self.primary_type.clone().unwrap_or_else(DocType::unknown),
+            document_type: self
+                .primary_type
+                .clone()
+                .unwrap_or_else(DocumentTypeMention::unknown),
             references,
             date: assembled.date,
         };
@@ -66,13 +69,13 @@ fn looks_judicial(t: &Text, opts: &Options, start: usize) -> bool {
         || opts.jurisdiction.is_some()
         || jurisdiction_prefix(t, start).is_some()
         || case_number_at(t, start).is_some()
-        || match_type(t, start, KindContext::Normative)
+        || match_type(t, start, TypeContext::Normative)
             .is_some_and(|d| d.family == Family::Judicial)
         || decision_after_parties(t, start).is_some_and(|d| d.m.start() != Some(start))
 }
 
 fn read_normative(t: &Text, start: usize) -> Head {
-    let primary_type = match_type(t, start, KindContext::Normative);
+    let primary_type = match_type(t, start, TypeContext::Normative);
     let zone_start = primary_type
         .as_ref()
         .and_then(|d| d.m.end())
@@ -105,7 +108,7 @@ fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
 
     let mut parties = Vec::new();
     // The decision opens the title, or follows the parties.
-    let primary_type = match match_type(t, from, KindContext::Judicial) {
+    let primary_type = match match_type(t, from, TypeContext::Judicial) {
         Some(dt) => Some(dt),
         None => {
             let dt = decision_after_parties(t, from);

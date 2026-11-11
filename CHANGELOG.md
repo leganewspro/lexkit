@@ -14,6 +14,15 @@
   `jurisdiction_key`, `court` and `jurisdiction`. The command line takes `--jurisdiction-col`, and JSONL input takes
   `jurisdiction` (`court` is still accepted). Records and citations are unchanged byte for byte.
 - `docs/design.md` opens with a glossary of the platform terms lexcite uses.
+- Names that meant something else in the platform are renamed, with the record's JSON unchanged: `record::Subject`
+  is `SubjectClause` (a platform Subject is a topic of a Classification), `record::Source` is `Provenance` (a Work
+  Source is a Work's publisher), `index::Resolution` is `CitationResolution` (a Resolution Notice is a Work Request
+  email), and "kind" (a platform Work Kind is Normative Act or Case Law) becomes "document type":
+  `lexicon::DocumentType`, `NORMATIVE_TYPES`, `JUDICIAL_TYPES`, `ABBREVIATED_TYPES`, `lexicon/types.rs`,
+  `reading::document_type` and `TypeContext`, with the record's `DocType` now `DocumentTypeMention`.
+- Every operator and relation phrase names one of the platform's 12 Relation Types (`PLATFORM_RELATION_TYPES`, checked
+  by tests). The creation operators (« portant création », « instituant ») name `cites` instead of `creates`, which
+  the platform does not hold; their specification relation stays `creates`.
 - New judicial kind list: court-specific rulings, orders (« de référé », « de mise en état », « d'injonction »,
   « d'homologation »), advisory opinions of the Conseil d'État and the Cour de cassation, and procedural notices
   (acte d'huissier, citation, sommation, commandement, procès-verbal, requête, notification, mise en demeure). In a

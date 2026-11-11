@@ -5,8 +5,8 @@ the tests check every list, and the benchmark shows what the change did to the c
 
 | File | List | What an entry says |
 | --- | --- | --- |
-| `kinds.rs` | `NORMATIVE_KINDS`, `JUDICIAL_KINDS`, `ABBREVIATED_KINDS` | words of a kind of act, its specification value, its platform Work Type, its family |
-| `operators.rs` | `OPERATORS` | words of an operator, its specification relation, its platform Relation Type |
+| `types.rs` | `NORMATIVE_TYPES`, `JUDICIAL_TYPES`, `ABBREVIATED_TYPES` | words of a document type, its specification value, its platform Work Type, its family |
+| `operators.rs` | `OPERATORS`, `PLATFORM_RELATION_TYPES` | words of an operator, its specification relation, its platform Relation Type; the platform's 12 Relation Types |
 | `words.rs` | `INTRODUCERS`, `DETERMINERS`, `NAME_STOPS`, `NAME_DESCRIBERS`, `MAKING` | words that open a subject, or end or extend the name of an act |
 | `scope.rs` | `SCOPE_WORDS` | nouns naming a part of a text, and adverbs restricting an effect |
 | `jurisdiction_names.rs` | `JURISDICTION_OPENINGS`, `JURISDICTION_ALIASES` | how a Jurisdiction's name opens a title, and other ways titles write a held Jurisdiction (`lccja`) |
@@ -34,6 +34,7 @@ matcher in `src/citation/phrases.rs`.
    - a specification value is not in the schema (`document_type`, `relations`); add it to the schema and raise the
      minor version of the specification, as `CHANGELOG.md` did for 1.1.0 and 1.2.0;
    - a Work Type has no French label;
+   - an operator, or a relation phrase of citation detection, names a Relation Type the platform does not hold;
    - a Work Type reaches no type the platform holds through its parents, so the index could never compare it;
    - an entry is not folded, or is listed twice.
 5. Run `make benchmark` and read the corpus numbers that moved. Add a test in `tests/edge_cases.rs` for the title that

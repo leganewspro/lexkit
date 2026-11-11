@@ -21,7 +21,7 @@ pub(crate) struct Flags(Vec<Flag>);
 
 impl Flags {
     /// The flags of a title, given its acts (primary first), whether each
-    /// primary number carries its own date, and whether no kind was read.
+    /// primary number carries its own date, and whether no document type was read.
     pub(crate) fn collect(t: &Text, acts: &[Act], multi_date: bool, no_type: bool) -> Flags {
         let mut flags = Flags::default();
         let primary = &acts[0];
