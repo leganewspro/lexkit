@@ -48,35 +48,50 @@ word as the subject's introducer, and a subject clause is cut at « et portant �
 
 ## Modules and their duties
 
+Each module answers one question about a text. Lower modules never call higher ones.
+
 ```
-text ─┬─ reference ─┐
-      ├─ date ──────┼─ acts ─┬─ title ── identity ── index
-      └─ lexicon ───┘        │     └── judicial
-                             └─ citation ── relation_phrase
+text ── lexicon ── record ── reading ─┬─ title ─── identity ─── index
+                                      └─ citation ──────────────┘
 ```
+
+| Module | Role | Owns |
+| --- | --- | --- |
+| `text` | Information holder | `Text`: a title as code points with a folded copy of the same length; folding; folded tokens |
+| `lexicon` | Information holder | The closed word lists, one file each, and the tests that check them (see [lexicon](lexicon.md)) |
+| `record` | Information holder | The records of the specification and their JSON; `Flag`, `IdentityField`, `ActIds` |
+| `reading` | Service providers | Recognisers for one piece at a position: `date`, `reference`, `kind`, `zone`, `operator`, `name`, `judicial` |
+| `title` | Coordinator | `parse_title` over `Head`, `Tail`, `agreement` and `Flags` |
+| `identity` | Service provider | `assess` (sufficiency of section 2), the identity key and fingerprint, the canonical title |
+| `citation` | Coordinator | `scan` over `finder`, `phrases`, `governance` and `scope` |
+| `index` | Information holder | `WorkIndex`: which known Work a citation names |
 
 - `text::Text` holds a title as code points with a folded copy (lower case, no accents) of the same length. Every
   match runs on the folded copy and every span indexes the original, so offsets are the specification's offsets
   without conversion. A decomposed accent (`e` + U+0301) stays one code point in both copies and is ignored when words
   are compared.
-- `reference` decides where a number starts and ends, computes `canonical` (NFC, no whitespace, upper case) and labels
-  suspect shapes. It never repairs a number (rules G6 and G11).
-- `acts` reads one named act: its kind, its identification zone (numbers and dates, rules G2, G3, U5), an operator
-  and the related acts after it. The title parser and the citation scanner share it, because a title and a visa
-  name an act in the same words.
-- `title` is the state machine for one title. It picks the normative or the judicial reading, reads the head, then
-  the operator or the subject, then sets flags. `judicial` holds what only a decision title has: a court prefix, a
-  decision named after the parties, a roll, the parties.
-- `identity` holds the sufficiency rule of section 2 and builds `Normalized`. The fingerprint matches
-  `IdentifiedWork::fingerprintOf` exactly, so the platform can look an act up with it.
-- `relation_phrase` is the platform's `RelationInductionCatalogue`, rewritten for folded text, plus the passive voice
-  of this text's own operations (« … sont abrogées », « est modifié comme suit »). `citation` attaches a phrase to the
-  acts after it, under the platform's rules: a finite verb and « Vu » speak about this text, a participle only before
-  another text is named, and a phrase after « tel(le)(s) que » describes the text named before it, or, when none is,
-  leaves the reach of the phrase before it. A passive phrase acts on the acts named before it in its clause. A scope
-  makes an outgoing effect partial only when it is attached to the cited act (« les articles 3 et 4 du Décret »,
-  « l'annexe I à l'arrêté »), and an incoming one only when it is a unit of this text before the phrase
-  (« Article 13. - Modifié par »).
+- `reading` knows French legal writing and nothing about what a piece means to the text around it. `reference` decides
+  where a number starts and ends, computes `canonical` (NFC, no whitespace, upper case) and labels suspect shapes; it
+  never repairs a number (rules G6 and G11). `zone` reads an act's numbers and dates (rules G2, G3, U5). `operator`
+  reads an operator and the acts after it. `name` reads the name of an instrument and the date after it. The title
+  parser and the citation finder are both built from these readers, because a title and a visa name an act in the
+  same words.
+- `title::parse_title` coordinates one title. `Head` reads the court and the primary act, normative or judicial.
+  `Tail` reads what follows: an avenant's parent contract, a decision's description, or an operator with its related
+  acts and the subject. `agreement` reads the parties of an agreement and `Flags` the structural flags. Act ids come
+  from `ActIds`, so no step counts by hand.
+- `identity` holds the sufficiency rule of section 2, taking an `Evidence` of what a title offers, and builds
+  `Normalized`. The fingerprint matches `IdentifiedWork::fingerprintOf` exactly, so the platform can look an act up
+  with it.
+- `citation::scan` coordinates one statement. `finder` finds the acts it names, by a kind word or a Markdown link.
+  `phrases` is the platform's `RelationInductionCatalogue`, rewritten for folded text, plus the passive voice of this
+  text's own operations (« … sont abrogées », « est modifié comme suit »). `governance` decides which phrase speaks
+  about which act, under the platform's rules: a finite verb and « Vu » speak about this text, a participle only
+  before another text is named, and a phrase after « tel(le)(s) que » describes the text named before it, or, when
+  none is, leaves the reach of the phrase before it. A passive phrase acts on the acts named before it in its clause.
+  `scope` decides whether an effect is partial: an outgoing effect when the scope is attached to the cited act (« les
+  articles 3 et 4 du Décret », « l'annexe I à l'arrêté »), an incoming one when the scope is a unit of this text
+  before the phrase (« Article 13. - Modifié par »).
 - `index` resolves a citation by fingerprint, then by Work Type, then gives up. A joint act cited by one of its
   numbers is found through that number.
 
@@ -96,6 +111,11 @@ text ─┬─ reference ─┐
 - **The canonical title rewrites the head only.** The subject is legal wording; the crate tidies its spacing and
   apostrophes and leaves the words alone.
 
+## Extending the lexicon
+
+The lists are static Rust data with tests, not a configuration file: every change so far was made by a developer at
+design time, and nothing varies by deployment. See [lexicon](lexicon.md).
+
 ## Calling it from the platform
 
 The binary reads and writes JSONL, so the API can run it as a process for a batch. See
@@ -104,18 +124,15 @@ The binary reads and writes JSONL, so the API can run it as a process for a batc
 ## Layout
 
 ```
-src/text.rs             code-point text with an aligned folded copy
-src/lexicon.rs          document kinds (spec value + platform Work Type), operators, introducers, courts, months
-src/reference.rs        n° prefixes, number boundaries, canonical form, schemes, OCR suspicion, case numbers
-src/date.rs             French dates
-src/acts.rs             reading one named act: kind, numbers, dates, operators, related acts
-src/judicial.rs         courts, decisions after parties, parties
-src/title.rs            the title parser (rules G1 to G12)
-src/identity.rs         sufficiency, identity key, platform fingerprint, canonical title
-src/relation_phrase.rs  relation phrases (the platform's RelationInductionCatalogue)
-src/citation.rs         citation detection in free text
-src/index.rs            resolving citations to Works
-src/bin/lexcite.rs      the command line
+src/text/               Text, folding, folded tokens
+src/lexicon/            one file per word list: kinds, operators, words, scope, courts, calendar, work_types
+src/record.rs           the records of the specification, Flag, IdentityField, ActIds
+src/reading/            date, reference, kind, zone, operator, name, judicial
+src/title/              parse_title: head, tail, agreement, flags
+src/identity/           sufficiency, key (identity key, fingerprint), canonical (canonical title)
+src/citation/           scan: finder, phrases, governance, scope
+src/index.rs            WorkIndex
+src/bin/lexcite/        the command line: main (commands), input (lines, CSV, JSONL), stats
 schema/                 the specification's JSON Schema
 tests/                  EC01 to EC20, gold title and citation records, corpus regressions
 scripts/                benchmark.py, compare.py, compare_citations.py, sample_gold.py, export-dataset.sh

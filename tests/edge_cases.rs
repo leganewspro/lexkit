@@ -6,8 +6,9 @@
 //! spec, completed only where needed to form a title.
 
 use lexcite::lexicon::Family;
-use lexcite::model::{
-    AppliesTo, PartyRole, Record, ReferenceKind, Role, Scheme, Status, Sufficiency,
+use lexcite::record::{
+    AppliesTo, Flag, IdentityField, PartyRole, Record, ReferenceKind, Role, Scheme, Status,
+    Sufficiency,
 };
 use lexcite::{normalize, parse_title, Options};
 use serde_json::Value;
@@ -33,7 +34,8 @@ fn subject(rec: &Record) -> (String, AppliesTo) {
     (s.m.raw.clone().unwrap(), s.applies_to)
 }
 
-fn sorted(mut v: Vec<&'static str>) -> Vec<&'static str> {
+fn sorted(flags: Vec<Flag>) -> Vec<&'static str> {
+    let mut v: Vec<&'static str> = flags.into_iter().map(Flag::as_str).collect();
     v.sort();
     v
 }
@@ -294,7 +296,7 @@ fn ec13_to_ec15_ocr_suspects_are_not_repaired() {
         assert_eq!(x.m.raw.as_deref(), Some(raw));
         assert_eq!(x.canonical.as_deref(), Some(raw));
         assert_eq!(x.m.status, Status::OcrSuspected);
-        assert!(r.has_flag("malformed_reference"));
+        assert!(r.has_flag(Flag::MalformedReference));
     }
 }
 
@@ -337,7 +339,7 @@ fn ec18_avenant_and_parent_contract() {
     assert_eq!(r.acts[1].document_type.value, Some("contrat"));
     assert_eq!(raws(&r, 1), vec!["010/11"]);
     assert_eq!(r.acts[1].spec_relations(), vec!["amends"]);
-    assert!(r.identity.basis.contains(&"parent_contract"));
+    assert!(r.identity.basis.contains(&IdentityField::ParentContract));
     assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
 }
 
@@ -348,7 +350,7 @@ fn ec19_protocol_parties() {
     let names: Vec<_> = r.parties.iter().map(|p| p.m.raw.clone().unwrap()).collect();
     assert_eq!(names, vec!["la RDC", "Jin Cheng Mining Limited"]);
     assert!(r.subject.is_none());
-    assert!(r.has_flag("no_number") && r.has_flag("no_date"));
+    assert!(r.has_flag(Flag::NoNumber) && r.has_flag(Flag::NoDate));
     assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
 }
 
@@ -357,7 +359,7 @@ fn ec20_constitution() {
     let r = parse("Constitution du 18 février 2006");
     assert_eq!(r.family, Family::Unnumbered);
     assert_eq!(iso(&r, 0).as_deref(), Some("2006-02-18"));
-    assert!(r.has_flag("no_number"));
+    assert!(r.has_flag(Flag::NoNumber));
     assert_eq!(r.identity.sufficiency, Sufficiency::Sufficient);
 }
 
@@ -416,7 +418,7 @@ fn canonical_titles_rewrite_the_head_only() {
 #[test]
 fn unparseable_titles_are_flagged_not_guessed() {
     let r = parse("Texte sans structure reconnue");
-    assert!(r.has_flag("unparseable") && r.has_flag("needs_adjudication"));
+    assert!(r.has_flag(Flag::Unparseable) && r.has_flag(Flag::NeedsAdjudication));
     assert!(r.acts.is_empty());
 }
 
@@ -717,7 +719,7 @@ mod citation_rules {
         let r = c[0].relation.as_ref().unwrap();
         assert_eq!(
             (r.relation_type, r.direction),
-            ("repeals", lexcite::relation_phrase::Direction::Incoming)
+            ("repeals", lexcite::citation::Direction::Incoming)
         );
     }
 

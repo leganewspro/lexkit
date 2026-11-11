@@ -1,0 +1,150 @@
+//! The head of a title: the court, the primary act's kind, numbers and dates.
+
+use super::Options;
+use crate::lexicon::Family;
+use crate::reading::date::parse_dated_by;
+use crate::reading::judicial::{
+    court_from_hint, court_prefix, decision_after_parties, parties_in, party_segment,
+};
+use crate::reading::kind::{match_type, KindContext};
+use crate::reading::reference::{build, case_number_at};
+use crate::reading::zone::{assemble, parse_zone, Zone};
+use crate::record::{Act, DocType, Mention, Party, ReferenceKind, Role, Scheme, Span};
+use crate::text::Text;
+
+/// What the head of the title gave: the court, the primary act's kind, its
+/// identification zone, and for a decision its case number and parties.
+pub(crate) struct Head {
+    pub(crate) court: Option<Mention>,
+    pub(crate) jurisdiction: &'static str,
+    pub(crate) primary_type: Option<DocType>,
+    pub(crate) zone: Zone,
+    pub(crate) case_number: Option<Span>,
+    pub(crate) parties: Vec<Party>,
+    pub(crate) judicial: bool,
+}
+
+impl Head {
+    /// Read the head, as a judicial title or as a normative one.
+    pub(crate) fn read(t: &Text, opts: &Options) -> Head {
+        let start = t.skip_ws(0);
+        if looks_judicial(t, opts, start) {
+            read_judicial(t, start, opts)
+        } else {
+            read_normative(t, start)
+        }
+    }
+
+    /// The primary act `a1`, and whether each of its numbers carries its own date.
+    pub(crate) fn primary_act(&self, t: &Text) -> (Act, bool) {
+        let scheme = self.judicial.then_some(Scheme::Judicial);
+        let assembled = assemble(t, self.zone.clone(), ReferenceKind::Number, scheme);
+        let mut references = assembled.references;
+        if let Some(c) = self.case_number {
+            let mut r = build(t, c, ReferenceKind::CaseNumber, Some(Scheme::Judicial));
+            r.m.note = Some("Identifies a proceeding, not a decision.".into());
+            references.push(r);
+        }
+        let act = Act {
+            act_id: "a1".into(),
+            role: Role::Primary,
+            relations: vec![],
+            relation_span: None,
+            document_type: self.primary_type.clone().unwrap_or_else(DocType::unknown),
+            references,
+            date: assembled.date,
+        };
+        (act, assembled.multi_date)
+    }
+}
+
+fn looks_judicial(t: &Text, opts: &Options, start: usize) -> bool {
+    opts.work_kind.as_deref() == Some("case-law")
+        || opts.court.is_some()
+        || court_prefix(t, start).is_some()
+        || case_number_at(t, start).is_some()
+        || match_type(t, start, KindContext::Normative)
+            .is_some_and(|d| d.family == Family::Judicial)
+        || decision_after_parties(t, start).is_some_and(|d| d.m.start() != Some(start))
+}
+
+fn read_normative(t: &Text, start: usize) -> Head {
+    let primary_type = match_type(t, start, KindContext::Normative);
+    let zone_start = primary_type
+        .as_ref()
+        .and_then(|d| d.m.end())
+        .unwrap_or(start);
+    Head {
+        court: None,
+        jurisdiction: "CD",
+        zone: parse_zone(t, zone_start),
+        primary_type,
+        case_number: None,
+        parties: Vec::new(),
+        judicial: false,
+    }
+}
+
+fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
+    let (mut court, mut jurisdiction, mut from) = (None, "CD", start);
+    if let Some((c, m, rest)) = court_prefix(t, start) {
+        court = Some(m);
+        jurisdiction = c.jurisdiction;
+        from = rest;
+    } else if let Some((c, m)) = opts.court.as_deref().and_then(court_from_hint) {
+        court = Some(m);
+        jurisdiction = c.jurisdiction;
+    }
+
+    let mut parties = Vec::new();
+    // The decision opens the title, or follows the parties.
+    let primary_type = match match_type(t, from, KindContext::Judicial) {
+        Some(dt) => Some(dt),
+        None => {
+            let dt = decision_after_parties(t, from);
+            if let Some(d) = &dt {
+                parties = parties_in(t, from, d.m.start().unwrap_or(from));
+            }
+            dt
+        }
+    };
+    let after_type = primary_type
+        .as_ref()
+        .and_then(|d| d.m.end())
+        .unwrap_or(from);
+
+    // A roll may follow the decision word (`Arrêt R.Const.1699`) or stand alone.
+    let p = t.skip_ws(after_type);
+    let case_number = case_number_at(t, p);
+    let zone = match case_number {
+        Some((_, e)) => {
+            let mut z = parse_zone(t, e);
+            if let Some((d, de)) = (z.dates.is_empty()).then(|| parse_dated_by(t, e)).flatten() {
+                z.dates.push((None, d));
+                z.end = de;
+            }
+            z
+        }
+        None if primary_type.is_some() => parse_zone(t, after_type),
+        None => Zone {
+            refs: vec![],
+            dates: vec![],
+            end: from,
+        },
+    };
+    if parties.is_empty() {
+        let tail = t.skip_ws_punct(zone.end);
+        if let Some((s, e)) = party_segment(t, tail, t.len()) {
+            parties = parties_in(t, s, e);
+        }
+    }
+    Head {
+        court,
+        jurisdiction,
+        primary_type,
+        zone,
+        case_number,
+        parties,
+        judicial: true,
+    }
+}

@@ -2,7 +2,7 @@
 //! `14 janv. 2003`, `30/06/2026`, `juin 2026`. Positions are code-point indices.
 
 use crate::lexicon::{MONTHS, MONTH_NAMES};
-use crate::model::{DateMention, Mention, Precision, Status};
+use crate::record::{DateMention, Mention, Precision, Status};
 use crate::text::Text;
 
 /// Digits at `i`: (value, end, count).

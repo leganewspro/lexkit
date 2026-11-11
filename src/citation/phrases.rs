@@ -1,19 +1,11 @@
-//! Relation phrases: the words a French legal text uses to say how it relates
-//! to another text (« modifiant », « abrogé par », « Vu »).
-//!
-//! The catalogue is the platform's `RelationInductionCatalogue`, written for
-//! the folded copy of a text (lower case, no accents), so one pattern covers
-//! `abrogé`, `Abrogé` and `ABROGE`. Two voices exist: an outgoing phrase says
-//! this text acts on the cited one (« X abroge Y »), an incoming phrase says
-//! the cited text acts on this one (« X, abrogé par Y »). A participle
-//! (« modifiant ») only speaks about this text before any text is named.
-
 use std::sync::OnceLock;
 
 use regex::Regex;
+
 use serde::Serialize;
 
-use crate::model::Span;
+use crate::record::Span;
+
 use crate::text::Text;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -44,7 +36,9 @@ pub struct RelationPhrase {
 
 const AMEND: &str =
     r"(?:(?:modifi|complet|amend|rectifi|prorog|revis|actualis)ee?s?|revu(?:e|es|s)?)";
+
 const ADVERB: &str = r"(?:successivement|respectivement|ensuite|ulterieurement|express?ement|tacitement|implicitement|integralement|totalement|partiellement)";
+
 const OF: &str = r"(?:de|du|des|d')";
 
 struct Entry {
@@ -152,71 +146,6 @@ pub fn relation_phrases(t: &Text) -> Vec<RelationPhrase> {
         kept.push(f);
     }
     kept
-}
-
-/// Words that narrow an effect to a part of a text (« les articles 3 et 4 »).
-///
-/// The nouns name the part. The adverbs at the end modify the relation phrase
-/// itself (« abrogé partiellement par »): `citation` reads them there, not as
-/// a part, and « notamment » (« in particular ») never narrows an effect.
-pub const SCOPE_WORDS: &[&str] = &[
-    // Major structural subdivisions.
-    "livre",
-    "livres",
-    "partie",
-    "parties",
-    "titre",
-    "titres",
-    "chapitre",
-    "chapitres",
-    "section",
-    "sections",
-    "sous-section",
-    "sous-sections",
-    "paragraphe",
-    "paragraphes",
-    "subdivision",
-    "subdivisions",
-    // Subdivisions of articles and textual components.
-    "article",
-    "articles",
-    "art",
-    "arts",
-    "alinea",
-    "alineas",
-    "al",
-    "als",
-    "point",
-    "points",
-    "tiret",
-    "tirets",
-    "item",
-    "items",
-    "phrase",
-    "phrases",
-    "tableau",
-    "tableaux",
-    "annexe",
-    "annexes",
-    "intitule",
-    "intitules",
-    // Provisions, clauses and stipulations.
-    "disposition",
-    "dispositions",
-    "clause",
-    "clauses",
-    "stipulation",
-    "stipulations",
-    // Adverbs that restrict the scope.
-    "partiellement",
-    "notamment",
-    "uniquement",
-    "exclusivement",
-];
-
-/// The adverbs of `SCOPE_WORDS`, which modify a phrase instead of naming a part.
-pub fn is_scope_adverb(w: &str) -> bool {
-    w.ends_with("ment") && SCOPE_WORDS.contains(&w)
 }
 
 /// The partial Relation Type of a narrowed effect, when the platform has one.

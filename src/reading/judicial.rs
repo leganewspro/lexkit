@@ -8,9 +8,9 @@
 //! roll (`Arrêt Rôle Constitutionnel 1699 du 15 mars 2022`), so a court may
 //! also arrive as a hint beside the title.
 
-use crate::acts::{match_type, KindContext};
 use crate::lexicon::{Court, COURTS};
-use crate::model::{DocType, Mention, Party, PartyRole, Span, Status};
+use crate::reading::kind::{match_type, KindContext};
+use crate::record::{DocType, Mention, Party, PartyRole, Span, Status};
 use crate::text::Text;
 
 /// The court that opens a title, followed by `:` or a dash. Returns the court and where its separator ends.
@@ -69,9 +69,9 @@ pub fn decision_after_parties(t: &Text, from: usize) -> Option<DocType> {
                     t.chars[i].is_uppercase() && matches!(dt.value, Some("arret" | "jugement"));
                 let numbered = {
                     let q = t.skip_ws(e);
-                    crate::reference::prefix_at(t, q).is_some()
+                    crate::reading::reference::prefix_at(t, q).is_some()
                         || t.word_is(q, "du").is_some()
-                        || crate::reference::case_number_at(t, q).is_some()
+                        || crate::reading::reference::case_number_at(t, q).is_some()
                 };
                 if (after_sep || capitals || named) && numbered {
                     return Some(dt);

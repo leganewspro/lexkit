@@ -282,8 +282,85 @@ pub enum Sufficiency {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Identity {
-    pub basis: Vec<&'static str>,
+    pub basis: Vec<IdentityField>,
     pub sufficiency: Sufficiency,
+}
+
+/// A field that helps single out an act (`identity.basis`, section 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IdentityField {
+    Type,
+    Number,
+    CaseNumber,
+    SequenceNumber,
+    ParentContract,
+    Parties,
+    Date,
+    Court,
+    Jurisdiction,
+}
+
+/// A structural marker of a title (section 4), set so the benchmark can be sliced.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Flag {
+    MultiNumber,
+    MultiDate,
+    EmbeddedDateInNumber,
+    CitesOtherActs,
+    NoNumber,
+    NoDate,
+    MalformedReference,
+    OcrNoise,
+    TruncatedTitle,
+    ConsolidatedMention,
+    RepublicationMention,
+    CorrigendumMention,
+    SigleClause,
+    Unparseable,
+    NeedsAdjudication,
+}
+
+impl Flag {
+    /// The flag as the record writes it (`multi_number`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Flag::MultiNumber => "multi_number",
+            Flag::MultiDate => "multi_date",
+            Flag::EmbeddedDateInNumber => "embedded_date_in_number",
+            Flag::CitesOtherActs => "cites_other_acts",
+            Flag::NoNumber => "no_number",
+            Flag::NoDate => "no_date",
+            Flag::MalformedReference => "malformed_reference",
+            Flag::OcrNoise => "ocr_noise",
+            Flag::TruncatedTitle => "truncated_title",
+            Flag::ConsolidatedMention => "consolidated_mention",
+            Flag::RepublicationMention => "republication_mention",
+            Flag::CorrigendumMention => "corrigendum_mention",
+            Flag::SigleClause => "sigle_clause",
+            Flag::Unparseable => "unparseable",
+            Flag::NeedsAdjudication => "needs_adjudication",
+        }
+    }
+}
+
+/// Allocates the ids of the acts of one title: the primary act is `a1`, and
+/// each related act takes the next number in reading order.
+#[derive(Debug)]
+pub struct ActIds(usize);
+
+impl Default for ActIds {
+    fn default() -> Self {
+        ActIds(1)
+    }
+}
+
+impl ActIds {
+    pub fn allocate(&mut self) -> String {
+        self.0 += 1;
+        format!("a{}", self.0)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -325,7 +402,7 @@ pub struct Record {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub parties: Vec<Party>,
     pub identity: Identity,
-    pub flags: Vec<&'static str>,
+    pub flags: Vec<Flag>,
     pub annotation: Annotation,
     /// Where the identification of the primary act ends: the rest of the
     /// title is operators, cited acts and the subject.
@@ -342,7 +419,7 @@ impl Record {
         self.acts.iter().filter(|a| a.role == Role::Related)
     }
 
-    pub fn has_flag(&self, f: &str) -> bool {
+    pub fn has_flag(&self, f: Flag) -> bool {
         self.flags.contains(&f)
     }
 }

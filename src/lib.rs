@@ -19,16 +19,12 @@
 //! assert_eq!(normalize(&rec).fingerprint.as_deref(), Some("26/017|2026-06-30"));
 //! ```
 
-pub mod acts;
 pub mod citation;
-pub mod date;
 pub mod identity;
 pub mod index;
-pub mod judicial;
 pub mod lexicon;
-pub mod model;
-pub mod reference;
-pub mod relation_phrase;
+pub mod reading;
+pub mod record;
 pub mod text;
 pub mod title;
 

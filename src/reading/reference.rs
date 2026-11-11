@@ -6,7 +6,7 @@
 
 use unicode_normalization::UnicodeNormalization;
 
-use crate::model::{Mention, Reference, ReferenceKind, Scheme, Status};
+use crate::record::{Mention, Reference, ReferenceKind, Scheme, Status};
 use crate::text::Text;
 
 /// `n°`, `N°`, `nº`, `n °`, `no` + digit, `no.`, `N.`. Returns the end of the prefix.

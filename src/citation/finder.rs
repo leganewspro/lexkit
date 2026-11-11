@@ -1,0 +1,129 @@
+//! Finding the acts a text names: by a kind word with a number or a date, or by a Markdown link to a Work.
+
+use crate::citation::{Citation, CitationRole};
+use crate::identity::platform_fingerprint;
+use crate::reading::kind::{attached_at, match_type, KindContext};
+use crate::reading::name::date_after_name;
+use crate::reading::zone::{assemble, parse_zone};
+use crate::record::{Act, ReferenceKind};
+use crate::text::Text;
+use regex::Regex;
+use std::sync::OnceLock;
+
+fn link_regex() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| {
+        Regex::new(r"\[([^\]]*)\]\(([^)\s]*/(?:works|articles)/([0-9a-fA-F-]{36})[^)]*)\)")
+            .expect("link pattern")
+    })
+}
+
+/// Acts named by a kind word, in text order.
+fn named_acts(t: &Text) -> Vec<Citation> {
+    let mut out: Vec<Citation> = Vec::new();
+    let mut i = 0;
+    while i < t.len() {
+        if t.word_end(i).is_none() {
+            i += 1;
+            continue;
+        }
+        let Some(dt) = match_type(t, i, KindContext::Normative) else {
+            i = t.word_end(i).unwrap_or(i + 1);
+            continue;
+        };
+        let type_end = dt.m.end().unwrap_or(i);
+        let mut zone = parse_zone(t, type_end);
+        if zone.dates.is_empty() && !attached_at(t, i) {
+            if let Some((d, e)) = date_after_name(t, zone.end.max(type_end)) {
+                zone.dates.push((zone.refs.len().checked_sub(1), d));
+                zone.end = e;
+            }
+        }
+        let end = t.trim_end(i, zone.end.max(type_end));
+        let a = assemble(t, zone, ReferenceKind::Number, None);
+        let act = Act {
+            act_id: String::new(),
+            role: crate::record::Role::Related,
+            relations: vec![],
+            relation_span: None,
+            document_type: dt,
+            references: a.references,
+            date: a.date,
+        };
+        let numbers: Vec<String> = act.numbers().into_iter().map(str::to_string).collect();
+        let date = act.day().map(str::to_string);
+        // A kind word alone (« la loi », « le présent arrêté ») names no act.
+        let is_constitution = act.document_type.value == Some("constitution");
+        if !numbers.is_empty() || date.is_some() || is_constitution {
+            out.push(Citation {
+                span: (i, end),
+                raw: t.slice(i, end),
+                role: CitationRole::Cited,
+                document_type: act.document_type.value,
+                work_type: act.document_type.work_type,
+                fingerprint: platform_fingerprint(&numbers, date.as_deref()),
+                numbers,
+                date,
+                linked_work_id: None,
+                relation: None,
+                resolved_work_id: None,
+            });
+        }
+        i = end.max(i + 1);
+    }
+    out
+}
+
+/// Acts named by a Markdown link to a Work.
+fn linked_acts(text: &str, t: &Text) -> Vec<Citation> {
+    // Regex offsets are bytes; map them to code points.
+    let byte_to_cp: Vec<usize> = {
+        let mut v = Vec::with_capacity(text.len() + 1);
+        for (cp, c) in text.chars().enumerate() {
+            for _ in 0..c.len_utf8() {
+                v.push(cp);
+            }
+        }
+        v.push(t.len());
+        v
+    };
+    link_regex()
+        .captures_iter(text)
+        .map(|c| {
+            let m = c.get(0).unwrap();
+            let (s, e) = (byte_to_cp[m.start()], byte_to_cp[m.end()]);
+            let label = Text::new(&c[1]);
+            let dt = match_type(&label, 0, KindContext::Normative);
+            Citation {
+                span: (s, e),
+                raw: t.slice(s, e),
+                role: CitationRole::Cited,
+                document_type: dt.as_ref().and_then(|d| d.value),
+                work_type: dt.as_ref().and_then(|d| d.work_type),
+                numbers: vec![],
+                date: None,
+                linked_work_id: Some(c[3].to_lowercase()),
+                fingerprint: None,
+                relation: None,
+                resolved_work_id: None,
+            }
+        })
+        .collect()
+}
+
+/// Every act `text` names, in text order: by a link, or by a kind word
+/// outside any link.
+pub(crate) fn find(text: &str, t: &Text) -> Vec<Citation> {
+    let links = linked_acts(text, t);
+    let mut cites: Vec<Citation> = named_acts(t)
+        .into_iter()
+        .filter(|c| {
+            !links
+                .iter()
+                .any(|l| l.span.0 <= c.span.0 && c.span.1 <= l.span.1)
+        })
+        .collect();
+    cites.extend(links);
+    cites.sort_by_key(|c| c.span.0);
+    cites
+}

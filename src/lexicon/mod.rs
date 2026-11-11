@@ -1,0 +1,222 @@
+//! Closed word lists: document kinds, relation operators, subject introducers,
+//! scope words, courts, months and Work Types.
+//!
+//! All entries are folded (lower-case, no accents). Where several kinds match
+//! at one position, the longest phrase wins, so the order of a list does not
+//! matter (`loi de finances rectificative` is not a `loi de finances`). Each entry
+//! names both vocabularies it belongs to: the closed `document_type` value of
+//! the annotation specification, and the Work Type key of the Leganews
+//! platform (`WorkTypeCatalogue`), which is finer (an `arrêté départemental`
+//! is `other` for the specification and `departmental-order` for the platform).
+//!
+//! Each list lives in its own file and is plain data: adding a word is adding a
+//! line. The tests below check every list against the schema and the platform,
+//! so a wrong entry fails `cargo test` (see `docs/lexicon.md`).
+
+mod calendar;
+mod courts;
+mod kinds;
+mod operators;
+mod scope;
+mod words;
+mod work_types;
+
+pub use calendar::{MONTHS, MONTH_NAMES};
+pub use courts::COURTS;
+pub use kinds::{ABBREVIATED_KINDS, BARE_ORDER, JUDICIAL_KINDS, NORMATIVE_KINDS};
+pub use operators::OPERATORS;
+pub use scope::{is_scope_adverb, SCOPE_WORDS};
+pub use words::{DETERMINERS, INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};
+pub use work_types::{
+    held_work_type, work_type_label, work_type_parent, work_types_compatible, PLATFORM_WORK_TYPES,
+};
+
+/// The coarse family of an act (specification, section 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Family {
+    Legislation,
+    Administrative,
+    Judicial,
+    Agreement,
+    Unnumbered,
+    Other,
+    Unknown,
+}
+
+/// One way of naming a kind of act.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DocumentKind {
+    pub words: &'static [&'static str],
+    /// Value of the specification's closed `document_type` list.
+    pub spec: &'static str,
+    /// Work Type key of the platform (`taxonomy` of `work_types`).
+    pub work_type: &'static str,
+    pub family: Family,
+}
+
+const fn kind(
+    words: &'static [&'static str],
+    spec: &'static str,
+    work_type: &'static str,
+    family: Family,
+) -> DocumentKind {
+    DocumentKind {
+        words,
+        spec,
+        work_type,
+        family,
+    }
+}
+
+/// What an act does to the act it cites. Each operator names the relation
+/// in the specification's list and the platform's Relation Type.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Operator {
+    pub words: &'static [&'static str],
+    pub spec: &'static str,
+    pub relation_type: &'static str,
+}
+
+const fn op(
+    words: &'static [&'static str],
+    spec: &'static str,
+    relation_type: &'static str,
+) -> Operator {
+    Operator {
+        words,
+        spec,
+        relation_type,
+    }
+}
+
+/// A court recognised at the start of a judicial title.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Court {
+    /// Folded prefix of its name.
+    pub name: &'static str,
+    /// Jurisdiction code of the specification (rule G10).
+    pub jurisdiction: &'static str,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_kind_has_a_french_label() {
+        for k in NORMATIVE_KINDS.iter().chain(JUDICIAL_KINDS) {
+            assert!(work_type_label(k.work_type).is_some(), "{}", k.work_type);
+        }
+    }
+
+    #[test]
+    fn finer_types_fit_the_types_the_platform_holds() {
+        assert!(work_types_compatible("amending-finance-law", "law"));
+        assert!(work_types_compatible("order", "prefectural-order"));
+        assert!(work_types_compatible(
+            "constitutional-court-ruling",
+            "court-ruling"
+        ));
+        assert!(!work_types_compatible("finance-law", "decree"));
+        assert!(!work_types_compatible("presidential-decree", "ordinance"));
+    }
+
+    /// The `enum` of a property of the specification's JSON Schema.
+    fn schema_enum(pointer: &str) -> Vec<String> {
+        let schema: serde_json::Value =
+            serde_json::from_str(include_str!("../../schema/annotation.schema.v1.json")).unwrap();
+        schema
+            .pointer(pointer)
+            .and_then(|v| v.as_array())
+            .unwrap_or_else(|| panic!("no enum at {pointer}"))
+            .iter()
+            .filter_map(|v| v.as_str().map(str::to_string))
+            .collect()
+    }
+
+    fn all_kinds() -> impl Iterator<Item = &'static DocumentKind> {
+        NORMATIVE_KINDS
+            .iter()
+            .chain(JUDICIAL_KINDS)
+            .chain(ABBREVIATED_KINDS.iter().map(|(_, k)| k))
+            .chain(std::iter::once(&BARE_ORDER))
+    }
+
+    #[test]
+    fn spec_values_are_values_the_schema_accepts() {
+        let types = schema_enum("/$defs/document_type/allOf/1/properties/value/enum");
+        for k in all_kinds() {
+            assert!(
+                types.iter().any(|v| v == k.spec),
+                "document_type {:?} of {:?}",
+                k.spec,
+                k.words
+            );
+        }
+        let relations = schema_enum("/$defs/act/properties/relations/items/enum");
+        for o in OPERATORS {
+            assert!(
+                relations.iter().any(|v| v == o.spec),
+                "relation {:?} of {:?}",
+                o.spec,
+                o.words
+            );
+        }
+    }
+
+    #[test]
+    fn every_work_type_reaches_a_type_the_platform_holds() {
+        let mut orphans: Vec<&str> = all_kinds()
+            .map(|k| k.work_type)
+            .filter(|w| held_work_type(w).is_none())
+            .collect();
+        orphans.sort();
+        orphans.dedup();
+        assert!(orphans.is_empty(), "no held ancestor: {orphans:?}");
+    }
+
+    #[test]
+    fn entries_are_folded_and_unique() {
+        let folded = |w: &str| {
+            w.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-.' ".contains(c))
+        };
+        let lists: Vec<(&str, Vec<String>)> = vec![
+            (
+                "NORMATIVE_KINDS",
+                NORMATIVE_KINDS.iter().map(|k| k.words.join(" ")).collect(),
+            ),
+            (
+                "JUDICIAL_KINDS",
+                JUDICIAL_KINDS.iter().map(|k| k.words.join(" ")).collect(),
+            ),
+            (
+                "OPERATORS",
+                OPERATORS.iter().map(|o| o.words.join(" ")).collect(),
+            ),
+            (
+                "INTRODUCERS",
+                INTRODUCERS.iter().map(|w| w.to_string()).collect(),
+            ),
+            (
+                "SCOPE_WORDS",
+                SCOPE_WORDS.iter().map(|w| w.to_string()).collect(),
+            ),
+            (
+                "COURTS",
+                COURTS.iter().map(|c| c.name.to_string()).collect(),
+            ),
+        ];
+        for (name, entries) in lists {
+            let mut seen = std::collections::HashSet::new();
+            for e in &entries {
+                assert!(
+                    folded(e),
+                    "{name}: {e:?} is not folded (lower case, no accents)"
+                );
+                assert!(seen.insert(e.clone()), "{name}: {e:?} is listed twice");
+            }
+        }
+    }
+}

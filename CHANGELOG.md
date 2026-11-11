@@ -1,21 +1,6 @@
 # Changelog
 
-## Unreleased
-
-### Changed
-
-- The README is a short overview in the shape of the drc-legal-ner project: what lexcite does and how it differs
-  from the LLM-based approach, how to cite the previous work, and usage in steps. Command details moved to
-  `docs/usage.md`, corpus results and known gaps to `docs/benchmark.md`, the file layout to `docs/design.md`.
-- New scope word list: books, parts, sub-sections, paragraphs, subdivisions, `art.`, `al.`, dashes, items, sentences,
-  tables, headings (« l'intitulé de la loi … »), clauses and stipulations. A hyphenated word (`sous-section`) and the dot
-  of `art.` or `al.` stay inside the scope. The adverbs (`partiellement`, `uniquement`, `exclusivement`) narrow an effect
-  only inside the relation phrase (« abrogé partiellement par »); « notamment » lists examples and never narrows.
-  On the platform's 12,800 statements, 11 relations become partial, 10 of them correctly.
-- A Makefile runs the common tasks (`make build`, `test`, `parse`, `normalize`, `cite`, `benchmark`, `sample`, `dataset`).
-- The project is renamed from `legal-titles` to `lexcite`: crate, library (`lexcite`), binary (`lexcite`), annotator
-  string (`lexcite/<version>`) and folder. The calibration drafts in `gold/v1/` keep the name of the binary that
-  pre-filled them.
+## 0.5.0 - 2026-11-11
 
 ### Added
 
@@ -29,6 +14,28 @@
 
 ### Changed
 
+- The crate is organised by duty. `text` holds the code-point text, `lexicon` one word list per file, `record` the
+  records of the specification, and `reading` the recognisers of one piece at a position (date, reference, kind,
+  identification zone, operator, name, judicial pieces). `title::parse_title` coordinates `Head`, `Tail`, `agreement`
+  and `Flags`; `citation::scan` coordinates `finder`, `phrases`, `governance` and `scope`; `identity` holds the
+  sufficiency rule, the identity key and the canonical title. The command line is split into commands, input readers
+  and stats. Every output is byte for byte the same on the corpus, the platform statements and both gold sets.
+- Flags and identity fields are types (`Flag`, `IdentityField`), act ids come from `ActIds`, and `assess` takes an
+  `Evidence`. Their JSON is unchanged.
+- Lexicon tests check every list: specification values against the schema, Work Types against their labels and the
+  platform's 61 types, entries folded and listed once. `docs/lexicon.md` says how to add an entry.
+- The README is a short overview in the shape of the drc-legal-ner project: what lexcite does and how it differs
+  from the LLM-based approach, how to cite the previous work, and usage in steps. Command details moved to
+  `docs/usage.md`, corpus results and known gaps to `docs/benchmark.md`, the file layout to `docs/design.md`.
+- New scope word list: books, parts, sub-sections, paragraphs, subdivisions, `art.`, `al.`, dashes, items, sentences,
+  tables, headings (« l'intitulé de la loi … »), clauses and stipulations. A hyphenated word (`sous-section`) and the dot
+  of `art.` or `al.` stay inside the scope. The adverbs (`partiellement`, `uniquement`, `exclusivement`) narrow an effect
+  only inside the relation phrase (« abrogé partiellement par »); « notamment » lists examples and never narrows.
+  On the platform's 12,800 statements, 11 relations become partial, 10 of them correctly.
+- A Makefile runs the common tasks (`make build`, `test`, `parse`, `normalize`, `cite`, `benchmark`, `sample`, `dataset`).
+- The project is renamed from `legal-titles` to `lexcite`: crate, library (`lexcite`), binary (`lexcite`), annotator
+  string (`lexcite/<version>`) and folder. The calibration drafts in `gold/v1/` keep the name of the binary that
+  pre-filled them.
 - New subject introducer list: purpose (« visant », « destiné à »), modification and extinction verbs, grants and
   appointments (« allouant », « promulguant »), injunctions and exemptions (« soumettant », « exonérant »),
   « applicable », « pris » and « pour ». Joined introducers (« modifiant et complétant », « fixant, déterminant ») are
@@ -39,6 +46,7 @@
 
 ### Fixed
 
+- `constitutional-act` reached no Work Type the platform holds; its parent is now `constitution`.
 - Dates of international instruments: a name may hold an acronym in brackets, « relatif à », « sur » or « pour », and
   a comma before its date (« Convention … des Nations Unies, du 13 février 1946 »); after « adopté », « signé »,
   « conclu » or « fait », « le » also introduces the date (« signé à Port-Louis le 17 octobre 1993 »). A protocol's

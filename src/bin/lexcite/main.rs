@@ -1,0 +1,160 @@
+//! `lexcite`: parse, normalise and scan DRC legal titles from the command line.
+//!
+//! Every command reads items (one per line, a CSV column, or JSONL objects)
+//! and writes one JSON object per line, so another program can pipe titles
+//! through it. Run `lexcite <command> --help` for the options.
+
+mod input;
+mod stats;
+
+/// Errors of the command line: any I/O, CSV or JSON error, with an optional context line.
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+/// Prefix an error with what was being done (`cannot read input: …`).
+trait Context<T> {
+    fn context(self, what: &str) -> Result<T>;
+    fn with_context(self, what: impl FnOnce() -> String) -> Result<T>;
+}
+
+impl<T, E: std::fmt::Display> Context<T> for std::result::Result<T, E> {
+    fn context(self, what: &str) -> Result<T> {
+        self.map_err(|e| format!("{what}: {e}").into())
+    }
+
+    fn with_context(self, what: impl FnOnce() -> String) -> Result<T> {
+        self.map_err(|e| format!("{}: {e}", what()).into())
+    }
+}
+
+use std::fs::File;
+use std::io::{self, BufWriter, Write};
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::{Parser, Subcommand};
+use serde::Serialize;
+use serde_json::json;
+
+use input::{options, read_items, Input};
+use lexcite::{normalize, parse_title, scan, Statement, WorkIndex};
+use stats::Stats;
+
+#[derive(Parser)]
+#[command(
+    name = "lexcite",
+    version,
+    about = "Parse, normalise and detect citations in DRC legal titles"
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Annotate titles as Annotation Specification v1 records.
+    Parse {
+        #[command(flatten)]
+        input: Input,
+        /// Print counts per family, sufficiency and flag to stderr.
+        #[arg(long)]
+        stats: bool,
+    },
+    /// Reduce titles to their identity key, platform fingerprint and canonical title.
+    Normalize {
+        #[command(flatten)]
+        input: Input,
+    },
+    /// Find the acts each text cites and the relation it states to them.
+    Cite {
+        #[command(flatten)]
+        input: Input,
+        /// The texts are titles: the act a title opens with is the text itself.
+        #[arg(long)]
+        title: bool,
+        /// A works CSV (`id`, `title`, `type`, `kind`, `jurisdiction`) to resolve citations against.
+        #[arg(long)]
+        index: Option<PathBuf>,
+    },
+}
+
+/// Write one value as one line of JSON.
+fn emit(out: &mut impl Write, value: &impl Serialize) -> Result<()> {
+    serde_json::to_writer(&mut *out, value)?;
+    writeln!(out)?;
+    Ok(())
+}
+
+fn run(cli: Cli) -> Result<()> {
+    let mut out = BufWriter::new(io::stdout().lock());
+    match cli.command {
+        Command::Parse { input, stats } => {
+            let (items, origin) = read_items(&input)?;
+            let dataset = input.dataset();
+            let mut s = Stats::default();
+            for item in &items {
+                let rec = parse_title(&item.title, &options(item, origin, &dataset));
+                if stats {
+                    s.add(&rec);
+                }
+                emit(&mut out, &rec)?;
+            }
+            if stats {
+                s.print();
+            }
+        }
+        Command::Normalize { input } => {
+            let (items, origin) = read_items(&input)?;
+            let dataset = input.dataset();
+            for item in &items {
+                let rec = parse_title(&item.title, &options(item, origin, &dataset));
+                let mut v = serde_json::to_value(normalize(&rec))?;
+                v["id"] = json!(item.id);
+                v["title"] = json!(item.title);
+                emit(&mut out, &v)?;
+            }
+        }
+        Command::Cite {
+            input,
+            title,
+            index,
+        } => {
+            let (items, _) = read_items(&input)?;
+            let index = match index {
+                Some(p) => {
+                    let f =
+                        File::open(&p).with_context(|| format!("cannot read {}", p.display()))?;
+                    Some(WorkIndex::from_csv(f)?)
+                }
+                None => None,
+            };
+            let statement = if title {
+                Statement::Title
+            } else {
+                Statement::Text
+            };
+            for item in &items {
+                let mut cites = scan(&item.title, statement);
+                if let Some(idx) = &index {
+                    idx.resolve_all(&mut cites);
+                }
+                emit(
+                    &mut out,
+                    &json!({ "id": item.id, "text": item.title, "citations": cites }),
+                )?;
+            }
+        }
+    }
+    out.flush()?;
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    match run(Cli::parse()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("lexcite: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}

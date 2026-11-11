@@ -5,36 +5,11 @@
 //! The folded copy has exactly one char per original char, so a match found
 //! in the folded copy is a span of the original title.
 
-/// Lower-case and strip French accents, one char in, one char out,
-/// so the folded copy stays aligned with the original.
-pub fn fold_char(c: char) -> char {
-    let l = c.to_lowercase().next().unwrap_or(c);
-    match l {
-        'à' | 'â' | 'ä' | 'á' | 'ã' => 'a',
-        'ç' => 'c',
-        'é' | 'è' | 'ê' | 'ë' => 'e',
-        'î' | 'ï' | 'í' => 'i',
-        'ô' | 'ö' | 'ó' => 'o',
-        'ù' | 'û' | 'ü' | 'ú' => 'u',
-        'ÿ' => 'y',
-        'œ' => 'o',
-        'æ' => 'a',
-        '’' | 'ʼ' | '‘' | '`' | '´' => '\'',
-        'º' => '°',
-        '\u{00A0}' | '\u{202F}' | '\u{2009}' => ' ',
-        other => other,
-    }
-}
+mod fold;
+mod tokens;
 
-/// A combining accent of a decomposed title (`e` + U+0301). It belongs to
-/// the letter before it and is ignored when words are compared.
-pub fn is_combining(c: char) -> bool {
-    matches!(c, '\u{0300}'..='\u{036F}')
-}
-
-pub fn is_apostrophe(c: char) -> bool {
-    matches!(c, '\'' | '’' | 'ʼ' | '‘')
-}
+pub use fold::{fold_char, is_apostrophe, is_combining};
+pub use tokens::tokens;
 
 fn is_letter(c: char) -> bool {
     c.is_alphabetic() || is_combining(c)
