@@ -18,7 +18,7 @@ pub enum Format {
     Lines,
     /// A CSV file with a header row.
     Csv,
-    /// One JSON object per line: `{"id", "title" or "text", "court", "kind", "date"}`.
+    /// One JSON object per line: `{"id", "title" or "text", "jurisdiction", "kind", "date"}`.
     Jsonl,
 }
 
@@ -39,9 +39,9 @@ pub struct Input {
     /// CSV column holding the corpus date (audit only, never used to fill a field).
     #[arg(long, default_value = "date")]
     pub date_col: String,
-    /// CSV column holding the court the corpus files the Work under.
+    /// CSV column holding the Jurisdiction the corpus files the Work under.
     #[arg(long, default_value = "jurisdiction")]
-    pub court_col: String,
+    pub jurisdiction_col: String,
     /// CSV column holding the platform Work Kind (`case-law`, `normative-act`).
     #[arg(long, default_value = "kind")]
     pub kind_col: String,
@@ -60,8 +60,9 @@ pub struct Item {
     pub id: Option<String>,
     #[serde(default, alias = "text")]
     pub title: String,
-    #[serde(default)]
-    pub court: Option<String>,
+    /// The Jurisdiction the corpus files the Work under (`court` is accepted too).
+    #[serde(default, alias = "court")]
+    pub jurisdiction: Option<String>,
     #[serde(default)]
     pub kind: Option<String>,
     #[serde(default)]
@@ -168,10 +169,10 @@ fn read_csv(reader: impl Read, input: &Input) -> Result<Vec<Item>> {
     let Some(ti) = col(&input.title_col) else {
         return Err(format!("no column {:?}; header is {:?}", input.title_col, headers).into());
     };
-    let (idc, dc, cc, kc) = (
+    let (idc, dc, jc, kc) = (
         col(&input.id_col),
         col(&input.date_col),
-        col(&input.court_col),
+        col(&input.jurisdiction_col),
         col(&input.kind_col),
     );
     let mut items = Vec::new();
@@ -187,7 +188,7 @@ fn read_csv(reader: impl Read, input: &Input) -> Result<Vec<Item>> {
         items.push(Item {
             id: get(idc),
             title,
-            court: get(cc),
+            jurisdiction: get(jc),
             kind: get(kc),
             date: get(dc),
             row: i as u64 + 1,
@@ -216,7 +217,7 @@ pub fn options(item: &Item, origin: Origin, dataset: &str) -> Options {
         origin,
         row: Some(item.row),
         csv_date: item.date.as_deref().and_then(iso_day),
-        court: item.court.clone(),
+        jurisdiction: item.jurisdiction.clone(),
         work_kind: item.kind.clone(),
     }
 }

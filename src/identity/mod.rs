@@ -33,12 +33,13 @@ pub struct Normalized {
     pub case_numbers: Vec<String>,
     /// The act's day, when the title states one.
     pub date: Option<String>,
-    /// The court as written, folded.
-    pub court: Option<String>,
-    /// The platform jurisdiction of the court (`jurisdictions.taxonomy`), when
-    /// its name designates one: `CSJ` and `Cour suprême de justice` share it.
-    pub jurisdiction_key: Option<&'static str>,
+    /// The key of the platform Jurisdiction of a decision (`jurisdictions.taxonomy`),
+    /// when its name designates one: `CSJ` and `Cour suprême de justice` share it.
     pub jurisdiction: Option<&'static str>,
+    /// The Jurisdiction's name as written, folded.
+    pub jurisdiction_name: Option<String>,
+    /// The legal order (`CD`, `OHADA`): the specification's `jurisdiction`.
+    pub legal_order: Option<&'static str>,
     pub parties: Vec<String>,
     pub sufficiency: Sufficiency,
     /// Family-specific identity key (section 2); `None` when the title does not suffice.
@@ -67,8 +68,8 @@ pub fn normalize(rec: &Record) -> Normalized {
     let case_numbers = refs_of(ReferenceKind::CaseNumber);
     let date = primary.and_then(|a| a.day().map(str::to_string).or_else(|| a.date.iso.clone()));
     let work_type = primary.and_then(|a| a.document_type.work_type);
-    let court = rec
-        .court
+    let jurisdiction_name = rec
+        .jurisdiction
         .as_ref()
         .and_then(|c| c.raw.as_deref())
         .map(fold_name);
@@ -88,9 +89,9 @@ pub fn normalize(rec: &Record) -> Normalized {
             &numbers,
             &case_numbers,
             date.as_deref(),
-            rec.jurisdiction_key.or(court.as_deref()),
+            rec.jurisdiction_key.or(jurisdiction_name.as_deref()),
             &parties,
-            rec.jurisdiction.value,
+            rec.legal_order.value,
         )),
     };
 
@@ -126,9 +127,9 @@ pub fn normalize(rec: &Record) -> Normalized {
         numbers,
         case_numbers,
         date,
-        court,
-        jurisdiction_key: rec.jurisdiction_key,
-        jurisdiction: rec.jurisdiction.value,
+        jurisdiction: rec.jurisdiction_key,
+        jurisdiction_name,
+        legal_order: rec.legal_order.value,
         parties,
         sufficiency: rec.identity.sufficiency,
         key,

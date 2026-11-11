@@ -1,5 +1,5 @@
 //! Closed word lists: document kinds, relation operators, subject introducers,
-//! scope words, courts, months and Work Types.
+//! scope words, Jurisdictions, months and Work Types.
 //!
 //! All entries are folded (lower-case, no accents). Where several kinds match
 //! at one position, the longest phrase wins, so the order of a list does not
@@ -14,7 +14,7 @@
 //! so a wrong entry fails `cargo test` (see `docs/lexicon.md`).
 
 mod calendar;
-mod courts;
+mod jurisdiction_names;
 mod jurisdictions;
 mod kinds;
 mod operators;
@@ -23,7 +23,7 @@ mod words;
 mod work_types;
 
 pub use calendar::{MONTHS, MONTH_NAMES};
-pub use courts::COURTS;
+pub use jurisdiction_names::{JURISDICTION_ALIASES, JURISDICTION_OPENINGS};
 pub use jurisdictions::PLATFORM_JURISDICTIONS;
 pub use kinds::{ABBREVIATED_KINDS, BARE_ORDER, JUDICIAL_KINDS, NORMATIVE_KINDS};
 pub use operators::OPERATORS;
@@ -92,29 +92,46 @@ const fn op(
     }
 }
 
-/// A court recognised at the start of a judicial title.
+/// The broad branch of legal authority of a Jurisdiction (platform glossary).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Court {
-    /// Folded prefix of its name.
-    pub name: &'static str,
-    /// Jurisdiction code of the specification (rule G10).
-    pub jurisdiction: &'static str,
+pub enum JurisdictionBranch {
+    Constitutional,
+    Judicial,
+    Administrative,
+    International,
 }
 
-/// A jurisdiction of the platform (`jurisdictions` table), generated into
+/// A Jurisdiction of the platform (`jurisdictions` table): a legal authority
+/// or court system a decision is filed under. Generated into
 /// `jurisdictions.rs` by `scripts/gen_jurisdictions.py`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PlatformJurisdiction {
+pub struct Jurisdiction {
     /// The `taxonomy` key (`cour-commune-de-justice-et-d-arbitrage`).
     pub key: &'static str,
     /// The name as the platform writes it.
     pub name: &'static str,
     /// The folded words of the name, split on anything but letters and digits.
     pub words: &'static [&'static str],
-    /// The short name without dots (`csj`), when no other jurisdiction shares it.
+    /// The short name without dots (`csj`), when no other Jurisdiction shares it.
     pub abbreviation: Option<&'static str>,
-    /// `judicial`, `administrative`, `constitutional` or `international`.
-    pub branch: &'static str,
+    pub branch: JurisdictionBranch,
+}
+
+impl Jurisdiction {
+    /// The legal order its decisions belong to: the specification's
+    /// `jurisdiction.value` (rule G10). `OHADA` for an international
+    /// Jurisdiction (the CCJA), `CD` otherwise.
+    pub fn legal_order(&self) -> &'static str {
+        match self.branch {
+            JurisdictionBranch::International => "OHADA",
+            _ => "CD",
+        }
+    }
+
+    /// The Jurisdiction the platform files under `key`.
+    pub fn by_key(key: &str) -> Option<&'static Jurisdiction> {
+        PLATFORM_JURISDICTIONS.iter().find(|j| j.key == key)
+    }
 }
 
 #[cfg(test)]
@@ -221,6 +238,16 @@ mod tests {
     }
 
     #[test]
+    fn aliases_name_jurisdictions_the_platform_holds() {
+        for (words, key) in JURISDICTION_ALIASES {
+            assert!(
+                Jurisdiction::by_key(key).is_some(),
+                "{words:?} names {key}, which is not held"
+            );
+        }
+    }
+
+    #[test]
     fn entries_are_folded_and_unique() {
         let folded = |w: &str| {
             w.chars()
@@ -248,8 +275,11 @@ mod tests {
                 SCOPE_WORDS.iter().map(|w| w.to_string()).collect(),
             ),
             (
-                "COURTS",
-                COURTS.iter().map(|c| c.name.to_string()).collect(),
+                "JURISDICTION_OPENINGS",
+                JURISDICTION_OPENINGS
+                    .iter()
+                    .map(|w| w.to_string())
+                    .collect(),
             ),
         ];
         for (name, entries) in lists {

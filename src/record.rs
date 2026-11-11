@@ -247,8 +247,11 @@ pub struct Subject {
     pub applies_to: AppliesTo,
 }
 
+/// The legal order a title belongs to: the specification's `jurisdiction`
+/// field (`CD`, `CD-<province>`, `OHADA`, `INTL`, rule G10). Not a Jurisdiction
+/// of the platform: that is the court, `Record::jurisdiction`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct Jurisdiction {
+pub struct LegalOrder {
     pub value: Option<&'static str>,
     pub status: Status,
     #[serde(serialize_with = "span_json")]
@@ -297,8 +300,12 @@ pub enum IdentityField {
     ParentContract,
     Parties,
     Date,
-    Court,
+    /// The Jurisdiction (court) of a decision: the specification's `court`.
+    #[serde(rename = "court")]
     Jurisdiction,
+    /// The legal order: the specification's `jurisdiction`.
+    #[serde(rename = "jurisdiction")]
+    LegalOrder,
 }
 
 /// A structural marker of a title (section 4), set so the benchmark can be sliced.
@@ -393,9 +400,12 @@ pub struct Record {
     pub source: Source,
     pub title: String,
     pub family: Family,
-    pub jurisdiction: Jurisdiction,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub court: Option<Mention>,
+    /// The legal order (`CD`, `OHADA`): the specification's `jurisdiction`.
+    #[serde(rename = "jurisdiction")]
+    pub legal_order: LegalOrder,
+    /// The Jurisdiction (court) a decision names: the specification's `court`.
+    #[serde(rename = "court", skip_serializing_if = "Option::is_none")]
+    pub jurisdiction: Option<Mention>,
     pub acts: Vec<Act>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subject: Option<Subject>,
@@ -408,8 +418,8 @@ pub struct Record {
     /// title is operators, cited acts and the subject.
     #[serde(skip)]
     pub head_end: usize,
-    /// The platform jurisdiction of the court (`jurisdictions.taxonomy`), when
-    /// the court's name designates one. Kept for normalisation, not in the record.
+    /// The key of the platform Jurisdiction (`jurisdictions.taxonomy`), when the
+    /// Jurisdiction's name designates one. Kept for normalisation, not in the record.
     #[serde(skip)]
     pub jurisdiction_key: Option<&'static str>,
 }

@@ -1,76 +1,17 @@
-//! Judicial titles: the court, the decision, the case number and the parties.
+//! Judicial titles: the decision, the case number and the parties. The
+//! Jurisdiction that opens a title is read by `reading::jurisdiction`.
 //!
-//! A judicial title does not follow the normative shape. It may open with the
-//! court (`CCJA : …`), name the parties before the decision
+//! A judicial title does not follow the normative shape. It may open with its
+//! Jurisdiction (`CCJA : …`), name the parties before the decision
 //! (`X C/ Y -Arrêt n° 168/2023 du 13 juillet 2023`), or name only a roll
 //! (`Cour constitutionnelle : R.const. 2245`). The platform rewrites legacy
-//! titles, dropping a held court into the Work metadata and spelling out the
-//! roll (`Arrêt Rôle Constitutionnel 1699 du 15 mars 2022`), so a court may
-//! also arrive as a hint beside the title.
+//! titles, dropping a held Jurisdiction into the Work metadata and spelling out
+//! the roll (`Arrêt Rôle Constitutionnel 1699 du 15 mars 2022`), so a
+//! Jurisdiction may also arrive as a hint beside the title.
 
-use super::jurisdiction::resolve_jurisdiction;
-use crate::lexicon::{Court, PlatformJurisdiction, COURTS};
 use crate::reading::kind::{match_type, KindContext};
-use crate::record::{DocType, Mention, Party, PartyRole, Span, Status};
+use crate::record::{DocType, Mention, Party, PartyRole, Span};
 use crate::text::Text;
-
-/// A court a title names, or the corpus names beside it.
-#[derive(Debug, Clone)]
-pub struct CourtReading {
-    /// The court family that gives the jurisdiction code (`OHADA` for the CCJA).
-    pub court: &'static Court,
-    pub mention: Mention,
-    /// The platform jurisdiction the name designates, when it designates one.
-    pub jurisdiction: Option<&'static PlatformJurisdiction>,
-}
-
-/// The court that opens a title, followed by `:` or a dash. Returns the court and
-/// where its separator ends. When the name designates a platform jurisdiction, the
-/// mention ends with that name (`TRIBUNAL DE GRANDE INSTANCE DE KANANGA`, not the
-/// registry words after it).
-pub fn court_prefix(t: &Text, start: usize) -> Option<(CourtReading, usize)> {
-    let court = COURTS
-        .iter()
-        .find(|c| t.starts_with_folded(start, c.name))?;
-    let name_end = start + court.name.chars().count();
-    // The name may go on (`Cour d'appel de Kinshasa/Gombe`) up to its separator.
-    let limit = (name_end + 80).min(t.len());
-    let sep = (name_end..limit).find(|&i| matches!(t.chars[i], ':' | '-' | '–' | '—'))?;
-    // A dash inside the name (`Kinshasa-Gombe`) is not a separator; require spacing or `:`.
-    let spaced = t.chars[sep] == ':' || t.at(sep.saturating_sub(1)) == Some(' ');
-    if !spaced {
-        return None;
-    }
-    // The prefix of a short court name must end the name (`CCJA :`, not `CCJAX`).
-    if t.at(name_end).is_some_and(|c| c.is_alphanumeric()) {
-        return None;
-    }
-    let resolved = resolve_jurisdiction(t, start, sep);
-    let end = resolved.map_or_else(|| t.trim_end(start, sep), |(_, e)| e);
-    let reading = CourtReading {
-        court,
-        mention: Mention::clear(t, start, end),
-        jurisdiction: resolved.map(|(j, _)| j),
-    };
-    Some((reading, t.skip_ws(sep + 1)))
-}
-
-/// The court named in the corpus metadata, when the title no longer says it.
-pub fn court_from_hint(name: &str) -> Option<CourtReading> {
-    let t = Text::new(name.trim());
-    let court = COURTS.iter().find(|c| t.starts_with_folded(0, c.name))?;
-    let mention = Mention {
-        span: None,
-        raw: Some(name.trim().to_string()),
-        status: Status::Inferred,
-        note: Some("Court from the corpus metadata; the title does not name it.".into()),
-    };
-    Some(CourtReading {
-        court,
-        mention,
-        jurisdiction: resolve_jurisdiction(&t, 0, t.len()).map(|(j, _)| j),
-    })
-}
 
 /// The decision kind that follows the parties: a judicial kind word after a
 /// separator (`-ARRET`, `, Arrêt`, `– Jugement`), or written in capitals.
@@ -180,22 +121,6 @@ pub fn party_segment(t: &Text, s: usize, e: usize) -> Option<Span> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn court_prefixes() {
-        let t = Text::new("CCJA : Société X c/ Société Y");
-        let (reading, rest) = court_prefix(&t, 0).unwrap();
-        let (c, m) = (reading.court, reading.mention);
-        assert_eq!(c.jurisdiction, "OHADA");
-        assert_eq!(m.raw.as_deref(), Some("CCJA"));
-        assert_eq!(rest, 7);
-        let t = Text::new("Conseil d’État : ROR.1505 - Monsieur");
-        assert_eq!(
-            court_prefix(&t, 0).unwrap().0.mention.raw.as_deref(),
-            Some("Conseil d’État")
-        );
-        assert!(court_prefix(&Text::new("Tribunalesque"), 0).is_none());
-    }
 
     #[test]
     fn decision_after_the_parties() {

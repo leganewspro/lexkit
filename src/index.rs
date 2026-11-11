@@ -99,7 +99,7 @@ impl WorkIndex {
             let Some(t) = get(title) else { continue };
             let opts = Options {
                 row: Some(row as u64 + 1),
-                court: get(juris).map(str::to_string),
+                jurisdiction: get(juris).map(str::to_string),
                 work_kind: get(kind).map(str::to_string),
                 ..Options::default()
             };

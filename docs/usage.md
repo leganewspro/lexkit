@@ -13,16 +13,17 @@ echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2
 ## Input
 
 CSV input reads the columns `title`, `id`, `date`, `jurisdiction` and `kind`; rename them with `--title-col`,
-`--id-col`, `--date-col`, `--court-col` and `--kind-col`. JSONL input takes one object per line:
+`--id-col`, `--date-col`, `--jurisdiction-col` and `--kind-col`. JSONL input takes one object per line:
 
 ```json
-{"id": "018775ca-…", "title": "KINDO MOUMOUNI C/ Jean Claude MIANET -Arrêt N° 292/2020 du 1er octobre 2020", "court": "Cour Commune de Justice et d'Arbitrage", "kind": "case-law", "date": "2020-10-01"}
+{"id": "018775ca-…", "title": "KINDO MOUMOUNI C/ Jean Claude MIANET -Arrêt N° 292/2020 du 1er octobre 2020", "jurisdiction": "Cour Commune de Justice et d'Arbitrage", "kind": "case-law", "date": "2020-10-01"}
 ```
 
 - `date` is copied to `source.csv_date` for audit. It never fills a field (section 1 of the specification).
   `parse --stats` counts the rows where it disagrees with the title.
-- `court` fills the court of a judicial title that no longer names it. The platform drops a held court from the title
-  into the Work metadata, so without it a CCJA decision could not reach `sufficient`. The court is then marked
+- `jurisdiction` fills the Jurisdiction of a judicial title that no longer names it (`court` is accepted too). The
+  platform drops a held Jurisdiction from the title into the Work metadata, so without it a CCJA decision could not
+  reach `sufficient`. The Jurisdiction is then marked
   `inferred`, with no span.
 - `kind` (`case-law`) tells the parser to read a judicial title, where `Ordonnance` is an order of a court.
 
@@ -41,18 +42,20 @@ each line:
 
 ```json
 {"family":"administrative","document_type":"arrete_ministeriel","work_type":"ministerial-order",
- "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","court":null,"jurisdiction_key":null,"jurisdiction":"CD",
+ "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","jurisdiction":null,"jurisdiction_name":null,"legal_order":"CD",
  "parties":[],"sufficiency":"sufficient",
  "key":"administrative|ministerial-order|CAB-M/RHE/ASM/257/2026|2026-09-16|CD",
  "fingerprint":"cab-m/rhe/asm/257/2026|2026-09-16",
  "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC"}
 ```
 
-- `jurisdiction_key` is the platform jurisdiction of a decision's court (`jurisdictions.taxonomy`), read from the
-  title's court or the corpus hint: `CSJ`, `C.S.J.` and `Cour suprême de justice` all give `cour-supreme-de-justice`.
-  It is `null` for an act, and for a court the table does not name (« Cour d'appel » with no city).
-- `key` is the identity of section 2: type, numbers (a set for administrative acts), date and jurisdiction; court
-  (its `jurisdiction_key`, or its folded name), number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
+- `jurisdiction` is the key of the platform Jurisdiction of a decision (`jurisdictions.taxonomy`), read from the
+  title or the corpus hint: `CSJ`, `C.S.J.` and `Cour suprême de justice` all give `cour-supreme-de-justice`. It is
+  `null` for an act, and for a Jurisdiction the table does not name (« Cour d'appel » with no city), whose name
+  stays in `jurisdiction_name`.
+- `legal_order` is the specification's `jurisdiction`: `CD`, or `OHADA` for a CCJA decision.
+- `key` is the identity of section 2: type, numbers (a set for administrative acts), date and legal order; the
+  Jurisdiction (its key, or its folded name), number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
   `insufficient`. EC02 and EC08 share one key.
 - `fingerprint` is the value `IdentifiedWork::fingerprintOf` computes on the platform: numbers without spaces,
   lower-cased and sorted, joined by `+`, then `|` and the day. It is `null` without a number or a day.
@@ -90,7 +93,7 @@ separates candidates. A citation that fits several Works stays unresolved.
 | `identified_works.csv` | 1,865 | `type`, `numbers`, `date`, `title`, `status`, `fingerprint` |
 | `jurisdictions.csv` | 377 | `taxonomy`, `name`, `short_name`, `branch` of the active jurisdictions |
 
-The platform rewrites legacy titles before storing them: a held court moves to the `jurisdiction` column and a roll
+The platform rewrites legacy titles before storing them: a held Jurisdiction moves to the `jurisdiction` column and a roll
 is spelled out (`Rôle Constitutionnel 1699`). The parser reads both forms.
 
 ## Calling it from the platform
@@ -98,7 +101,7 @@ is spelled out (`Rôle Constitutionnel 1699`). The parser reads both forms.
 The binary reads and writes JSONL, so the API can run it as a process for a batch:
 
 ```sh
-printf '%s\n' '{"id":"…","title":"…","court":"…","kind":"case-law"}' | lexcite normalize --format jsonl
+printf '%s\n' '{"id":"…","title":"…","jurisdiction":"…","kind":"case-law"}' | lexcite normalize --format jsonl
 ```
 
 `normalize` gives the Identified Work fingerprint and the Work Type key the platform already uses. `cite` gives the

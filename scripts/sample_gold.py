@@ -63,7 +63,7 @@ def stratum(record):
     return "unnumbered_other"
 
 
-def court_of(row):
+def jurisdiction_of(row):
     j = (row.get("jurisdiction") or "").lower()
     if "commune de justice" in j:
         return "ccja"
@@ -118,8 +118,8 @@ def main():
         local_groups = {g: list(g) for g in {group_of[i] for i in pool if i in group_of}}
         if name == "judicial":
             half = quota // 2
-            ccja = {i for i in pool if court_of(rows[i]) == "ccja"}
-            const = {i for i in pool if court_of(rows[i]) == "constitutional"}
+            ccja = {i for i in pool if jurisdiction_of(rows[i]) == "ccja"}
+            const = {i for i in pool if jurisdiction_of(rows[i]) == "constitutional"}
             picked = draw(rng, ccja, half, local_groups) + draw(rng, const, quota - half, local_groups)
             others = sorted(pool - set(picked))
             rng.shuffle(others)

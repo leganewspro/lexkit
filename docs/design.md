@@ -12,6 +12,23 @@ title or a statement, and keeps them apart because they have different owners an
 None of them decides that two titles are the same Work. Section 1 of the specification leaves that to a later step,
 and the platform's resolver refuses to guess when several Works fit. `WorkIndex` follows the same rule.
 
+## Glossary
+
+lexcite speaks the platform's language ([domain model](../../platform/docs/shared/domain-model.md)) in its code and
+in its own outputs (`normalize`, `cite`). The annotation record keeps the specification's field names, because the
+schema fixes them; `record.rs` maps them with serde.
+
+| Term | Meaning in lexcite | Specification record |
+| --- | --- | --- |
+| Work | An act the corpus holds; `WorkIndex` finds the Work a citation names | — |
+| Work Kind | `case-law` or `normative-act`, given beside a title (`Options::work_kind`) | `family` is finer |
+| Work Type | The platform key of a kind of act (`ministerial-order`) | `document_type.value` |
+| Jurisdiction | The court or authority a decision is filed under (`lexicon::Jurisdiction`, 377 held) | `court` |
+| Jurisdiction Branch | Constitutional, judicial, administrative or international (`JurisdictionBranch`) | — |
+| Legal order | `CD` or `OHADA`, taken from the Jurisdiction Branch (`record::LegalOrder`) | `jurisdiction` |
+| Relation Type | What one act does to another, platform key (`repeals`, `based-on`) | `relations` (coarser) |
+| Identified Work fingerprint | Sorted numbers and day, as `IdentifiedWork::fingerprintOf` computes it | — |
+
 ## Two vocabularies
 
 The specification and the platform name the same things differently. The crate keeps both and never mixes them in
@@ -73,11 +90,11 @@ text ── lexicon ── record ── reading ─┬─ title ─── ident
 - `reading` knows French legal writing and nothing about what a piece means to the text around it. `reference` decides
   where a number starts and ends, computes `canonical` (NFC, no whitespace, upper case) and labels suspect shapes; it
   never repairs a number (rules G6 and G11). `zone` reads an act's numbers and dates (rules G2, G3, U5). `operator`
-  reads an operator and the acts after it. `name` reads the name of an instrument and the date after it. `jurisdiction` resolves a court's name to the platform
+  reads an operator and the acts after it. `name` reads the name of an instrument and the date after it. `jurisdiction` reads the Jurisdiction that opens a title or comes as a hint, and resolves its name to the platform
 jurisdiction it designates, word by word and ignoring punctuation, or by its abbreviation when written in capitals. The title
   parser and the citation finder are both built from these readers, because a title and a visa name an act in the
   same words.
-- `title::parse_title` coordinates one title. `Head` reads the court and the primary act, normative or judicial.
+- `title::parse_title` coordinates one title. `Head` reads the Jurisdiction and the primary act, normative or judicial.
   `Tail` reads what follows: an avenant's parent contract, a decision's description, or an operator with its related
   acts and the subject. `agreement` reads the parties of an agreement and `Flags` the structural flags. Act ids come
   from `ActIds`, so no step counts by hand.
@@ -101,12 +118,12 @@ jurisdiction it designates, word by word and ignoring punctuation, or by its abb
 - **Standard parsing, no regex in the title parser.** The title parser works word by word on the folded copy. Regex
   is used only for the relation phrase catalogue, where porting the platform's patterns one to one is worth more than
   a hand-written matcher, and for Markdown links.
-- **A court hint is the one input beside the title.** The platform removed held courts from titles. Without the hint,
+- **A Jurisdiction hint is the one input beside the title.** The platform removed held Jurisdictions from titles. Without the hint,
   1,662 CCJA decisions and most of the 305 decisions of the Cour constitutionnelle, the Conseil d'État and the Cour de
-  cassation would be `partial`. The court is recorded as `inferred` with no span,
+  cassation would be `partial`. The Jurisdiction is recorded as `inferred` with no span,
   so a reviewer can see it did not come from the text. The corpus date stays audit-only.
-- **Judicial sufficiency needs the court.** Section 2 identifies a decision by court, number and date. A title that
-  names a decision number without a court is `partial`.
+- **Judicial sufficiency needs the Jurisdiction.** Section 2 identifies a decision by court, number and date. A title
+  that names a decision number without its Jurisdiction is `partial`.
 - **A citation needs a number or a day.** « la loi », « le présent arrêté » name no act. The Constitution is kept
   without either, because it is unique.
 - **The canonical title rewrites the head only.** The subject is legal wording; the crate tidies its spacing and
@@ -126,7 +143,7 @@ The binary reads and writes JSONL, so the API can run it as a process for a batc
 
 ```
 src/text/               Text, folding, folded tokens
-src/lexicon/            one file per word list: kinds, operators, words, scope, courts, calendar, work_types
+src/lexicon/            one file per word list: kinds, operators, words, scope, jurisdiction names, jurisdictions (generated), calendar, work_types
 src/record.rs           the records of the specification, Flag, IdentityField, ActIds
 src/reading/            date, reference, kind, zone, operator, name, judicial
 src/title/              parse_title: head, tail, agreement, flags

@@ -42,19 +42,19 @@ pub(crate) fn identity_key(
     numbers: &[String],
     case_numbers: &[String],
     date: Option<&str>,
-    court: Option<&str>,
-    parties: &[String],
     jurisdiction: Option<&str>,
+    parties: &[String],
+    legal_order: Option<&str>,
 ) -> String {
     let date = date.unwrap_or("-");
     let ty = work_type.unwrap_or("-");
-    let juris = jurisdiction.unwrap_or("-");
+    let order = legal_order.unwrap_or("-");
     match family {
         // Administrative acts: the set of primary numbers, order ignored.
         Family::Administrative => {
             let mut ns = numbers.to_vec();
             ns.sort();
-            format!("administrative|{ty}|{}|{date}|{juris}", ns.join("+"))
+            format!("administrative|{ty}|{}|{date}|{order}", ns.join("+"))
         }
         Family::Judicial => {
             let number = if numbers.is_empty() {
@@ -62,8 +62,8 @@ pub(crate) fn identity_key(
             } else {
                 numbers.join("+")
             };
-            // The platform jurisdiction key when the court has one, else its folded name.
-            format!("judicial|{}|{number}|{date}", court.unwrap_or("-"))
+            // The platform Jurisdiction's key when it has one, else its folded name.
+            format!("judicial|{}|{number}|{date}", jurisdiction.unwrap_or("-"))
         }
         Family::Agreement if numbers.is_empty() => {
             let mut ps = parties.to_vec();
@@ -75,7 +75,7 @@ pub(crate) fn identity_key(
                 .ok()
                 .and_then(|v| v.as_str().map(str::to_string))
                 .unwrap_or_default();
-            format!("{family}|{ty}|{}|{date}|{juris}", numbers.join("+"))
+            format!("{family}|{ty}|{}|{date}|{order}", numbers.join("+"))
         }
     }
 }

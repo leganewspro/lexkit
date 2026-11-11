@@ -9,13 +9,13 @@ the tests check every list, and the benchmark shows what the change did to the c
 | `operators.rs` | `OPERATORS` | words of an operator, its specification relation, its platform Relation Type |
 | `words.rs` | `INTRODUCERS`, `DETERMINERS`, `NAME_STOPS`, `NAME_DESCRIBERS`, `MAKING` | words that open a subject, or end or extend the name of an act |
 | `scope.rs` | `SCOPE_WORDS` | nouns naming a part of a text, and adverbs restricting an effect |
-| `courts.rs` | `COURTS` | the start of a court's name and its jurisdiction code (`CD`, `OHADA`) |
-| `jurisdictions.rs` | `PLATFORM_JURISDICTIONS` | the platform's 377 jurisdictions: key, name, folded words, abbreviation, branch |
+| `jurisdiction_names.rs` | `JURISDICTION_OPENINGS`, `JURISDICTION_ALIASES` | how a Jurisdiction's name opens a title, and other ways titles write a held Jurisdiction (`lccja`) |
+| `jurisdictions.rs` | `PLATFORM_JURISDICTIONS` | the platform's 377 Jurisdictions: key, name, folded words, abbreviation, Jurisdiction Branch |
 | `calendar.rs` | `MONTHS`, `MONTH_NAMES` | month names and abbreviations |
 | `work_types.rs` | `work_type_label`, `work_type_parent`, `PLATFORM_WORK_TYPES` | the French name of a Work Type, the type it is a kind of, the types the platform holds |
 
 `jurisdictions.rs` is the one generated list: it mirrors the platform's `jurisdictions` table. When the platform adds or
-renames a court, run `make dataset` (or `scripts/export-dataset.sh`) and then `python3 scripts/gen_jurisdictions.py`,
+renames a Jurisdiction, run `make dataset` (or `scripts/export-dataset.sh`) and then `python3 scripts/gen_jurisdictions.py`,
 and commit both `dataset/jurisdictions.csv` and the regenerated file. Do not edit it by hand.
 
 The relation phrases of citation detection (« abrogé par », « Vu ») are regular expressions, so they stay with their

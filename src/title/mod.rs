@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! normative:  type  refs+dates  ( operator  type  refs+dates )*  [introducer subject]
-//! judicial:   [court :]  ( decision refs+dates | parties decision refs+dates | roll )  [- parties | description]
+//! judicial:   [jurisdiction :]  ( decision refs+dates | parties decision refs+dates | roll )  [- parties | description]
 //! ```
 //!
 //! The primary act is the first act named (rule G1). Numbers joined by
@@ -10,10 +10,10 @@
 //! the nearest preceding number (G3). Anything after an operator is a
 //! related act, and a subject that follows a related act describes it (G8).
 //! The parser reads the title alone: a CSV date is copied for audit and never
-//! fills a field, and a court hint fills only the court the title omits.
+//! fills a field, and a Jurisdiction hint fills only the Jurisdiction the title omits.
 //!
 //! `parse_title` coordinates; each step owns one part of the reading:
-//! [`Head`] reads the court and the primary act, [`Tail`] what follows it,
+//! [`Head`] reads the Jurisdiction and the primary act, [`Tail`] what follows it,
 //! `agreement` the parties of an agreement, and [`Flags`] the structural flags.
 
 mod agreement;
@@ -23,7 +23,7 @@ mod tail;
 
 use crate::identity::{assess, Evidence};
 use crate::lexicon::Family;
-use crate::record::{ActIds, Annotation, Flag, Jurisdiction, Origin, Record, Source, Status};
+use crate::record::{ActIds, Annotation, Flag, LegalOrder, Origin, Record, Source, Status};
 use crate::text::Text;
 use flags::Flags;
 use head::Head;
@@ -38,8 +38,8 @@ pub struct Options {
     pub row: Option<u64>,
     /// The corpus date of the row, copied for audit only (section 1).
     pub csv_date: Option<String>,
-    /// The court the corpus files the Work under, when the title omits it.
-    pub court: Option<String>,
+    /// The Jurisdiction the corpus files the Work under, when the title omits it.
+    pub jurisdiction: Option<String>,
     /// The platform Work Kind (`case-law`, `normative-act`), when known.
     pub work_kind: Option<String>,
 }
@@ -52,7 +52,7 @@ impl Default for Options {
             origin: Origin::UserSupplied,
             row: None,
             csv_date: None,
-            court: None,
+            jurisdiction: None,
             work_kind: None,
         }
     }
@@ -94,7 +94,7 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
         family,
         primary: &acts[0],
         has_related: acts.len() > 1,
-        has_court: head.court.is_some(),
+        has_jurisdiction: head.jurisdiction.is_some(),
         has_parties: !parties.is_empty(),
     });
     let unparseable = flags.has(Flag::Unparseable);
@@ -110,12 +110,12 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
         },
         title: title.to_string(),
         family,
-        jurisdiction: Jurisdiction {
-            value: Some(head.jurisdiction),
+        legal_order: LegalOrder {
+            value: Some(head.legal_order),
             status: Status::Inferred,
             span: None,
         },
-        court: head.court,
+        jurisdiction: head.jurisdiction,
         acts: if unparseable { vec![] } else { acts },
         subject,
         parties,

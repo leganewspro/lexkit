@@ -1,24 +1,25 @@
-//! The head of a title: the court, the primary act's kind, numbers and dates.
+//! The head of a title: its Jurisdiction, the primary act's kind, numbers and dates.
 
 use super::Options;
 use crate::lexicon::Family;
 use crate::reading::date::parse_dated_by;
-use crate::reading::judicial::{
-    court_from_hint, court_prefix, decision_after_parties, parties_in, party_segment,
-};
+use crate::reading::judicial::{decision_after_parties, parties_in, party_segment};
+use crate::reading::jurisdiction::{jurisdiction_from_hint, jurisdiction_prefix};
 use crate::reading::kind::{match_type, KindContext};
 use crate::reading::reference::{build, case_number_at};
 use crate::reading::zone::{assemble, parse_zone, Zone};
 use crate::record::{Act, DocType, Mention, Party, ReferenceKind, Role, Scheme, Span};
 use crate::text::Text;
 
-/// What the head of the title gave: the court, the primary act's kind, its
-/// identification zone, and for a decision its case number and parties.
+/// What the head of the title gave: the Jurisdiction of a decision, the primary
+/// act's kind, its identification zone, and for a decision its case number and parties.
 pub(crate) struct Head {
-    pub(crate) court: Option<Mention>,
-    pub(crate) jurisdiction: &'static str,
-    /// The platform jurisdiction of the court, when its name designates one.
+    /// The Jurisdiction a decision names, or the corpus names beside it.
+    pub(crate) jurisdiction: Option<Mention>,
+    /// The key of the platform Jurisdiction, when its name designates one.
     pub(crate) jurisdiction_key: Option<&'static str>,
+    /// The legal order (`CD`, `OHADA`).
+    pub(crate) legal_order: &'static str,
     pub(crate) primary_type: Option<DocType>,
     pub(crate) zone: Zone,
     pub(crate) case_number: Option<Span>,
@@ -62,8 +63,8 @@ impl Head {
 
 fn looks_judicial(t: &Text, opts: &Options, start: usize) -> bool {
     opts.work_kind.as_deref() == Some("case-law")
-        || opts.court.is_some()
-        || court_prefix(t, start).is_some()
+        || opts.jurisdiction.is_some()
+        || jurisdiction_prefix(t, start).is_some()
         || case_number_at(t, start).is_some()
         || match_type(t, start, KindContext::Normative)
             .is_some_and(|d| d.family == Family::Judicial)
@@ -77,9 +78,9 @@ fn read_normative(t: &Text, start: usize) -> Head {
         .and_then(|d| d.m.end())
         .unwrap_or(start);
     Head {
-        court: None,
-        jurisdiction: "CD",
+        jurisdiction: None,
         jurisdiction_key: None,
+        legal_order: "CD",
         zone: parse_zone(t, zone_start),
         primary_type,
         case_number: None,
@@ -89,13 +90,18 @@ fn read_normative(t: &Text, start: usize) -> Head {
 }
 
 fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
-    let (reading, from) = match court_prefix(t, start) {
+    let (reading, from) = match jurisdiction_prefix(t, start) {
         Some((reading, rest)) => (Some(reading), rest),
-        None => (opts.court.as_deref().and_then(court_from_hint), start),
+        None => (
+            opts.jurisdiction
+                .as_deref()
+                .and_then(jurisdiction_from_hint),
+            start,
+        ),
     };
-    let jurisdiction = reading.as_ref().map_or("CD", |r| r.court.jurisdiction);
+    let legal_order = reading.as_ref().map_or("CD", |r| r.legal_order());
     let jurisdiction_key = reading.as_ref().and_then(|r| r.jurisdiction).map(|j| j.key);
-    let court = reading.map(|r| r.mention);
+    let jurisdiction = reading.map(|r| r.mention);
 
     let mut parties = Vec::new();
     // The decision opens the title, or follows the parties.
@@ -140,9 +146,9 @@ fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
         }
     }
     Head {
-        court,
         jurisdiction,
         jurisdiction_key,
+        legal_order,
         primary_type,
         zone,
         case_number,

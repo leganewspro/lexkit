@@ -304,8 +304,11 @@ fn ec13_to_ec15_ocr_suspects_are_not_repaired() {
 fn ec16_ccja_decision_after_parties() {
     let r = parse("CCJA : Société X c/ Société Y, Arrêt n°046/2023 du 09 mars 2023");
     assert_eq!(r.family, Family::Judicial);
-    assert_eq!(r.jurisdiction.value, Some("OHADA"));
-    assert_eq!(r.court.as_ref().unwrap().raw.as_deref(), Some("CCJA"));
+    assert_eq!(r.legal_order.value, Some("OHADA"));
+    assert_eq!(
+        r.jurisdiction.as_ref().unwrap().raw.as_deref(),
+        Some("CCJA")
+    );
     assert_eq!(raws(&r, 0), vec!["046/2023"]);
     assert_eq!(r.acts[0].references[0].scheme, Scheme::Judicial);
     assert_eq!(iso(&r, 0).as_deref(), Some("2023-03-09"));
@@ -377,7 +380,7 @@ fn g8_primary_subject_stops_before_operator() {
 #[test]
 fn platform_rewritten_judicial_titles() {
     let opts = Options {
-        court: Some("Cour Commune de Justice et d'Arbitrage".into()),
+        jurisdiction: Some("Cour Commune de Justice et d'Arbitrage".into()),
         work_kind: Some("case-law".into()),
         ..Options::default()
     };
@@ -386,8 +389,8 @@ fn platform_rewritten_judicial_titles() {
         &opts,
     );
     assert_eq!(r.family, Family::Judicial);
-    assert_eq!(r.jurisdiction.value, Some("OHADA"));
-    assert_eq!(r.court.as_ref().unwrap().status, Status::Inferred);
+    assert_eq!(r.legal_order.value, Some("OHADA"));
+    assert_eq!(r.jurisdiction.as_ref().unwrap().status, Status::Inferred);
     assert_eq!(raws(&r, 0), vec!["292/2020"]);
     assert_eq!(iso(&r, 0).as_deref(), Some("2020-10-01"));
     assert_eq!(r.parties.len(), 2);
@@ -396,7 +399,7 @@ fn platform_rewritten_judicial_titles() {
     let r = parse_title(
         "Arrêt Rôle Constitutionnel 1699 du 15 mars 2022 : demande en inconstitutionnalité",
         &Options {
-            court: Some("Cour constitutionnelle".into()),
+            jurisdiction: Some("Cour constitutionnelle".into()),
             ..Options::default()
         },
     );
@@ -493,7 +496,7 @@ fn corpus_shapes_found_in_the_platform_works() {
 
     let r = parse_title(
         "Antoine YALANZELE D’ANGOUALI C/ Union Gabonaise de Banque (UGB) Arrêt N° 332/2020 du 22 octobre 2020",
-        &Options { court: Some("Cour Commune de Justice et d'Arbitrage".into()), ..Options::default() },
+        &Options { jurisdiction: Some("Cour Commune de Justice et d'Arbitrage".into()), ..Options::default() },
     );
     assert_eq!(raws(&r, 0), vec!["332/2020"]);
     assert_eq!(r.parties.len(), 2);
@@ -839,13 +842,13 @@ fn courts_resolve_to_the_platform_jurisdiction_however_they_are_written() {
     let hinted = parse_title(
         "Société X c/ Société Y, Arrêt n°046/2023 du 09 mars 2023",
         &Options {
-            court: Some("Cour Commune de Justice et d'Arbitrage".into()),
+            jurisdiction: Some("Cour Commune de Justice et d'Arbitrage".into()),
             ..Options::default()
         },
     );
     let (a, b) = (normalize(&prefixed), normalize(&hinted));
     assert_eq!(
-        a.jurisdiction_key,
+        a.jurisdiction,
         Some("cour-commune-de-justice-et-d-arbitrage")
     );
     assert_eq!(a.key, b.key);
@@ -853,12 +856,12 @@ fn courts_resolve_to_the_platform_jurisdiction_however_they_are_written() {
     let csj = normalize(&parse(
         "CSJ : X C/ MINISTERE PUBLIC -Arrêt RP.1695 du 27 février 1996",
     ));
-    assert_eq!(csj.jurisdiction_key, Some("cour-supreme-de-justice"));
+    assert_eq!(csj.jurisdiction, Some("cour-supreme-de-justice"));
 
     // The court mention ends with the jurisdiction's name, not the registry words after it.
     let r = parse("TRIBUNAL DE GRANDE INSTANCE DE KANANGA GREFFE CIVIL Ville de Kananga R.C. 2550 – Avenir simple");
     assert_eq!(
-        r.court.unwrap().raw.as_deref(),
+        r.jurisdiction.unwrap().raw.as_deref(),
         Some("TRIBUNAL DE GRANDE INSTANCE DE KANANGA")
     );
 
@@ -866,5 +869,5 @@ fn courts_resolve_to_the_platform_jurisdiction_however_they_are_written() {
     let n = normalize(&parse(
         "Cour d'appel : Arrêt RA 244/CA/KOR du 30 novembre 2022 - Annulation",
     ));
-    assert_eq!(n.jurisdiction_key, None);
+    assert_eq!(n.jurisdiction, None);
 }

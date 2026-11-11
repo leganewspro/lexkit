@@ -4,6 +4,16 @@
 
 ### Changed
 
+- lexcite speaks the platform's language for Jurisdictions. `lexicon::Court` and `COURTS` are gone: a Jurisdiction is
+  `lexicon::Jurisdiction` (with a `JurisdictionBranch`), and `jurisdiction_names.rs` holds how a Jurisdiction's name
+  opens a title and its aliases (`lccja`, « Cour suprême »). The legal order (`CD`, `OHADA`) comes from the
+  Jurisdiction Branch. In code, `court_prefix`, `court_from_hint` and `Options::court` are `jurisdiction_prefix`,
+  `jurisdiction_from_hint` and `Options::jurisdiction`; the record's `court` and `jurisdiction` fields are
+  `Record::jurisdiction` and `Record::legal_order`, and their JSON keeps the specification's names.
+- `normalize` returns `jurisdiction` (the platform key), `jurisdiction_name` and `legal_order` in place of
+  `jurisdiction_key`, `court` and `jurisdiction`. The command line takes `--jurisdiction-col`, and JSONL input takes
+  `jurisdiction` (`court` is still accepted). Records and citations are unchanged byte for byte.
+- `docs/design.md` opens with a glossary of the platform terms lexcite uses.
 - New judicial kind list: court-specific rulings, orders (« de référé », « de mise en état », « d'injonction »,
   « d'homologation »), advisory opinions of the Conseil d'État and the Cour de cassation, and procedural notices
   (acte d'huissier, citation, sommation, commandement, procès-verbal, requête, notification, mise en demeure). In a
