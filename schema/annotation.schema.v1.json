@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.org/drc-legal-title/annotation.schema.v1.json",
-  "title": "DRC legal title annotation record, spec v1.1",
+  "title": "DRC legal title annotation record, spec v1.2",
   "description": "One JSON object per line (JSONL). All spans are [start, end) offsets in Unicode code points of the unmodified `title` string.",
   "type": "object",
   "required": ["spec_version", "record_id", "source", "title", "family", "jurisdiction", "acts", "identity", "flags", "annotation"],
@@ -166,13 +166,7 @@
           "type": "object",
           "properties": {
             "value": {
-              "enum": [
-                "loi", "loi_organique", "ordonnance_loi", "ordonnance", "decret_loi", "decret",
-                "arrete_ministeriel", "arrete_interministeriel", "arrete_provincial",
-                "instruction", "circulaire", "decision", "arret", "jugement", "avis",
-                "constitution", "accord", "convention", "protocole_accord", "contrat", "avenant",
-                "other", null
-              ]
+              "enum": ["loi", "loi_organique", "ordonnance_loi", "ordonnance", "decret_loi", "decret", "arrete_ministeriel", "arrete_interministeriel", "arrete_provincial", "instruction", "circulaire", "decision", "arret", "jugement", "avis", "constitution", "accord", "convention", "protocole_accord", "contrat", "avenant", "acte_constitutionnel", "arrete_municipal", "arrete_prefectoral", "decret_presidentiel", "edit", "loi_constitutionnelle", "loi_de_finances", "other", null]
             }
           }
         }

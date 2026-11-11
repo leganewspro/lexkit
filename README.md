@@ -2,8 +2,8 @@
 
 A Rust library and command-line tool for the titles of DRC legal acts. It does three things:
 
-- `parse` reads a title into a record of **Annotation Specification v1** (records carry `spec_version` 1.1.0, which
-  adds the relations `transposes`, `creates` and `suspends`): document type, primary and related acts,
+- `parse` reads a title into a record of **Annotation Specification v1** (records carry `spec_version` 1.2.0: 1.1 adds
+  the relations `transposes`, `creates` and `suspends`, 1.2 adds seven document types such as `loi_de_finances`): document type, primary and related acts,
   reference numbers, dates, subject, parties, flags and identity sufficiency. Every value carries its `[start, end)`
   offset in Unicode code points of the title as stored.
 - `normalize` reduces a title to what identifies its act: a family-specific identity key, the fingerprint the
@@ -112,14 +112,14 @@ The platform rewrites legacy titles before storing them (see its Work Type parsi
 Measured on `works.csv` with the release build, which parses the 5,306 titles in about 0.15 s.
 
 - Every record validates against `schema/annotation.schema.v1.json`.
-- Sufficiency: 4,256 sufficient, 813 partial, 237 insufficient. 55 titles are `unparseable`: bibliographies,
+- Sufficiency: 4,279 sufficient, 813 partial, 214 insufficient. 55 titles are `unparseable`: bibliographies,
   forms (`MOD. AE`), court boilerplate (`Le Tribunal de Paix … a rendu le jugement suivant`) and titles that open
   with something other than an act.
 - 103 rows have a corpus date that differs from the date in the title.
 - `normalize` gives 5,069 titles a key. 350 keys are shared by two Works or more (813 Works): 196 of these groups
   have identical titles, and the rest differ by spacing, `n°` or `N°`, or dash style. They look like duplicate Works
   in the platform corpus.
-- `cite --title` finds 577 acts cited in titles. 458 carry a number and a day, and 150 resolve to one Work. 105 of the
+- `cite --title` finds 582 acts cited in titles. 463 carry a number and a day, and 150 resolve to one Work. 105 of the
   resolved pairs are not in `work_relations.csv`, so the platform does not yet hold them as relations. Of the 146
   platform relations that are not visas, 28 are also stated in a title.
 

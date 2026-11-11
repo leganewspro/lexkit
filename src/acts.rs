@@ -7,7 +7,7 @@
 
 use crate::date::{ambiguous, parse_dated_by};
 use crate::lexicon::{
-    DocumentKind, Operator, ABBREVIATED_KINDS, BARE_ORDER, DETERMINERS, JUDICIAL_KINDS,
+    DocumentKind, Family, Operator, ABBREVIATED_KINDS, BARE_ORDER, DETERMINERS, JUDICIAL_KINDS,
     NORMATIVE_KINDS, OPERATORS,
 };
 use crate::model::*;
@@ -36,14 +36,24 @@ pub fn match_type(t: &Text, p: usize, ctx: KindContext) -> Option<DocType> {
     if p > 0 && t.chars[p - 1].is_alphanumeric() {
         return None;
     }
-    let list = match ctx {
-        KindContext::Normative => NORMATIVE_KINDS,
-        KindContext::Judicial => JUDICIAL_KINDS,
+    // A judicial title reads its own list and the finer judicial kinds of the
+    // normative list (`Ordonnance de référé`, `Arrêt de la Cour constitutionnelle`).
+    let candidates: Box<dyn Iterator<Item = &DocumentKind>> = match ctx {
+        KindContext::Normative => Box::new(NORMATIVE_KINDS.iter()),
+        KindContext::Judicial => Box::new(
+            JUDICIAL_KINDS.iter().chain(
+                NORMATIVE_KINDS
+                    .iter()
+                    .filter(|k| k.family == Family::Judicial),
+            ),
+        ),
     };
-    for k in list {
-        if let Some(e) = t.match_phrase(p, k.words) {
-            return Some(doc_type(t, p, e, k));
-        }
+    // The longest phrase wins: `loi de finances rectificative` over `loi de finances`.
+    let longest = candidates
+        .filter_map(|k| t.match_phrase(p, k.words).map(|e| (e, k)))
+        .max_by_key(|(e, _)| *e);
+    if let Some((e, k)) = longest {
+        return Some(doc_type(t, p, e, k));
     }
     if ctx == KindContext::Normative {
         for (abbr, k) in ABBREVIATED_KINDS {
@@ -205,7 +215,8 @@ fn match_op(t: &Text, p: usize) -> Option<(&'static Operator, usize)> {
     let p = t.skip_ws(p);
     OPERATORS
         .iter()
-        .find_map(|o| t.match_phrase(p, o.words).map(|e| (o, e)))
+        .filter_map(|o| t.match_phrase(p, o.words).map(|e| (o, e)))
+        .max_by_key(|(_, e)| *e)
 }
 
 /// An operator at `p` followed by a named act (« abrogeant le décret n° … »),

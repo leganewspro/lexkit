@@ -533,3 +533,73 @@ fn an_operator_with_no_act_after_it_opens_the_subject() {
         "statut des agents et portant création du comité de suivi"
     );
 }
+
+#[test]
+fn the_longest_kind_phrase_wins() {
+    for (title, spec, work_type, family) in [
+        (
+            "Loi de finances rectificative n° 24/001 du 3 mars 2024 pour l'exercice 2024",
+            "loi_de_finances",
+            "amending-finance-law",
+            Family::Legislation,
+        ),
+        (
+            "Loi de finances n° 23/055 du 27 décembre 2023 pour l'exercice 2024",
+            "loi_de_finances",
+            "finance-law",
+            Family::Legislation,
+        ),
+        (
+            "Loi constitutionnelle n° 11/002 du 20 janvier 2011 portant révision",
+            "loi_constitutionnelle",
+            "constitutional-law",
+            Family::Legislation,
+        ),
+        (
+            "Édit provincial n° 001/2023 du 3 mars 2023 portant budget",
+            "edit",
+            "provincial-edict",
+            Family::Legislation,
+        ),
+        (
+            "Arrêté municipal n° 12/2024 du 3 mars 2024 portant voirie",
+            "arrete_municipal",
+            "municipal-order",
+            Family::Administrative,
+        ),
+        (
+            "Décret présidentiel n° 24/07 du 3 mars 2024 portant nomination",
+            "decret_presidentiel",
+            "presidential-decree",
+            Family::Administrative,
+        ),
+    ] {
+        let r = parse(title);
+        let n = normalize(&r);
+        assert_eq!(r.acts[0].document_type.value, Some(spec), "{title}");
+        assert_eq!(n.work_type, Some(work_type), "{title}");
+        assert_eq!(r.family, family, "{title}");
+        assert!(
+            n.canonical_title
+                .starts_with(legal_titles::lexicon::work_type_label(work_type).unwrap()),
+            "{title}"
+        );
+    }
+    let r = parse("Ordonnance de référé n° 12/2024 du 3 mars 2024");
+    assert_eq!(r.family, Family::Judicial);
+    assert_eq!(normalize(&r).work_type, Some("summary-order"));
+}
+
+#[test]
+fn a_finer_type_still_resolves_against_the_platform_type() {
+    use legal_titles::{scan, Statement, WorkIndex};
+    let csv = "id,kind,type,title\n\
+        w1,normative-act,law,Loi de finances n° 23/055 du 27 décembre 2023 pour l'exercice 2024\n\
+        w2,normative-act,decree,Décret n° 23/055 du 27 décembre 2023 portant x\n";
+    let idx = WorkIndex::from_csv(csv.as_bytes()).unwrap();
+    let c = scan(
+        "Vu la Loi de finances n° 23/055 du 27 décembre 2023",
+        Statement::Text,
+    );
+    assert_eq!(idx.resolve(&c[0]).1.map(|w| w.id.as_str()), Some("w1"));
+}

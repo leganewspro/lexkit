@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 - 2026-11-11
+
+### Changed
+
+- New document kind list: constitutional laws and acts, finance, orientation, enabling and ratification laws,
+  presidential and sovereign ordinances, presidential, Prime Minister and executive decrees, prefectural and municipal
+  orders, ministerial and presidential decisions, European and community regulations and directives, general
+  instructions, ministerial circulars, deliberations, court-specific rulings and orders, additional protocols,
+  framework and cooperation agreements, collective conventions and international treaties.
+- The longest matching phrase wins for kinds and operators, so list order no longer matters.
+- Each new Work Type key has a French label and a parent chain to a type the platform holds, and type compatibility
+  follows the whole chain.
+- Records carry `spec_version` 1.2.0. The schema's `document_type` list adds `loi_constitutionnelle`,
+  `acte_constitutionnel`, `loi_de_finances`, `edit`, `decret_presidentiel`, `arrete_prefectoral` and `arrete_municipal`.
+
+### Fixed
+
+- « Circulaire ministérielle n° … » and « Décision ministérielle n° … » lost their number, because the qualifier was
+  read as the start of the subject. 23 corpus titles move from insufficient to sufficient.
+
 ## 0.3.0 - 2026-11-11
 
 ### Changed

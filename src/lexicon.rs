@@ -1,8 +1,9 @@
 //! Closed word lists: document kinds, relation operators, subject introducers,
 //! courts and months.
 //!
-//! All entries are folded (lower-case, no accents). Within a list, a longer
-//! phrase comes before its prefix, because the first match wins. Each entry
+//! All entries are folded (lower-case, no accents). Where several kinds match
+//! at one position, the longest phrase wins, so the order of a list does not
+//! matter (`loi de finances rectificative` is not a `loi de finances`). Each entry
 //! names both vocabularies it belongs to: the closed `document_type` value of
 //! the annotation specification, and the Work Type key of the Leganews
 //! platform (`WorkTypeCatalogue`), which is finer (an `arrêté départemental`
@@ -50,6 +51,167 @@ use Family::*;
 
 /// Kinds of normative acts and agreements, read anywhere a title or a citation names an act.
 pub const NORMATIVE_KINDS: &[DocumentKind] = &[
+    // Constitutional and fundamental texts.
+    kind(
+        &["constitution"],
+        "constitution",
+        "constitution",
+        Unnumbered,
+    ),
+    kind(
+        &["loi", "constitutionnelle"],
+        "loi_constitutionnelle",
+        "constitutional-law",
+        Legislation,
+    ),
+    kind(
+        &["acte", "constitutionnel"],
+        "acte_constitutionnel",
+        "constitutional-act",
+        Legislation,
+    ),
+    // Laws and acts with the force of law.
+    kind(
+        &["loi", "organique"],
+        "loi_organique",
+        "organic-law",
+        Legislation,
+    ),
+    kind(&["loi-cadre"], "loi", "framework-law", Legislation),
+    kind(&["loi", "cadre"], "loi", "framework-law", Legislation),
+    kind(
+        &["loi", "de", "finances"],
+        "loi_de_finances",
+        "finance-law",
+        Legislation,
+    ),
+    kind(
+        &["loi", "de", "finances", "rectificative"],
+        "loi_de_finances",
+        "amending-finance-law",
+        Legislation,
+    ),
+    kind(
+        &[
+            "loi",
+            "de",
+            "financement",
+            "de",
+            "la",
+            "securite",
+            "sociale",
+        ],
+        "loi",
+        "social-security-finance-law",
+        Legislation,
+    ),
+    kind(
+        &["loi", "d", "orientation"],
+        "loi",
+        "orientation-law",
+        Legislation,
+    ),
+    kind(
+        &["loi", "d", "habilitation"],
+        "loi",
+        "enabling-law",
+        Legislation,
+    ),
+    kind(
+        &["loi", "de", "ratification"],
+        "loi",
+        "ratification-law",
+        Legislation,
+    ),
+    kind(&["loi", "ordinaire"], "loi", "ordinary-law", Legislation),
+    kind(&["loi"], "loi", "law", Legislation),
+    kind(
+        &["ordonnance-loi"],
+        "ordonnance_loi",
+        "ordinance-law",
+        Legislation,
+    ),
+    kind(
+        &["ordonnance", "loi"],
+        "ordonnance_loi",
+        "ordinance-law",
+        Legislation,
+    ),
+    kind(&["decret-loi"], "decret_loi", "decree-law", Legislation),
+    kind(&["decret", "loi"], "decret_loi", "decree-law", Legislation),
+    kind(&["acte", "uniforme"], "other", "uniform-act", Legislation),
+    kind(
+        &["edit", "provincial"],
+        "edit",
+        "provincial-edict",
+        Legislation,
+    ),
+    kind(&["edit"], "other", "edict", Legislation),
+    kind(&["code"], "other", "code", Legislation),
+    // Ordinances and executive decrees.
+    kind(
+        &["ordonnance", "presidentielle"],
+        "ordonnance",
+        "presidential-ordinance",
+        Legislation,
+    ),
+    kind(
+        &["ordonnance", "du", "president", "de", "la", "republique"],
+        "ordonnance",
+        "presidential-ordinance",
+        Legislation,
+    ),
+    kind(
+        &["ordonnance", "d", "organisation", "judiciaire"],
+        "ordonnance",
+        "ordinance",
+        Legislation,
+    ),
+    kind(
+        &["ordonnance", "souveraine"],
+        "ordonnance",
+        "sovereign-ordinance",
+        Legislation,
+    ),
+    kind(&["ordonnance"], "ordonnance", "ordinance", Legislation),
+    kind(
+        &["decret", "presidentiel"],
+        "decret_presidentiel",
+        "presidential-decree",
+        Administrative,
+    ),
+    kind(
+        &["decret", "du", "president", "de", "la", "republique"],
+        "decret_presidentiel",
+        "presidential-decree",
+        Administrative,
+    ),
+    kind(
+        &["decret", "du", "premier", "ministre"],
+        "decret",
+        "prime-minister-decree",
+        Administrative,
+    ),
+    kind(
+        &["decret", "en", "conseil", "d", "etat"],
+        "decret",
+        "decree-in-council-of-state",
+        Administrative,
+    ),
+    kind(
+        &["decret", "d", "organisation", "judiciaire"],
+        "decret",
+        "decree",
+        Legislation,
+    ),
+    kind(
+        &["decret", "executif"],
+        "decret",
+        "executive-decree",
+        Administrative,
+    ),
+    kind(&["decret"], "decret", "decree", Legislation),
+    // Orders and regulatory administrative acts.
     kind(
         &["arrete", "interministeriel"],
         "arrete_interministeriel",
@@ -72,6 +234,24 @@ pub const NORMATIVE_KINDS: &[DocumentKind] = &[
         &["arrete", "conjoint"],
         "arrete_interministeriel",
         "interministerial-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "du", "vice-premier", "ministre"],
+        "arrete_ministeriel",
+        "ministerial-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "du", "premier", "ministre"],
+        "arrete_ministeriel",
+        "ministerial-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "du", "ministre"],
+        "arrete_ministeriel",
+        "ministerial-order",
         Administrative,
     ),
     kind(
@@ -99,9 +279,45 @@ pub const NORMATIVE_KINDS: &[DocumentKind] = &[
         Administrative,
     ),
     kind(
+        &["arrete", "du", "gouverneur", "de", "province"],
+        "arrete_provincial",
+        "provincial-order",
+        Administrative,
+    ),
+    kind(
         &["arrete", "du", "gouverneur"],
         "arrete_provincial",
         "provincial-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "prefectoral"],
+        "arrete_prefectoral",
+        "prefectural-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "du", "prefet"],
+        "arrete_prefectoral",
+        "prefectural-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "municipal"],
+        "arrete_municipal",
+        "municipal-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "communal"],
+        "arrete_municipal",
+        "communal-order",
+        Administrative,
+    ),
+    kind(
+        &["arrete", "du", "maire"],
+        "arrete_municipal",
+        "municipal-order",
         Administrative,
     ),
     kind(
@@ -116,62 +332,35 @@ pub const NORMATIVE_KINDS: &[DocumentKind] = &[
         "departmental-order",
         Administrative,
     ),
+    // Decisions, directives and administrative regulations.
     kind(
-        &["arrete", "du", "vice-premier", "ministre"],
-        "arrete_ministeriel",
-        "ministerial-order",
+        &["decision", "presidentielle"],
+        "decision",
+        "presidential-decision",
         Administrative,
     ),
     kind(
-        &["arrete", "du", "premier", "ministre"],
-        "arrete_ministeriel",
-        "ministerial-order",
+        &["decision", "ministerielle"],
+        "decision",
+        "ministerial-decision",
         Administrative,
     ),
     kind(
-        &["arrete", "du", "ministre"],
-        "arrete_ministeriel",
-        "ministerial-order",
+        &["decision", "communautaire"],
+        "other",
+        "community-decision",
         Administrative,
     ),
     kind(
-        &["loi", "organique"],
-        "loi_organique",
-        "organic-law",
-        Legislation,
-    ),
-    kind(&["loi-cadre"], "loi", "framework-law", Legislation),
-    kind(&["loi", "cadre"], "loi", "framework-law", Legislation),
-    kind(
-        &["ordonnance-loi"],
-        "ordonnance_loi",
-        "ordinance-law",
-        Legislation,
-    ),
-    kind(
-        &["ordonnance", "loi"],
-        "ordonnance_loi",
-        "ordinance-law",
-        Legislation,
-    ),
-    kind(&["decret-loi"], "decret_loi", "decree-law", Legislation),
-    kind(&["decret", "loi"], "decret_loi", "decree-law", Legislation),
-    kind(
-        &["protocole", "d", "accord"],
-        "protocole_accord",
-        "agreement",
-        Agreement,
-    ),
-    kind(
-        &["note", "circulaire"],
-        "circulaire",
-        "circular-note",
+        &["decision", "cadre"],
+        "other",
+        "framework-decision",
         Administrative,
     ),
     kind(
-        &["instruction", "administrative"],
-        "instruction",
-        "instruction",
+        &["decision"],
+        "decision",
+        "administrative-decision",
         Administrative,
     ),
     kind(
@@ -187,25 +376,70 @@ pub const NORMATIVE_KINDS: &[DocumentKind] = &[
         Administrative,
     ),
     kind(
-        &["decision", "communautaire"],
+        &["reglement", "europeen"],
         "other",
-        "community-decision",
+        "european-regulation",
         Administrative,
     ),
-    kind(&["acte", "uniforme"], "other", "uniform-act", Legislation),
+    kind(
+        &["reglement", "d", "execution"],
+        "other",
+        "implementing-regulation",
+        Administrative,
+    ),
+    kind(&["reglement"], "other", "regulation", Administrative),
+    kind(
+        &["directive", "europeenne"],
+        "other",
+        "european-directive",
+        Administrative,
+    ),
+    kind(
+        &["directive", "communautaire"],
+        "other",
+        "community-directive",
+        Administrative,
+    ),
+    kind(&["directive"], "other", "directive", Administrative),
+    // Instructions, circulars and service acts.
+    kind(
+        &["instruction", "administrative"],
+        "instruction",
+        "instruction",
+        Administrative,
+    ),
+    kind(
+        &["instruction", "generale"],
+        "instruction",
+        "general-instruction",
+        Administrative,
+    ),
+    kind(
+        &["instruction"],
+        "instruction",
+        "instruction",
+        Administrative,
+    ),
+    kind(
+        &["note", "circulaire"],
+        "circulaire",
+        "circular-note",
+        Administrative,
+    ),
+    kind(
+        &["circulaire", "ministerielle"],
+        "circulaire",
+        "ministerial-circular",
+        Administrative,
+    ),
+    kind(
+        &["circulaire", "interministerielle"],
+        "circulaire",
+        "interministerial-circular",
+        Administrative,
+    ),
+    kind(&["circulaire"], "circulaire", "circular", Administrative),
     kind(&["note", "de", "service"], "other", "note", Administrative),
-    kind(
-        &["ordonnance", "d", "organisation", "judiciaire"],
-        "ordonnance",
-        "ordinance",
-        Legislation,
-    ),
-    kind(
-        &["decret", "d", "organisation", "judiciaire"],
-        "decret",
-        "decree",
-        Legislation,
-    ),
     kind(
         &["note", "d", "orientation"],
         "other",
@@ -218,59 +452,127 @@ pub const NORMATIVE_KINDS: &[DocumentKind] = &[
         "note",
         Administrative,
     ),
+    kind(&["note"], "other", "note", Administrative),
+    kind(&["lettre"], "other", "letter", Administrative),
+    kind(&["deliberation"], "other", "deliberation", Administrative),
     kind(
         &["communique", "officiel"],
         "other",
         "communique",
         Administrative,
     ),
-    kind(&["loi"], "loi", "law", Legislation),
-    kind(&["ordonnance"], "ordonnance", "ordinance", Legislation),
-    kind(&["decret"], "decret", "decree", Legislation),
+    kind(&["communique"], "other", "communique", Administrative),
+    kind(&["avis", "au", "public"], "other", "notice", Administrative),
+    // Judicial and litigation acts.
     kind(
-        &["instruction"],
-        "instruction",
-        "instruction",
-        Administrative,
+        &["arret", "de", "la", "cour", "constitutionnelle"],
+        "arret",
+        "constitutional-court-ruling",
+        Judicial,
     ),
-    kind(&["circulaire"], "circulaire", "circular", Administrative),
     kind(
-        &["decision"],
+        &["arret", "de", "la", "cour", "de", "cassation"],
+        "arret",
+        "supreme-court-ruling",
+        Judicial,
+    ),
+    kind(
+        &["arret", "du", "conseil", "d", "etat"],
+        "arret",
+        "council-of-state-ruling",
+        Judicial,
+    ),
+    kind(
+        &["arret", "de", "la", "cour", "d", "appel"],
+        "arret",
+        "appeals-court-ruling",
+        Judicial,
+    ),
+    kind(&["arret"], "arret", "court-ruling", Judicial),
+    kind(
+        &["jugement", "du", "tribunal"],
+        "jugement",
+        "court-judgment",
+        Judicial,
+    ),
+    kind(&["jugement"], "jugement", "judgment", Judicial),
+    kind(
+        &["ordonnance", "de", "refere"],
+        "ordonnance",
+        "summary-order",
+        Judicial,
+    ),
+    kind(
+        &["ordonnance", "du", "juge"],
+        "ordonnance",
+        "judge-ordinance",
+        Judicial,
+    ),
+    kind(
+        &["decision", "du", "conseil", "constitutionnel"],
         "decision",
-        "administrative-decision",
-        Administrative,
+        "constitutional-council-decision",
+        Judicial,
+    ),
+    // International agreements, treaties and undertakings.
+    kind(
+        &["protocole", "d", "accord"],
+        "protocole_accord",
+        "agreement",
+        Agreement,
     ),
     kind(
-        &["constitution"],
-        "constitution",
-        "constitution",
-        Unnumbered,
+        &["protocole", "additionnel"],
+        "other",
+        "additional-protocol",
+        Agreement,
+    ),
+    kind(&["protocole"], "other", "protocol", Agreement),
+    kind(
+        &["accord", "cadre"],
+        "accord",
+        "framework-agreement",
+        Agreement,
+    ),
+    kind(
+        &["accord", "de", "cooperation"],
+        "accord",
+        "cooperation-agreement",
+        Agreement,
     ),
     kind(&["accord"], "accord", "international-agreement", Agreement),
+    kind(
+        &["convention", "collective"],
+        "convention",
+        "collective-agreement",
+        Agreement,
+    ),
+    kind(
+        &["convention", "cadre"],
+        "convention",
+        "framework-convention",
+        Agreement,
+    ),
     kind(&["convention"], "convention", "convention", Agreement),
+    kind(
+        &["traite", "international"],
+        "other",
+        "international-treaty",
+        Agreement,
+    ),
+    kind(&["traite"], "other", "treaty", Agreement),
     kind(&["contrat"], "contrat", "contract", Agreement),
     kind(&["avenant"], "avenant", "amendment-agreement", Agreement),
-    kind(&["protocole"], "other", "protocol", Agreement),
-    kind(&["traite"], "other", "treaty", Agreement),
-    kind(&["charte"], "other", "charter", Other),
-    kind(&["reglement"], "other", "regulation", Administrative),
-    kind(&["directive"], "other", "directive", Administrative),
-    kind(&["code"], "other", "code", Legislation),
-    kind(&["edit"], "other", "edict", Legislation),
-    kind(&["lettre"], "other", "letter", Administrative),
     kind(&["arrangement"], "other", "arrangement", Agreement),
-    kind(&["avis", "au", "public"], "other", "notice", Administrative),
+    // Institutional and other acts.
+    kind(&["charte"], "other", "charter", Other),
+    kind(&["statuts"], "other", "statutes", Other),
     kind(
         &["conseil", "des", "ministres"],
         "other",
         "council-of-ministers-report",
         Other,
     ),
-    kind(&["communique"], "other", "communique", Administrative),
-    kind(&["statuts"], "other", "statutes", Other),
-    kind(&["note"], "other", "note", Administrative),
-    kind(&["arret"], "arret", "court-ruling", Judicial),
-    kind(&["jugement"], "jugement", "judgment", Judicial),
 ];
 
 /// `Arrêté` with no qualifier: an order of unknown rank.
@@ -712,6 +1014,50 @@ pub const MONTH_NAMES: [&str; 12] = [
 /// The French name of a platform Work Type key, as `WorkTypeCatalogue::LABELS` writes it.
 pub fn work_type_label(key: &str) -> Option<&'static str> {
     Some(match key {
+        "constitutional-law" => "Loi constitutionnelle",
+        "constitutional-act" => "Acte constitutionnel",
+        "finance-law" => "Loi de finances",
+        "amending-finance-law" => "Loi de finances rectificative",
+        "social-security-finance-law" => "Loi de financement de la sécurité sociale",
+        "orientation-law" => "Loi d'orientation",
+        "enabling-law" => "Loi d'habilitation",
+        "ratification-law" => "Loi de ratification",
+        "ordinary-law" => "Loi ordinaire",
+        "provincial-edict" => "Édit provincial",
+        "presidential-ordinance" => "Ordonnance présidentielle",
+        "sovereign-ordinance" => "Ordonnance souveraine",
+        "presidential-decree" => "Décret présidentiel",
+        "prime-minister-decree" => "Décret du Premier ministre",
+        "decree-in-council-of-state" => "Décret en Conseil d'État",
+        "executive-decree" => "Décret exécutif",
+        "prefectural-order" => "Arrêté préfectoral",
+        "municipal-order" => "Arrêté municipal",
+        "communal-order" => "Arrêté communal",
+        "presidential-decision" => "Décision présidentielle",
+        "ministerial-decision" => "Décision ministérielle",
+        "framework-decision" => "Décision-cadre",
+        "european-regulation" => "Règlement européen",
+        "implementing-regulation" => "Règlement d'exécution",
+        "european-directive" => "Directive européenne",
+        "community-directive" => "Directive communautaire",
+        "general-instruction" => "Instruction générale",
+        "ministerial-circular" => "Circulaire ministérielle",
+        "interministerial-circular" => "Circulaire interministérielle",
+        "deliberation" => "Délibération",
+        "constitutional-court-ruling" => "Arrêt de la Cour constitutionnelle",
+        "supreme-court-ruling" => "Arrêt de la Cour de cassation",
+        "council-of-state-ruling" => "Arrêt du Conseil d'État",
+        "appeals-court-ruling" => "Arrêt de la Cour d'appel",
+        "court-judgment" => "Jugement du tribunal",
+        "summary-order" => "Ordonnance de référé",
+        "judge-ordinance" => "Ordonnance du juge",
+        "constitutional-council-decision" => "Décision du Conseil constitutionnel",
+        "additional-protocol" => "Protocole additionnel",
+        "framework-agreement" => "Accord-cadre",
+        "cooperation-agreement" => "Accord de coopération",
+        "collective-agreement" => "Convention collective",
+        "framework-convention" => "Convention-cadre",
+        "international-treaty" => "Traité international",
         "organic-law" => "Loi organique",
         "framework-law" => "Loi-cadre",
         "law" => "Loi",
@@ -764,21 +1110,91 @@ pub fn work_type_label(key: &str) -> Option<&'static str> {
     })
 }
 
-/// The Work Type a finer type is a kind of (`WorkTypeCatalogue::PARENTS`).
+/// The Work Type a finer type is a kind of (`WorkTypeCatalogue::PARENTS`, extended
+/// to the finer keys of this crate, which the platform does not hold yet).
 pub fn work_type_parent(key: &str) -> Option<&'static str> {
     match key {
-        "organic-law" | "framework-law" => Some("law"),
+        "organic-law"
+        | "framework-law"
+        | "constitutional-law"
+        | "finance-law"
+        | "social-security-finance-law"
+        | "orientation-law"
+        | "enabling-law"
+        | "ratification-law"
+        | "ordinary-law" => Some("law"),
+        "amending-finance-law" => Some("finance-law"),
+        "provincial-edict" => Some("edict"),
+        "presidential-ordinance" | "sovereign-ordinance" => Some("ordinance"),
+        "presidential-decree"
+        | "prime-minister-decree"
+        | "decree-in-council-of-state"
+        | "executive-decree" => Some("decree"),
         "ministerial-order"
         | "interministerial-order"
         | "departmental-order"
-        | "provincial-order" => Some("order"),
-        "circular-note" => Some("circular"),
+        | "provincial-order"
+        | "prefectural-order"
+        | "municipal-order"
+        | "communal-order" => Some("order"),
+        "presidential-decision" | "ministerial-decision" | "framework-decision" => {
+            Some("administrative-decision")
+        }
+        "european-regulation" | "implementing-regulation" => Some("regulation"),
+        "european-directive" | "community-directive" => Some("directive"),
+        "general-instruction" => Some("instruction"),
+        "circular-note" | "ministerial-circular" | "interministerial-circular" => Some("circular"),
+        "constitutional-court-ruling"
+        | "supreme-court-ruling"
+        | "council-of-state-ruling"
+        | "appeals-court-ruling" => Some("court-ruling"),
+        "court-judgment" => Some("judgment"),
+        "summary-order" | "judge-ordinance" => Some("court-order"),
+        "constitutional-council-decision" => Some("judicial-decision"),
+        "additional-protocol" => Some("protocol"),
+        "framework-agreement" | "cooperation-agreement" => Some("international-agreement"),
+        "collective-agreement" | "framework-convention" => Some("convention"),
+        "international-treaty" => Some("treaty"),
         _ => None,
     }
 }
 
-/// Whether two Work Type keys can name the same act: equal, or one is the
-/// parent of the other (`arrêté` fits any `arrêté ministériel`).
+fn is_ancestor(ancestor: &str, mut key: &str) -> bool {
+    while let Some(parent) = work_type_parent(key) {
+        if parent == ancestor {
+            return true;
+        }
+        key = parent;
+    }
+    false
+}
+
+/// Whether two Work Type keys can name the same act: equal, or one is an
+/// ancestor of the other (`arrêté` fits any `arrêté ministériel`, `loi` any `loi de finances rectificative`).
 pub fn work_types_compatible(a: &str, b: &str) -> bool {
-    a == b || work_type_parent(a) == Some(b) || work_type_parent(b) == Some(a)
+    a == b || is_ancestor(a, b) || is_ancestor(b, a)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_kind_has_a_french_label() {
+        for k in NORMATIVE_KINDS.iter().chain(JUDICIAL_KINDS) {
+            assert!(work_type_label(k.work_type).is_some(), "{}", k.work_type);
+        }
+    }
+
+    #[test]
+    fn finer_types_fit_the_types_the_platform_holds() {
+        assert!(work_types_compatible("amending-finance-law", "law"));
+        assert!(work_types_compatible("order", "prefectural-order"));
+        assert!(work_types_compatible(
+            "constitutional-court-ruling",
+            "court-ruling"
+        ));
+        assert!(!work_types_compatible("finance-law", "decree"));
+        assert!(!work_types_compatible("presidential-decree", "ordinance"));
+    }
 }

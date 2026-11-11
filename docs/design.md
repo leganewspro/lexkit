@@ -19,7 +19,7 @@ one field.
 
 | Concept | Specification (`Record`) | Platform (`Normalized`, `Citation`) |
 | --- | --- | --- |
-| Kind of act | `document_type.value`, a closed list of 21 values plus `other` | Work Type key: `ministerial-order`, `edict`, `court-order`… |
+| Kind of act | `document_type.value`, a closed list of 28 values plus `other` | Work Type key: `ministerial-order`, `edict`, `court-order`… |
 | What an act does to another | `relations`: `amends`, `completes`, `withdraws`, `extends`… | Relation Type: `amends`, `repeals`, `partially-repeals`, `based-on`… |
 | Identity of an unregistered act | `identity.basis` and `identity.sufficiency` | Identified Work fingerprint: sorted numbers and day |
 
@@ -32,6 +32,15 @@ The operator list adds three relations the specification v1.0 did not have: `tra
 de »), `creates` (« portant création de », « instituant ») and `suspends` (« portant suspension de »). The schema
 accepts them from spec 1.1.0, which records now carry. `creates` has no platform Relation Type; it stays in
 `Relation::relation_type` and the crate does not emit it.
+
+Spec 1.2.0 adds seven document types (`loi_constitutionnelle`, `acte_constitutionnel`, `loi_de_finances`, `edit`,
+`decret_presidentiel`, `arrete_prefectoral`, `arrete_municipal`). The kind list also names about forty Work Types the
+platform does not hold (`finance-law`, `prefectural-order`, `summary-order`…). Each has a French label and a parent
+chain to a type the platform holds (`amending-finance-law` → `finance-law` → `law`), so `WorkIndex` still matches a
+citation of a « Loi de finances » against a Work the platform files as `law`.
+
+Where several kinds or operators match at one position, the longest phrase wins, so list order does not matter. A
+judicial title reads the judicial list and the judicial kinds of the normative list (« Ordonnance de référé »).
 
 An operator names a relation only when an act follows it. Many operators also open subjects (« portant création du
 comité… », « portant prorogation de l'état de siège »). When no act follows, the parser reads the operator's first
