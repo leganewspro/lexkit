@@ -4,6 +4,7 @@
 
 ### Added
 
+- A CI workflow (`.github/workflows/ci.yml`) that runs `cargo fmt --check`, clippy with warnings as errors and the tests on every push to `main` and every pull request.
 - A release workflow (`.github/workflows/release.yml`) that builds static Linux binaries for x86_64 and aarch64 on a `vX.Y.Z` tag and publishes
   them with their SHA-256, and `docs/release.md` with the steps. It has not run yet: the first tag will be its first test.
 
