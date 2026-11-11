@@ -703,6 +703,21 @@ mod citation_rules {
     }
 
     #[test]
+    fn names_run_through_describers_and_making_participles() {
+        for (text, day) in [
+            ("Vu l'Acte uniforme portant organisation des sûretés du 15 décembre 2010 ;", "2010-12-15"),
+            ("Vu l’Ordonnance 07/2012/CCJA rendue le 18 avril 2012 par le Président de la Cour ;", "2012-04-18"),
+            ("Par ordonnance prise en date du 07 mars 2023, la première présidente désigna le rapporteur", "2023-03-07"),
+            // A word that recalls an act already named keeps its date.
+            ("Vu la nécessité de mettre en application la loi précitée du 25 juin 2011;", "2011-06-25"),
+        ] {
+            assert_eq!(rels(text)[0].1.as_deref(), Some(day), "{text}");
+        }
+        // The date after « ratifiée » is the ratification's, not the convention's.
+        assert!(rels("Vu la Convention relative aux droits des personnes handicapées, ratifiée par la République Démocratique du Congo en date du 14 septembre 2015 ;").is_empty());
+    }
+
+    #[test]
     fn passive_phrases_act_on_the_act_named_before_or_after() {
         assert_eq!(rels("L’Ordonnance n° 81-067 du 07 mai 1981 ainsi que toutes les dispositions antérieures contraires au présent Décret sont abrogées.")[0].2, Some("repeals"));
         assert_eq!(rels("Sont abrogées l’Ordonnance n° 14/010 du 14 mai 2014 ainsi que toutes les dispositions contraires.")[0].2, Some("repeals"));
@@ -809,4 +824,11 @@ fn procedural_notices_and_rolls_followed_by_a_description() {
     let r = case_law("Ordonnance de référé n° 12/2024 du 3 mars 2024");
     assert_eq!(normalize(&r).work_type, Some("summary-order"));
     assert_eq!(r.acts[0].document_type.value, Some("other"));
+}
+
+#[test]
+fn a_possessive_introduces_a_second_cited_act() {
+    let r = parse("Loi n° 24/022 du 30 décembre 2024 autorisant la ratification de l’accord de coopération et de son avenant portant sur l’exploitation des hydrocarbures");
+    let kinds: Vec<_> = r.acts[1..].iter().map(|a| a.document_type.value).collect();
+    assert_eq!(kinds, vec![Some("accord"), Some("avenant")]);
 }

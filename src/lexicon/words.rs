@@ -96,36 +96,109 @@ pub const INTRODUCERS: &[&str] = &[
 ];
 
 /// Articles that may precede a cited act after an operator.
-pub const DETERMINERS: &[&str] = &["le", "la", "les", "l", "au", "aux", "de", "du", "des", "d"];
+pub const DETERMINERS: &[&str] = &[
+    // Definite articles.
+    "le", "la", "les", "l", // Contracted and prepositional articles.
+    "au", "aux", "de", "du", "des", "d", // Indefinite articles.
+    "un", "une", // Demonstratives.
+    "ce", "cet", "cette", "ces", // Possessives.
+    "son", "sa", "ses", "leur", "leurs",
+];
 
 /// Words that end the name of an act before its date: the name is over.
+///
+/// Words that recall an act already named (« précitée », « susvisée », « dite »)
+/// are not listed: in « la loi précitée du 25 juin 2011 » the date still dates the act.
 pub const NAME_STOPS: &[&str] = &[
+    // Comparatives (« telle que modifiée »).
     "tel",
     "telle",
     "tels",
     "telles",
+    // Adverbs of restriction, precision and addition.
     "ainsi",
     "notamment",
     "specialement",
+    "principalement",
+    "ensemble",
+    "conjointement",
+    "respectivement",
 ];
 
 /// Words that describe a convention or a treaty inside its name (« Convention
 /// sur les privilèges… », « Traité relatif à l'OHADA… »). They introduce a
 /// subject elsewhere, but here the date still follows the name.
 pub const NAME_DESCRIBERS: &[&str] = &[
+    // Relational adjectives and participles.
     "relatif",
     "relative",
     "relatifs",
     "relatives",
+    "concernant",
+    "portant",
+    "visant",
+    "tendant",
+    "instituant",
+    "creant",
+    "etablissant",
+    "organisant",
+    "regissant",
+    // Prepositions of subject matter.
     "sur",
     "pour",
-    "concernant",
+    "en",
+    "dans",
+    "avec",
+    "entre",
+    "contre",
 ];
 
 /// Participles that introduce how an instrument was made, before its date
 /// (« adoptée du 18 avril 1961 », « signé à Port-Louis le 17 octobre 1993 »).
+///
+/// « ratifiée » and « approuvée » are not listed: the date after them is the
+/// date of the ratification or the approval, not of the instrument.
 pub const MAKING: &[&str] = &[
-    "adopte", "adoptee", "adoptes", "adoptees", "signe", "signee", "signes", "signees", "conclu",
-    "conclue", "conclus", "conclues", "fait", "faite", "faits", "faites", "ouvert", "ouverte",
-    "ouverts", "ouvertes",
+    // Adoption, signature and conclusion.
+    "adopte",
+    "adoptee",
+    "adoptes",
+    "adoptees",
+    "signe",
+    "signee",
+    "signes",
+    "signees",
+    "conclu",
+    "conclue",
+    "conclus",
+    "conclues",
+    "fait",
+    "faite",
+    "faits",
+    "faites",
+    "ouvert",
+    "ouverte",
+    "ouverts",
+    "ouvertes",
+    // Enactment, promulgation and deliberation.
+    "edicte",
+    "edictee",
+    "edictes",
+    "edictees",
+    "promulgue",
+    "promulguee",
+    "promulgues",
+    "promulguees",
+    "delibere",
+    "deliberee",
+    "deliberes",
+    "deliberees",
+    // Taking and delivery.
+    "pris",
+    "prise",
+    "prises",
+    "rendu",
+    "rendue",
+    "rendus",
+    "rendues",
 ];

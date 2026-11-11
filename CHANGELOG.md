@@ -9,6 +9,15 @@
   (acte d'huissier, citation, sommation, commandement, procès-verbal, requête, notification, mise en demeure). In a
   judicial title, this list wins over the judicial kinds of the normative list on the same words. « Requête abréviative
   de délai » and « Requête en vue d'obtenir … » are now procedural acts instead of unparseable.
+- New word lists for names and determiners. A name may run through « portant », « instituant », « créant »,
+  « régissant » and the prepositions « en », « dans », « avec », « entre », « contre » to its date (« l'Acte
+  uniforme portant organisation des sûretés du 15 décembre 2010 »), and through a participle of enactment or delivery
+  (« édicté », « promulgué », « délibéré », « pris », « rendu ») to a date after « le » (« l'Ordonnance 07/2012/CCJA
+  rendue le 18 avril 2012 »). More adverbs end a name. Possessives, demonstratives and indefinite articles may precede
+  a cited act, so « de l'accord … et de son avenant » names two acts. Words that recall an act (« précitée »,
+  « susvisée », « dite ») and « ratifiée », « approuvée » were tried and left out: the first lost the date of « la
+  loi précitée du 25 juin 2011 », the second dated a convention by its ratification. On the corpus titles and the
+  platform statements, 28 citations gain an act or a date and none loses one.
 - Kind lookup reads the words at a position once and tries only the kinds that start with them: the corpus parses in
   0.14 s instead of 0.36 s, with the same output.
 
