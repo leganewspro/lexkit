@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.7.0 - 2026-11-11
+
+### Changed
+
+- A `-` between two digits counts as `/` in a fingerprint, so `11-002` and `11/002` are one text (`Loi n° 11/002 du 20 janvier 2011`
+  was cited in 838 texts as `11/002` and in 413 as `11-002`). A hyphen after a letter stays (`AFFET-IR`). The meaning of `fingerprint` changed, so
+  `schema_version` is 2. On the stored texts, distinct cited texts go from 8,657 to 8,369, the texts missing from the corpus from 7,643 to 7,333, and
+  the citations resolved to a Work from 4,388 to 5,691 pairs.
+
 ## 0.6.0 - 2026-11-11
 
 ### Added

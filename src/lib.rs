@@ -40,4 +40,4 @@ pub const SPEC_VERSION: &str = "1.2.0";
 /// as `schema_version`. It changes when a field is removed, renamed or given another
 /// meaning; a field that is added does not change it. A reader refuses a version it
 /// does not know.
-pub const OUTPUT_SCHEMA_VERSION: u32 = 1;
+pub const OUTPUT_SCHEMA_VERSION: u32 = 2;

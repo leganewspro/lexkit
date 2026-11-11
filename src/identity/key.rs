@@ -15,19 +15,38 @@ pub fn fold_name(s: &str) -> String {
     folded.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// The fingerprint `IdentifiedWork::fingerprintOf` computes: numbers without
-/// spaces, lower-cased, deduplicated and sorted, joined by `+`, then `|` and the day.
+/// A number as a fingerprint writes it: no spaces, lower case, and `/` for a `-`
+/// between two digits, since `11-002` and `11/002` are the same law.
+fn fingerprint_number(number: &str) -> String {
+    let chars: Vec<char> = number
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .flat_map(char::to_lowercase)
+        .collect();
+    chars
+        .iter()
+        .enumerate()
+        .map(|(i, &c)| {
+            let between_digits = c == '-'
+                && i > 0
+                && chars[i - 1].is_ascii_digit()
+                && chars.get(i + 1).is_some_and(char::is_ascii_digit);
+            if between_digits {
+                '/'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+/// The fingerprint `IdentifiedWork::fingerprintOf` computes: numbers in the form of
+/// `fingerprint_number`, deduplicated and sorted as text, joined by `+`, then `|` and the day.
 pub fn platform_fingerprint<S: AsRef<str>>(numbers: &[S], day: Option<&str>) -> Option<String> {
     let day = day.filter(|d| d.len() == 10)?;
     let mut ns: Vec<String> = numbers
         .iter()
-        .map(|n| {
-            n.as_ref()
-                .chars()
-                .filter(|c| !c.is_whitespace())
-                .flat_map(char::to_lowercase)
-                .collect::<String>()
-        })
+        .map(|n| fingerprint_number(n.as_ref()))
         .filter(|n| !n.is_empty())
         .collect();
     ns.sort();

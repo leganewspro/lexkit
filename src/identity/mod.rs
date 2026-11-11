@@ -129,6 +129,19 @@ mod tests {
             platform_fingerprint(&["924/CAB", "002/CAB"], Some("2013-08-05")).as_deref(),
             Some("002/cab+924/cab|2013-08-05")
         );
+        // A hyphen between digits is a slash; a hyphen after a letter stays.
+        assert_eq!(
+            platform_fingerprint(&["11-002"], Some("2011-01-20")).as_deref(),
+            Some("11/002|2011-01-20")
+        );
+        assert_eq!(
+            platform_fingerprint(&["11-002"], Some("2011-01-20")),
+            platform_fingerprint(&["11/002"], Some("2011-01-20"))
+        );
+        assert_eq!(
+            platform_fingerprint(&["0003/CAB/MIN/AFFET-IR/2017"], Some("2017-10-31")).as_deref(),
+            Some("0003/cab/min/affet-ir/2017|2017-10-31")
+        );
         assert_eq!(platform_fingerprint(&["1"], None), None);
         assert_eq!(platform_fingerprint::<&str>(&[], Some("2013-08-05")), None);
     }

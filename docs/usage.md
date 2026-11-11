@@ -37,9 +37,9 @@ as `loi_de_finances`.
 
 ## Output version
 
-Each line of `normalize` and `cite` carries `schema_version`, now `1`. A reader that finds another value should stop,
+Each line of `normalize` and `cite` carries `schema_version`, now `2`. A reader that finds another value should stop,
 since a field it relies on may have changed. A new field does not change the version. `lexcite --version` gives the
-release (`lexcite 0.6.0`), which the platform pins. `parse` records follow the annotation specification and carry
+release (`lexcite 0.7.0`), which the platform pins. `parse` records follow the annotation specification and carry
 `spec_version` instead.
 
 ## `normalize`
@@ -70,7 +70,7 @@ each line:
   Jurisdiction (its key, or its folded name), number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
   `insufficient`. EC02 and EC08 share one key.
 - `fingerprint` is the value `IdentifiedWork::fingerprintOf` computes on the platform: numbers without spaces,
-  lower-cased and sorted, joined by `+`, then `|` and the day. It is `null` without a number or a day.
+  lower-cased, with `/` for a `-` between two digits, sorted as text and joined by `+`, then `|` and the day. It is `null` without a number or a day.
 - `canonical_title` rewrites the act's identification where it stands: the document type in sentence case with its
   accents (`ARRETE` → `Arrêté`), `n°` before each number, dates in French words (`du 06/12/2011` → `du 6 décembre
   2011`). Every other word is kept as written, with straight apostrophes and single spaces. A decision whose title
