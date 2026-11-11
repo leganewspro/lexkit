@@ -15,6 +15,7 @@
 
 mod calendar;
 mod courts;
+mod jurisdictions;
 mod kinds;
 mod operators;
 mod scope;
@@ -23,6 +24,7 @@ mod work_types;
 
 pub use calendar::{MONTHS, MONTH_NAMES};
 pub use courts::COURTS;
+pub use jurisdictions::PLATFORM_JURISDICTIONS;
 pub use kinds::{ABBREVIATED_KINDS, BARE_ORDER, JUDICIAL_KINDS, NORMATIVE_KINDS};
 pub use operators::OPERATORS;
 pub use scope::{is_scope_adverb, SCOPE_WORDS};
@@ -97,6 +99,22 @@ pub struct Court {
     pub name: &'static str,
     /// Jurisdiction code of the specification (rule G10).
     pub jurisdiction: &'static str,
+}
+
+/// A jurisdiction of the platform (`jurisdictions` table), generated into
+/// `jurisdictions.rs` by `scripts/gen_jurisdictions.py`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlatformJurisdiction {
+    /// The `taxonomy` key (`cour-commune-de-justice-et-d-arbitrage`).
+    pub key: &'static str,
+    /// The name as the platform writes it.
+    pub name: &'static str,
+    /// The folded words of the name, split on anything but letters and digits.
+    pub words: &'static [&'static str],
+    /// The short name without dots (`csj`), when no other jurisdiction shares it.
+    pub abbreviation: Option<&'static str>,
+    /// `judicial`, `administrative`, `constitutional` or `international`.
+    pub branch: &'static str,
 }
 
 #[cfg(test)]
@@ -183,6 +201,23 @@ mod tests {
             longest <= 7,
             "raise MAX_KIND_WORDS in reading/kind.rs to {longest}"
         );
+    }
+
+    #[test]
+    fn jurisdictions_are_folded_and_unique() {
+        let mut keys = std::collections::HashSet::new();
+        for j in PLATFORM_JURISDICTIONS {
+            assert!(keys.insert(j.key), "{} is listed twice", j.key);
+            assert!(!j.words.is_empty(), "{} has no words", j.key);
+            assert!(
+                j.words.iter().all(|w| w
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())),
+                "{} is not folded",
+                j.key
+            );
+        }
+        assert_eq!(PLATFORM_JURISDICTIONS.len(), 377);
     }
 
     #[test]

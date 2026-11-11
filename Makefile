@@ -31,8 +31,9 @@ baseline: build   ## Save this run as the new baseline
 sample: build     ## Draw the 400-title calibration set into gold/v1 (overwrites drafts)
 	python3 scripts/sample_gold.py
 
-dataset:          ## Export works, relations and identified works from the platform database
+dataset:          ## Export works, relations, identified works and jurisdictions from the platform database
 	sh scripts/export-dataset.sh
+	python3 scripts/gen_jurisdictions.py
 
 clean:            ## Remove build output and generated files
 	cargo clean

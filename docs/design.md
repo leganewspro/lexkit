@@ -60,7 +60,7 @@ text ── lexicon ── record ── reading ─┬─ title ─── ident
 | `text` | Information holder | `Text`: a title as code points with a folded copy of the same length; folding; folded tokens |
 | `lexicon` | Information holder | The closed word lists, one file each, and the tests that check them (see [lexicon](lexicon.md)) |
 | `record` | Information holder | The records of the specification and their JSON; `Flag`, `IdentityField`, `ActIds` |
-| `reading` | Service providers | Recognisers for one piece at a position: `date`, `reference`, `kind`, `zone`, `operator`, `name`, `judicial` |
+| `reading` | Service providers | Recognisers for one piece at a position: `date`, `reference`, `kind`, `zone`, `operator`, `name`, `judicial`, `jurisdiction` |
 | `title` | Coordinator | `parse_title` over `Head`, `Tail`, `agreement` and `Flags` |
 | `identity` | Service provider | `assess` (sufficiency of section 2), the identity key and fingerprint, the canonical title |
 | `citation` | Coordinator | `scan` over `finder`, `phrases`, `governance` and `scope` |
@@ -73,7 +73,8 @@ text ── lexicon ── record ── reading ─┬─ title ─── ident
 - `reading` knows French legal writing and nothing about what a piece means to the text around it. `reference` decides
   where a number starts and ends, computes `canonical` (NFC, no whitespace, upper case) and labels suspect shapes; it
   never repairs a number (rules G6 and G11). `zone` reads an act's numbers and dates (rules G2, G3, U5). `operator`
-  reads an operator and the acts after it. `name` reads the name of an instrument and the date after it. The title
+  reads an operator and the acts after it. `name` reads the name of an instrument and the date after it. `jurisdiction` resolves a court's name to the platform
+jurisdiction it designates, word by word and ignoring punctuation, or by its abbreviation when written in capitals. The title
   parser and the citation finder are both built from these readers, because a title and a visa name an act in the
   same words.
 - `title::parse_title` coordinates one title. `Head` reads the court and the primary act, normative or judicial.

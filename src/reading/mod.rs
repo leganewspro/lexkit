@@ -9,6 +9,7 @@
 
 pub mod date;
 pub mod judicial;
+pub mod jurisdiction;
 pub mod kind;
 pub mod name;
 pub mod operator;

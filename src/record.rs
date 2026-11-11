@@ -408,6 +408,10 @@ pub struct Record {
     /// title is operators, cited acts and the subject.
     #[serde(skip)]
     pub head_end: usize,
+    /// The platform jurisdiction of the court (`jurisdictions.taxonomy`), when
+    /// the court's name designates one. Kept for normalisation, not in the record.
+    #[serde(skip)]
+    pub jurisdiction_key: Option<&'static str>,
 }
 
 impl Record {

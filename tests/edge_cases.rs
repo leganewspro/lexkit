@@ -832,3 +832,39 @@ fn a_possessive_introduces_a_second_cited_act() {
     let kinds: Vec<_> = r.acts[1..].iter().map(|a| a.document_type.value).collect();
     assert_eq!(kinds, vec![Some("accord"), Some("avenant")]);
 }
+
+#[test]
+fn courts_resolve_to_the_platform_jurisdiction_however_they_are_written() {
+    let prefixed = parse("CCJA : Société X c/ Société Y, Arrêt n°046/2023 du 09 mars 2023");
+    let hinted = parse_title(
+        "Société X c/ Société Y, Arrêt n°046/2023 du 09 mars 2023",
+        &Options {
+            court: Some("Cour Commune de Justice et d'Arbitrage".into()),
+            ..Options::default()
+        },
+    );
+    let (a, b) = (normalize(&prefixed), normalize(&hinted));
+    assert_eq!(
+        a.jurisdiction_key,
+        Some("cour-commune-de-justice-et-d-arbitrage")
+    );
+    assert_eq!(a.key, b.key);
+
+    let csj = normalize(&parse(
+        "CSJ : X C/ MINISTERE PUBLIC -Arrêt RP.1695 du 27 février 1996",
+    ));
+    assert_eq!(csj.jurisdiction_key, Some("cour-supreme-de-justice"));
+
+    // The court mention ends with the jurisdiction's name, not the registry words after it.
+    let r = parse("TRIBUNAL DE GRANDE INSTANCE DE KANANGA GREFFE CIVIL Ville de Kananga R.C. 2550 – Avenir simple");
+    assert_eq!(
+        r.court.unwrap().raw.as_deref(),
+        Some("TRIBUNAL DE GRANDE INSTANCE DE KANANGA")
+    );
+
+    // A court the table does not name keeps its name and no key.
+    let n = normalize(&parse(
+        "Cour d'appel : Arrêt RA 244/CA/KOR du 30 novembre 2022 - Annulation",
+    ));
+    assert_eq!(n.jurisdiction_key, None);
+}

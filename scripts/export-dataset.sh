@@ -40,4 +40,12 @@ psql "\copy (
     order by fingerprint nulls last, id
 ) to stdout with csv header" > "$OUT/identified_works.csv"
 
+psql "\copy (
+    select taxonomy, name, short_name, branch
+    from jurisdictions
+    where active
+    order by branch, taxonomy
+) to stdout with csv header" > "$OUT/jurisdictions.csv"
+
 wc -l "$OUT"/*.csv
+echo "jurisdictions changed? regenerate the lexicon list: python3 scripts/gen_jurisdictions.py"

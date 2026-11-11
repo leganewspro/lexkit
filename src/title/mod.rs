@@ -126,5 +126,6 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
             review_status: "draft",
         },
         head_end: tail.head_end,
+        jurisdiction_key: head.jurisdiction_key,
     }
 }

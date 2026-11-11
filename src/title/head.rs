@@ -17,6 +17,8 @@ use crate::text::Text;
 pub(crate) struct Head {
     pub(crate) court: Option<Mention>,
     pub(crate) jurisdiction: &'static str,
+    /// The platform jurisdiction of the court, when its name designates one.
+    pub(crate) jurisdiction_key: Option<&'static str>,
     pub(crate) primary_type: Option<DocType>,
     pub(crate) zone: Zone,
     pub(crate) case_number: Option<Span>,
@@ -77,6 +79,7 @@ fn read_normative(t: &Text, start: usize) -> Head {
     Head {
         court: None,
         jurisdiction: "CD",
+        jurisdiction_key: None,
         zone: parse_zone(t, zone_start),
         primary_type,
         case_number: None,
@@ -86,15 +89,13 @@ fn read_normative(t: &Text, start: usize) -> Head {
 }
 
 fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
-    let (mut court, mut jurisdiction, mut from) = (None, "CD", start);
-    if let Some((c, m, rest)) = court_prefix(t, start) {
-        court = Some(m);
-        jurisdiction = c.jurisdiction;
-        from = rest;
-    } else if let Some((c, m)) = opts.court.as_deref().and_then(court_from_hint) {
-        court = Some(m);
-        jurisdiction = c.jurisdiction;
-    }
+    let (reading, from) = match court_prefix(t, start) {
+        Some((reading, rest)) => (Some(reading), rest),
+        None => (opts.court.as_deref().and_then(court_from_hint), start),
+    };
+    let jurisdiction = reading.as_ref().map_or("CD", |r| r.court.jurisdiction);
+    let jurisdiction_key = reading.as_ref().and_then(|r| r.jurisdiction).map(|j| j.key);
+    let court = reading.map(|r| r.mention);
 
     let mut parties = Vec::new();
     // The decision opens the title, or follows the parties.
@@ -141,6 +142,7 @@ fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
     Head {
         court,
         jurisdiction,
+        jurisdiction_key,
         primary_type,
         zone,
         case_number,

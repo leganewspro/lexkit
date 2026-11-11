@@ -8,13 +8,27 @@
 //! roll (`Arrêt Rôle Constitutionnel 1699 du 15 mars 2022`), so a court may
 //! also arrive as a hint beside the title.
 
-use crate::lexicon::{Court, COURTS};
+use super::jurisdiction::resolve_jurisdiction;
+use crate::lexicon::{Court, PlatformJurisdiction, COURTS};
 use crate::reading::kind::{match_type, KindContext};
 use crate::record::{DocType, Mention, Party, PartyRole, Span, Status};
 use crate::text::Text;
 
-/// The court that opens a title, followed by `:` or a dash. Returns the court and where its separator ends.
-pub fn court_prefix(t: &Text, start: usize) -> Option<(&'static Court, Mention, usize)> {
+/// A court a title names, or the corpus names beside it.
+#[derive(Debug, Clone)]
+pub struct CourtReading {
+    /// The court family that gives the jurisdiction code (`OHADA` for the CCJA).
+    pub court: &'static Court,
+    pub mention: Mention,
+    /// The platform jurisdiction the name designates, when it designates one.
+    pub jurisdiction: Option<&'static PlatformJurisdiction>,
+}
+
+/// The court that opens a title, followed by `:` or a dash. Returns the court and
+/// where its separator ends. When the name designates a platform jurisdiction, the
+/// mention ends with that name (`TRIBUNAL DE GRANDE INSTANCE DE KANANGA`, not the
+/// registry words after it).
+pub fn court_prefix(t: &Text, start: usize) -> Option<(CourtReading, usize)> {
     let court = COURTS
         .iter()
         .find(|c| t.starts_with_folded(start, c.name))?;
@@ -27,25 +41,35 @@ pub fn court_prefix(t: &Text, start: usize) -> Option<(&'static Court, Mention, 
     if !spaced {
         return None;
     }
-    let end = t.trim_end(start, sep);
     // The prefix of a short court name must end the name (`CCJA :`, not `CCJAX`).
     if t.at(name_end).is_some_and(|c| c.is_alphanumeric()) {
         return None;
     }
-    Some((court, Mention::clear(t, start, end), t.skip_ws(sep + 1)))
+    let resolved = resolve_jurisdiction(t, start, sep);
+    let end = resolved.map_or_else(|| t.trim_end(start, sep), |(_, e)| e);
+    let reading = CourtReading {
+        court,
+        mention: Mention::clear(t, start, end),
+        jurisdiction: resolved.map(|(j, _)| j),
+    };
+    Some((reading, t.skip_ws(sep + 1)))
 }
 
 /// The court named in the corpus metadata, when the title no longer says it.
-pub fn court_from_hint(name: &str) -> Option<(&'static Court, Mention)> {
+pub fn court_from_hint(name: &str) -> Option<CourtReading> {
     let t = Text::new(name.trim());
     let court = COURTS.iter().find(|c| t.starts_with_folded(0, c.name))?;
-    let m = Mention {
+    let mention = Mention {
         span: None,
         raw: Some(name.trim().to_string()),
         status: Status::Inferred,
         note: Some("Court from the corpus metadata; the title does not name it.".into()),
     };
-    Some((court, m))
+    Some(CourtReading {
+        court,
+        mention,
+        jurisdiction: resolve_jurisdiction(&t, 0, t.len()).map(|(j, _)| j),
+    })
 }
 
 /// The decision kind that follows the parties: a judicial kind word after a
@@ -160,13 +184,14 @@ mod tests {
     #[test]
     fn court_prefixes() {
         let t = Text::new("CCJA : Société X c/ Société Y");
-        let (c, m, rest) = court_prefix(&t, 0).unwrap();
+        let (reading, rest) = court_prefix(&t, 0).unwrap();
+        let (c, m) = (reading.court, reading.mention);
         assert_eq!(c.jurisdiction, "OHADA");
         assert_eq!(m.raw.as_deref(), Some("CCJA"));
         assert_eq!(rest, 7);
         let t = Text::new("Conseil d’État : ROR.1505 - Monsieur");
         assert_eq!(
-            court_prefix(&t, 0).unwrap().1.raw.as_deref(),
+            court_prefix(&t, 0).unwrap().0.mention.raw.as_deref(),
             Some("Conseil d’État")
         );
         assert!(court_prefix(&Text::new("Tribunalesque"), 0).is_none());

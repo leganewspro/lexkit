@@ -62,6 +62,7 @@ pub(crate) fn identity_key(
             } else {
                 numbers.join("+")
             };
+            // The platform jurisdiction key when the court has one, else its folded name.
             format!("judicial|{}|{number}|{date}", court.unwrap_or("-"))
         }
         Family::Agreement if numbers.is_empty() => {

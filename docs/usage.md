@@ -41,15 +41,18 @@ each line:
 
 ```json
 {"family":"administrative","document_type":"arrete_ministeriel","work_type":"ministerial-order",
- "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","court":null,"jurisdiction":"CD",
+ "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","court":null,"jurisdiction_key":null,"jurisdiction":"CD",
  "parties":[],"sufficiency":"sufficient",
  "key":"administrative|ministerial-order|CAB-M/RHE/ASM/257/2026|2026-09-16|CD",
  "fingerprint":"cab-m/rhe/asm/257/2026|2026-09-16",
  "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC"}
 ```
 
-- `key` is the identity of section 2: type, numbers (a set for administrative acts), date and jurisdiction; court,
-  number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
+- `jurisdiction_key` is the platform jurisdiction of a decision's court (`jurisdictions.taxonomy`), read from the
+  title's court or the corpus hint: `CSJ`, `C.S.J.` and `Cour suprême de justice` all give `cour-supreme-de-justice`.
+  It is `null` for an act, and for a court the table does not name (« Cour d'appel » with no city).
+- `key` is the identity of section 2: type, numbers (a set for administrative acts), date and jurisdiction; court
+  (its `jurisdiction_key`, or its folded name), number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
   `insufficient`. EC02 and EC08 share one key.
 - `fingerprint` is the value `IdentifiedWork::fingerprintOf` computes on the platform: numbers without spaces,
   lower-cased and sorted, joined by `+`, then `|` and the day. It is `null` without a number or a day.
@@ -85,6 +88,7 @@ separates candidates. A citation that fits several Works stays unresolved.
 | `works.csv` | 5,306 | `id`, `kind`, `type` (Work Type key), `title`, `date` (`published_on`), `jurisdiction`, `status`, `reference` |
 | `work_relations.csv` | 3,436 | `relation`, source and target Work ids and titles |
 | `identified_works.csv` | 1,865 | `type`, `numbers`, `date`, `title`, `status`, `fingerprint` |
+| `jurisdictions.csv` | 377 | `taxonomy`, `name`, `short_name`, `branch` of the active jurisdictions |
 
 The platform rewrites legacy titles before storing them: a held court moves to the `jurisdiction` column and a roll
 is spelled out (`Rôle Constitutionnel 1699`). The parser reads both forms.

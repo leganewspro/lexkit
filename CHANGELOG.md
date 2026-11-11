@@ -21,8 +21,17 @@
 - Kind lookup reads the words at a position once and tries only the kinds that start with them: the corpus parses in
   0.14 s instead of 0.36 s, with the same output.
 
+- Courts resolve to the platform's jurisdictions (`dataset/jurisdictions.csv`, 377 active rows, generated into
+  `src/lexicon/jurisdictions.rs` by `scripts/gen_jurisdictions.py`). A court is matched by its full name, ignoring
+  punctuation (`Kinshasa/Gombe`, `Kinshasa-Gombe`), or by its abbreviation in capitals (`CSJ`, `C.C.J.A.`).
+  `normalize` returns `jurisdiction_key`, and the judicial identity key uses it, so `CCJA : …` and a decision filed
+  under the « Cour Commune de Justice et d'Arbitrage » share one key. 2,078 of the corpus's 2,081 courts resolve; the
+  other three name no specific court.
+
 ### Fixed
 
+- A court prefix that runs into registry words ends with the jurisdiction's name: « TRIBUNAL DE GRANDE INSTANCE DE
+  KANANGA GREFFE CIVIL Ville de Kananga R.C. 2550 – … » names the « TRIBUNAL DE GRANDE INSTANCE DE KANANGA ».
 - A decision named after the parties must be followed by its number, its date or a roll; « du » counts only when a
   date follows. « Rôle Civil 5053/I – Acte de signification du jugement » keeps its roll as the case number.
 

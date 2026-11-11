@@ -33,7 +33,11 @@ pub struct Normalized {
     pub case_numbers: Vec<String>,
     /// The act's day, when the title states one.
     pub date: Option<String>,
+    /// The court as written, folded.
     pub court: Option<String>,
+    /// The platform jurisdiction of the court (`jurisdictions.taxonomy`), when
+    /// its name designates one: `CSJ` and `Cour suprême de justice` share it.
+    pub jurisdiction_key: Option<&'static str>,
     pub jurisdiction: Option<&'static str>,
     pub parties: Vec<String>,
     pub sufficiency: Sufficiency,
@@ -84,7 +88,7 @@ pub fn normalize(rec: &Record) -> Normalized {
             &numbers,
             &case_numbers,
             date.as_deref(),
-            court.as_deref(),
+            rec.jurisdiction_key.or(court.as_deref()),
             &parties,
             rec.jurisdiction.value,
         )),
@@ -123,6 +127,7 @@ pub fn normalize(rec: &Record) -> Normalized {
         case_numbers,
         date,
         court,
+        jurisdiction_key: rec.jurisdiction_key,
         jurisdiction: rec.jurisdiction.value,
         parties,
         sufficiency: rec.identity.sufficiency,

@@ -1,4 +1,4 @@
-# lexcite: Deterministic Citation Detection and Title Normalisation for Congolese Legal Texts
+# Leganews Lexcite: Deterministic Citation Detection and Title Normalisation for Congolese Legal Texts
 
 > Follow-up to [Automated Citation Detection in Congolese Legal Texts](https://ieeexplore.ieee.org/document/11299672) (ETNCC 2025)
 
