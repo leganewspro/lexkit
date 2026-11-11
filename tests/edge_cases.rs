@@ -731,6 +731,33 @@ mod citation_rules {
     }
 
     #[test]
+    fn the_scope_word_list_names_parts_and_adverbs_only_restrict_the_phrase() {
+        for text in [
+            "abrogeant le chapitre II du Décret n° 13/015 du 29 mai 2013",
+            "modifiant l'art. 3 de la Loi n° 11/002 du 20 janvier 2011",
+            "modifiant la sous-section 2 du Décret n° 13/015 du 29 mai 2013",
+            "modifiant l'intitulé de la Loi n° 11/002 du 20 janvier 2011",
+        ] {
+            assert!(
+                rels(text)[0].2.is_some_and(|r| r.starts_with("partially-")),
+                "{text}"
+            );
+        }
+        assert_eq!(
+            rels("Article 4 : abrogé partiellement par le Décret n° 13/015 du 29 mai 2013")[0].2,
+            Some("partially-repeals")
+        );
+        assert_eq!(
+            rels("abroge notamment le Décret n° 13/015 du 29 mai 2013")[0].2,
+            Some("repeals")
+        );
+        assert_eq!(
+            rels("abroge uniquement le Décret n° 13/015 du 29 mai 2013")[0].2,
+            Some("repeals")
+        );
+    }
+
+    #[test]
     fn a_scope_narrows_the_act_it_is_attached_to() {
         // The article of the cited law, not of this text: not partial.
         assert_eq!(

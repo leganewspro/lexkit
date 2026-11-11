@@ -24,7 +24,7 @@ use crate::acts::{
 use crate::identity::platform_fingerprint;
 use crate::model::{Act, ReferenceKind, Span};
 use crate::relation_phrase::{
-    partial_of, relation_phrases, Direction, RelationPhrase, SCOPE_WORDS,
+    is_scope_adverb, partial_of, relation_phrases, Direction, RelationPhrase, SCOPE_WORDS,
 };
 use crate::text::Text;
 
@@ -249,20 +249,29 @@ fn unit_start(t: &Text, pos: usize) -> usize {
 fn tokens(t: &Text, s: usize, e: usize) -> Vec<String> {
     let mut out = Vec::new();
     let mut cur = String::new();
-    for &c in &t.fold[s..e] {
+    let fold = &t.fold[s..e];
+    for (i, &c) in fold.iter().enumerate() {
         if crate::text::is_combining(c) {
             continue;
         }
-        if c.is_alphanumeric() {
+        // A hyphen between letters is part of the word (`sous-section`).
+        let inner_hyphen =
+            c == '-' && !cur.is_empty() && fold.get(i + 1).is_some_and(|n| n.is_alphabetic());
+        if c.is_alphanumeric() || inner_hyphen {
             cur.push(c);
             continue;
         }
         if !cur.is_empty() {
             out.push(std::mem::take(&mut cur));
         }
+        // The dot of an abbreviation (`art. 3`, `al. 2`) is no boundary.
+        let abbreviation = c == '.'
+            && out
+                .last()
+                .is_some_and(|w: &String| matches!(w.as_str(), "art" | "arts" | "al" | "als"));
         if c == ',' {
             out.push(",".into());
-        } else if matches!(c, ':' | ';' | '.' | '(' | ')' | '-' | '–' | '—') {
+        } else if !abbreviation && matches!(c, ':' | ';' | '.' | '(' | ')' | '-' | '–' | '—') {
             // A boundary: `Article 2 : Le Décret …` heads this text's article.
             out.push("|".into());
         }
@@ -273,8 +282,18 @@ fn tokens(t: &Text, s: usize, e: usize) -> Vec<String> {
     out
 }
 
+/// A noun that names a part of a text. The adverbs of the list modify a phrase instead.
 fn is_scope_word(w: &str) -> bool {
-    w != "partiellement" && SCOPE_WORDS.contains(&w)
+    !is_scope_adverb(w) && SCOPE_WORDS.contains(&w)
+}
+
+/// Whether a restricting adverb sits inside the phrase (« abrogé partiellement
+/// par »). After the phrase, « abroge uniquement le décret … » names which act,
+/// not which part, and « notamment » (« in particular ») lists examples.
+fn restricted(t: &Text, p: &RelationPhrase) -> bool {
+    tokens(t, p.span.0, p.span.1)
+        .iter()
+        .any(|w| is_scope_adverb(w) && w != "notamment")
 }
 
 /// A scope attached to the cited act starting at `act_start`: « les articles 3
@@ -350,7 +369,7 @@ fn after_tel_que(t: &Text, pos: usize) -> bool {
 }
 
 fn effect(t: &Text, p: &RelationPhrase, act_start: usize) -> CitedRelation {
-    let partial = p.raw.to_lowercase().contains("partiellement")
+    let partial = restricted(t, p)
         || match p.direction {
             Direction::Outgoing => attached_scope(t, act_start),
             Direction::Incoming => scope_before(t, p.span.0),

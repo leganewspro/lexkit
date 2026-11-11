@@ -7,6 +7,11 @@
 - The README is a short overview in the shape of the drc-legal-ner project: what lexcite does and how it differs
   from the LLM-based approach, how to cite the previous work, and usage in steps. Command details moved to
   `docs/usage.md`, corpus results and known gaps to `docs/benchmark.md`, the file layout to `docs/design.md`.
+- New scope word list: books, parts, sub-sections, paragraphs, subdivisions, `art.`, `al.`, dashes, items, sentences,
+  tables, headings (« l'intitulé de la loi … »), clauses and stipulations. A hyphenated word (`sous-section`) and the dot
+  of `art.` or `al.` stay inside the scope. The adverbs (`partiellement`, `uniquement`, `exclusivement`) narrow an effect
+  only inside the relation phrase (« abrogé partiellement par »); « notamment » lists examples and never narrows.
+  On the platform's 12,800 statements, 11 relations become partial, 10 of them correctly.
 - A Makefile runs the common tasks (`make build`, `test`, `parse`, `normalize`, `cite`, `benchmark`, `sample`, `dataset`).
 - The project is renamed from `legal-titles` to `lexcite`: crate, library (`lexcite`), binary (`lexcite`), annotator
   string (`lexcite/<version>`) and folder. The calibration drafts in `gold/v1/` keep the name of the binary that
