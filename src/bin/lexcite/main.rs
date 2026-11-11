@@ -111,6 +111,7 @@ fn run(cli: Cli) -> Result<()> {
                 let mut v = serde_json::to_value(normalize(&rec))?;
                 v["id"] = json!(item.id);
                 v["title"] = json!(item.title);
+                v["schema_version"] = json!(lexcite::OUTPUT_SCHEMA_VERSION);
                 emit(&mut out, &v)?;
             }
         }
@@ -140,7 +141,12 @@ fn run(cli: Cli) -> Result<()> {
                 }
                 emit(
                     &mut out,
-                    &json!({ "id": item.id, "text": item.title, "citations": cites }),
+                    &json!({
+                        "schema_version": lexcite::OUTPUT_SCHEMA_VERSION,
+                        "id": item.id,
+                        "text": item.title,
+                        "citations": cites,
+                    }),
                 )?;
             }
         }

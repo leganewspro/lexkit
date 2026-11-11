@@ -35,3 +35,9 @@ pub use title::{parse_title, Options};
 
 /// Version of the annotation specification this crate emits.
 pub const SPEC_VERSION: &str = "1.2.0";
+
+/// Version of the JSON lines that `normalize` and `cite` write, repeated in each line
+/// as `schema_version`. It changes when a field is removed, renamed or given another
+/// meaning; a field that is added does not change it. A reader refuses a version it
+/// does not know.
+pub const OUTPUT_SCHEMA_VERSION: u32 = 1;

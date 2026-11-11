@@ -1,6 +1,6 @@
 [package]
 name = "lexcite"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2021"
 rust-version = "1.82"
 description = "Parser, normaliser and citation detector for DRC legal act titles (Annotation Specification v1)"

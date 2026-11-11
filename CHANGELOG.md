@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.6.0 - 2026-11-11
+
+### Added
+
+- `normalize` and `cite` write `schema_version` (1) in each line, so a reader can refuse a version it does not know
+  (`OUTPUT_SCHEMA_VERSION`). It changes when a field is removed, renamed or given another meaning, never for an added
+  field. `parse` is unchanged: its records follow the annotation specification. The platform's adapter checks the
+  version, and a CLI test covers both commands.
+
 ### Changed
 
 - Reference patterns of the 425 case-law Works outside the CCJA, read from the dev database. The constitutional roll is

@@ -35,6 +35,13 @@ Unicode code points of the title as stored. Records validate against `schema/ann
 `spec_version` 1.2.0: 1.1 adds the relations `transposes`, `creates` and `suspends`, 1.2 adds seven document types such
 as `loi_de_finances`.
 
+## Output version
+
+Each line of `normalize` and `cite` carries `schema_version`, now `1`. A reader that finds another value should stop,
+since a field it relies on may have changed. A new field does not change the version. `lexcite --version` gives the
+release (`lexcite 0.6.0`), which the platform pins. `parse` records follow the annotation specification and carry
+`spec_version` instead.
+
 ## `normalize`
 
 For EC08 (`ARRETE ministeriel n° CAB-M/RHE/ASM/257/2026 du 16 Septembre 2026 portant …`), with `id` and `title` added to
