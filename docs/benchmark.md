@@ -106,3 +106,37 @@ passive operative phrases, « tel que » before any named act, and where a scope
 independent measure any more. A held-out sample of 25 other statements from the same units read correctly, apart from
 « Loi-organique » written with a hyphen, which the kind list does not hold. Grow the gold set with new statements before
 reading the score as accuracy.
+
+## Results on the corpus
+
+Measured on `dataset/works.csv` with the release build, which parses the 5,306 titles in about 0.36 s, process start
+included.
+
+- Every record validates against `schema/annotation.schema.v1.json`.
+- Sufficiency: 4,279 sufficient, 813 partial, 214 insufficient. 55 titles are `unparseable`: bibliographies,
+  forms (`MOD. AE`), court boilerplate (`Le Tribunal de Paix … a rendu le jugement suivant`) and titles that open
+  with something other than an act.
+- 105 rows have a corpus date that differs from the date in the title.
+- `normalize` gives 5,092 titles a key. 351 keys are shared by two Works or more. Most of these groups have identical
+  titles, and the rest differ by spacing, `n°` or `N°`, or dash style: they look like duplicate Works in the platform
+  corpus.
+- `cite --title` finds 615 acts cited in titles. 470 carry a number and a day, and 152 resolve to one Work. 107 of the
+  resolved pairs are not in `work_relations.csv`, so the platform does not hold them as relations yet. Of the 146
+  platform relations that are not visas, 28 are also stated in a title.
+
+## Known gaps
+
+- An operator followed by a scope (« modifiant et complétant certaines dispositions de l'ordonnance-loi 69-058 »,
+  « l'article 29 du RIC ») does not reach the act after the scope, so the title gets a primary subject and no related
+  act. `cite` handles the scope and returns `partially-amends`.
+- Judicial parties are read for `X C/ Y`, `X contre Y` and `X c. Y`. A party list with numbered items
+  (`C/ 1) MINISTERE PUBLIC, 2) …`) is kept as one respondent.
+- In a title, a date written after the issuer (`Décision n° 009/ARPTC/2022 du Collège de l'Autorité … du 19 avril
+  2022`) is not read, so the act has no date. `cite` reads it.
+- « Loi-organique » written with a hyphen is not in the kind list.
+- `CD-<province>` jurisdictions are never produced; every national or provincial act is `CD`. The specification
+  leaves the province codes open (section 8).
+- `scheme` is a shape heuristic. A legislative number written with a dash (`11-007`) is `historical`, as the
+  specification's table says.
+- The relation catalogue keeps the platform's phrases. One platform pattern, `compl[èe]tent?`, never matches
+  « complète » alone; this crate uses `complete(?:nt)?`.

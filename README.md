@@ -1,175 +1,88 @@
-# lexcite
+# lexcite: Deterministic Citation Detection and Title Normalisation for Congolese Legal Texts
 
-`lexcite` (law + citation) is a Rust library and command-line tool for the titles of DRC legal acts. It does three things:
+> Follow-up to [Automated Citation Detection in Congolese Legal Texts](https://ieeexplore.ieee.org/document/11299672) (ETNCC 2025)
 
-- `parse` reads a title into a record of **Annotation Specification v1** (records carry `spec_version` 1.2.0: 1.1 adds
-  the relations `transposes`, `creates` and `suspends`, 1.2 adds seven document types such as `loi_de_finances`): document type, primary and related acts,
-  reference numbers, dates, subject, parties, flags and identity sufficiency. Every value carries its `[start, end)`
-  offset in Unicode code points of the title as stored.
-- `normalize` reduces a title to what identifies its act: a family-specific identity key, the fingerprint the
-  Leganews platform gives an Identified Work, and a canonical title.
-- `cite` finds the acts a text names (a title, a visa, the `État` part of a source line) and the relation it states
-  to each one, and can resolve each citation to a known Work.
+Our previous work detected citations in Congolese legal titles by annotating 8,400 titles with GPT-4o-mini and training
+a spaCy NER model on them. lexcite takes the opposite route: no model, no training data, no network call. It is a
+deterministic parser written in Rust that reads a title with closed word lists and explicit decision rules taken from
+an annotation specification, and extracts the document type, reference numbers, dates, subject, parties and the acts
+the title cites. The same title always gives the same record, every extracted value points back to the characters it
+came from, and a wrong reading can be traced to the rule that produced it and fixed there. On top of extraction,
+lexcite reduces each title to an identity key, finds the acts any legal text cites together with the relation it
+states to each (amends, repeals, implements, based on), and links those citations to known documents. On the 5,306
+titles of the Leganews corpus, it gives 4,279 titles (81%) enough fields to identify their act, produces a
+schema-valid record for every title, and processes the whole corpus in under half a second on a laptop CPU. It
+reproduces the specification's eight gold records exactly and finds all 53 citations of a 42-statement gold set with
+the right relation; that set guided development, so a 400-title stratified calibration set is drawn for human
+annotation to measure accuracy independently. Linking the citations found in titles yields 152 resolved references,
+107 of which are relations the platform did not hold yet.
 
-It is meant to run beside the Leganews platform, which can pipe titles through the binary as JSONL. The vocabulary
-follows the platform's [domain model](../platform/docs/shared/domain-model.md), its
-[Work Type parsing](../platform/docs/api/work-type-parsing.md) and its [relation induction](../platform/docs/api/relation-induction.md).
-See [docs/design.md](docs/design.md) for how the pieces fit.
+## How to cite the previous work
 
-## Build and test
-
-Needs Rust 1.82 or later.
-
-```sh
-cargo test
-cargo build --release
+```bib
+@INPROCEEDINGS{11299672,
+  author={Ngandu, Bernard and Mateus, Jovita and Mbale, Landry and Bagula, Antoine},
+  booktitle={2025 International Conference on Emerging Trends in Networks and Computer Communications (ETNCC)},
+  title={Automated Citation Detection in Congolese Legal Texts: Leveraging LLM-Based NER for Knowledge Graph Construction},
+  year={2025},
+  pages={994-999},
+  doi={10.1109/ETNCC66224.2025.11299672}
+}
 ```
 
-`cargo test` runs the unit tests, the edge cases EC01 to EC20 of the specification, and a field-by-field comparison of
-the parser with the eight gold records in `tests/data/edge_cases.v1.jsonl`.
+## Usage
 
-## Command line
+Requires Rust 1.82 or later. Python 3 runs the benchmark scripts, and Docker is needed only to export the dataset again.
 
-Each command reads items from a file (`-i`) or standard input and writes one JSON object per line. The input format
-follows the file extension, or `--format lines|csv|jsonl`.
-
-```sh
-lexcite parse -i dataset/works.csv --stats > records.jsonl
-lexcite normalize -i dataset/works.csv > normalized.jsonl
-lexcite cite --title -i dataset/works.csv --index dataset/works.csv > citations.jsonl
-echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | lexcite parse
+```bash
+cd lexcite
+make build
+make test
 ```
 
-CSV input reads the columns `title`, `id`, `date`, `jurisdiction` and `kind`; rename them with `--title-col`,
-`--id-col`, `--date-col`, `--court-col` and `--kind-col`. JSONL input takes one object per line:
+1. **Dataset**
 
-```json
-{"id": "018775ca-…", "title": "KINDO MOUMOUNI C/ Jean Claude MIANET -Arrêt N° 292/2020 du 1er octobre 2020", "court": "Cour Commune de Justice et d'Arbitrage", "kind": "case-law", "date": "2020-10-01"}
+The corpus is exported from the Leganews platform database into `dataset/`: 5,306 titles, 3,436 known relations
+between them and 1,865 identified but unregistered acts. The export is already included; run it again after a platform
+import.
+
+```bash
+make dataset
 ```
 
-- `date` is copied to `source.csv_date` for audit. It never fills a field (section 1 of the specification).
-  `parse --stats` counts the rows where it disagrees with the title.
-- `court` fills the court of a judicial title that no longer names it. The platform drops a held court from the title
-  into the Work metadata, so without it a CCJA decision could not reach `sufficient`. The court is then marked
-  `inferred`, with no span.
-- `kind` (`case-law`) tells the parser to read a judicial title, where `Ordonnance` is an order of a court.
+2. **Parsing**
 
-### What `normalize` returns
+Each command reads titles (one per line, CSV or JSONL) and writes one JSON object per line.
 
-For EC08 (`ARRETE ministeriel n° CAB-M/RHE/ASM/257/2026 du 16 Septembre 2026 portant …`), with `id` and `title` added to
-each line:
+```bash
+make parse       # annotation records of every title (out/records.jsonl)
+make normalize   # identity key, fingerprint and canonical title (out/normalized.jsonl)
+make cite        # citations in every title, linked to known works (out/citations.jsonl)
 
-```json
-{"family":"administrative","document_type":"arrete_ministeriel","work_type":"ministerial-order",
- "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","court":null,"jurisdiction":"CD",
- "parties":[],"sufficiency":"sufficient",
- "key":"administrative|ministerial-order|CAB-M/RHE/ASM/257/2026|2026-09-16|CD",
- "fingerprint":"cab-m/rhe/asm/257/2026|2026-09-16",
- "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC"}
+echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | target/release/lexcite parse
 ```
 
-- `key` is the identity of section 2: type, numbers (a set for administrative acts), date and jurisdiction; court,
-  number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
-  `insufficient`. EC02 and EC08 share one key.
-- `fingerprint` is the value `IdentifiedWork::fingerprintOf` computes: numbers without spaces, lower-cased and sorted,
-  joined by `+`, then `|` and the day. It is `null` without a number or a day.
-- `canonical_title` rewrites only the head (type label, `n°`, numbers, French date). The rest of the title is kept as
-  written, with straight apostrophes and single spaces. It is a display form, not an identity.
+3. **Benchmark and annotation**
 
-### What `cite` returns
+The benchmark scores extraction and citation detection against hand-checked records, reads the whole corpus, and
+fails when a number falls below the saved baseline.
 
-Each citation has its span, `role` (`self` for the act a title opens with, `cited` otherwise), the specification's
-`document_type`, the platform `work_type`, canonical `numbers`, `date`, `fingerprint`, and a `relation` when a phrase
-governs it:
-
-```json
-{"span":[57,88],"raw":"loi n°17/001 du 08 février 2017","role":"cited","document_type":"loi","work_type":"law","numbers":["17/001"],
- "date":"2017-02-08","fingerprint":"17/001|2017-02-08",
- "relation":{"relation_type":"amends","direction":"outgoing","phrase":"modifiant et complétant","phrase_span":[30,53]},
- "resolved_work_id":"018775ca-…"}
+```bash
+make benchmark   # compare with benchmarks/baseline.json
+make baseline    # save this run as the new baseline
+make sample      # draw the 400-title calibration set into gold/v1 for annotators
 ```
 
-`relation_type` uses the platform's Relation Types (`amends`, `repeals`, `based-on`, `partially-repeals`…).
-`direction` is `outgoing` when this text acts on the cited one and `incoming` when the cited text acts on this one.
-With `--index`, `resolved_work_id` is set when exactly one Work matches the numbers and day, after the Work Type
-separates candidates. A citation that fits several Works stays unresolved.
+4. **Tasks**
 
-## Dataset
-
-`dataset/` holds an export of the platform's dev database, made with `scripts/export-dataset.sh`:
-
-| File | Rows | Content |
-| --- | --- | --- |
-| `works.csv` | 5,306 | `id`, `kind`, `type` (Work Type key), `title`, `date` (`published_on`), `jurisdiction`, `status`, `reference` |
-| `work_relations.csv` | 3,436 | `relation`, source and target Work ids and titles |
-| `identified_works.csv` | 1,865 | `type`, `numbers`, `date`, `title`, `status`, `fingerprint` |
-
-The platform rewrites legacy titles before storing them (see its Work Type parsing guide): a held court moves to the
-`jurisdiction` column and a roll is spelled out (`Rôle Constitutionnel 1699`). The parser reads both forms.
-
-## Results on the dataset
-
-Measured on `works.csv` with the release build, which parses the 5,306 titles in about 0.15 s.
-
-- Every record validates against `schema/annotation.schema.v1.json`.
-- Sufficiency: 4,279 sufficient, 813 partial, 214 insufficient. 55 titles are `unparseable`: bibliographies,
-  forms (`MOD. AE`), court boilerplate (`Le Tribunal de Paix … a rendu le jugement suivant`) and titles that open
-  with something other than an act.
-- 103 rows have a corpus date that differs from the date in the title.
-- `normalize` gives 5,069 titles a key. 350 keys are shared by two Works or more (813 Works): 196 of these groups
-  have identical titles, and the rest differ by spacing, `n°` or `N°`, or dash style. They look like duplicate Works
-  in the platform corpus.
-- `cite --title` finds 582 acts cited in titles. 463 carry a number and a day, and 150 resolve to one Work. 105 of the
-  resolved pairs are not in `work_relations.csv`, so the platform does not yet hold them as relations. Of the 146
-  platform relations that are not visas, 28 are also stated in a title.
-
-## Benchmark
-
-```sh
-cargo build --release
-python3 scripts/benchmark.py
+```bash
+make build       # build the release binary
+make test        # unit tests, specification edge cases, gold records
+make clean       # remove build output and generated files
 ```
 
-It scores extraction against gold title records, citation detection against gold statements, and reads the whole
-corpus, then compares every number with `benchmarks/baseline.json` and fails on a regression. `scripts/sample_gold.py`
-draws the 400-title calibration set of the specification into `gold/v1/` for annotators. See
-[docs/benchmark.md](docs/benchmark.md) for what each metric means, how to annotate, and the current baseline.
+## Documentation
 
-## Known gaps
-
-- An operator followed by a scope (« modifiant et complétant certaines dispositions de l'ordonnance-loi 69-058 »,
-  « l'article 29 du RIC ») does not reach the act after the scope, so the title gets a primary subject and no related
-  act. `cite` handles the scope and returns `partially-amends`.
-- Judicial parties are read for `X C/ Y`, `X contre Y` and `X c. Y`. A party list with numbered items
-  (`C/ 1) MINISTERE PUBLIC, 2) …`) is kept as one respondent.
-- A date written after the issuer (`Décision n° 009/ARPTC/2022 du Collège de l'Autorité … du 19 avril 2022`) is not
-  read, so the act has no date.
-- `CD-<province>` jurisdictions are never produced; every national or provincial act is `CD`. The specification
-  leaves the province codes open (section 8).
-- `scheme` is a shape heuristic. A legislative number written with a dash (`11-007`) is `historical`, as the
-  specification's table says.
-- The relation catalogue keeps the platform's phrases. One platform pattern, `compl[èe]tent?`, never matches
-  « complète » alone; this crate uses `complete(?:nt)?`.
-
-## Layout
-
-```
-src/text.rs             code-point text with an aligned folded copy
-src/lexicon.rs          document kinds (spec value + platform Work Type), operators, introducers, courts, months
-src/reference.rs        n° prefixes, number boundaries, canonical form, schemes, OCR suspicion, case numbers
-src/date.rs             French dates
-src/acts.rs             reading one named act: kind, numbers, dates, operators, related acts
-src/judicial.rs         courts, decisions after parties, parties
-src/title.rs            the title parser (rules G1 to G12)
-src/identity.rs         sufficiency, identity key, platform fingerprint, canonical title
-src/relation_phrase.rs  relation phrases (the platform's RelationInductionCatalogue)
-src/citation.rs         citation detection in free text
-src/index.rs            resolving citations to Works
-src/bin/lexcite.rs the command line
-schema/                 the specification's JSON Schema
-tests/                  EC01 to EC20, gold title and citation records, corpus regressions
-scripts/                benchmark.py, compare.py, compare_citations.py, sample_gold.py, export-dataset.sh
-gold/v1/                calibration drafts and blind titles to annotate
-benchmarks/             baseline.json, the numbers the benchmark compares against
-dataset/                export of the platform corpus
-```
+- [Usage](docs/usage.md): commands, input formats and what each output contains
+- [Design](docs/design.md): how the parser is organised and the decisions behind it
+- [Benchmark](docs/benchmark.md): what is measured, how to annotate, results and known gaps

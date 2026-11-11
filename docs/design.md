@@ -98,12 +98,28 @@ text ─┬─ reference ─┐
 
 ## Calling it from the platform
 
-The binary reads and writes JSONL, so the API can run it as a process for a batch:
+The binary reads and writes JSONL, so the API can run it as a process for a batch. See
+[usage](usage.md#calling-it-from-the-platform).
 
-```sh
-printf '%s\n' '{"id":"…","title":"…","court":"…","kind":"case-law"}' | lexcite normalize --format jsonl
+## Layout
+
 ```
-
-`normalize` gives the Identified Work fingerprint and the Work Type key the platform already uses. `cite` gives the
-citations of a source line or a visa with platform Relation Types and directions, which is what
-`InduceWorkRelationsHandler` consumes today from `CitedTextParser`.
+src/text.rs             code-point text with an aligned folded copy
+src/lexicon.rs          document kinds (spec value + platform Work Type), operators, introducers, courts, months
+src/reference.rs        n° prefixes, number boundaries, canonical form, schemes, OCR suspicion, case numbers
+src/date.rs             French dates
+src/acts.rs             reading one named act: kind, numbers, dates, operators, related acts
+src/judicial.rs         courts, decisions after parties, parties
+src/title.rs            the title parser (rules G1 to G12)
+src/identity.rs         sufficiency, identity key, platform fingerprint, canonical title
+src/relation_phrase.rs  relation phrases (the platform's RelationInductionCatalogue)
+src/citation.rs         citation detection in free text
+src/index.rs            resolving citations to Works
+src/bin/lexcite.rs      the command line
+schema/                 the specification's JSON Schema
+tests/                  EC01 to EC20, gold title and citation records, corpus regressions
+scripts/                benchmark.py, compare.py, compare_citations.py, sample_gold.py, export-dataset.sh
+gold/v1/                calibration drafts and blind titles to annotate
+benchmarks/             baseline.json, the numbers the benchmark compares against
+dataset/                export of the platform corpus
+```

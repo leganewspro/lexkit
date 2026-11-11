@@ -4,6 +4,10 @@
 
 ### Changed
 
+- The README is a short overview in the shape of the drc-legal-ner project: what lexcite does and how it differs
+  from the LLM-based approach, how to cite the previous work, and usage in steps. Command details moved to
+  `docs/usage.md`, corpus results and known gaps to `docs/benchmark.md`, the file layout to `docs/design.md`.
+- A Makefile runs the common tasks (`make build`, `test`, `parse`, `normalize`, `cite`, `benchmark`, `sample`, `dataset`).
 - The project is renamed from `legal-titles` to `lexcite`: crate, library (`lexcite`), binary (`lexcite`), annotator
   string (`lexcite/<version>`) and folder. The calibration drafts in `gold/v1/` keep the name of the binary that
   pre-filled them.

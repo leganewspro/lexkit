@@ -1,0 +1,102 @@
+# Usage
+
+`lexcite` has three commands. Each reads items from a file (`-i`) or standard input and writes one JSON object per
+line. The input format follows the file extension, or `--format lines|csv|jsonl`.
+
+```sh
+lexcite parse -i dataset/works.csv --stats > records.jsonl
+lexcite normalize -i dataset/works.csv > normalized.jsonl
+lexcite cite --title -i dataset/works.csv --index dataset/works.csv > citations.jsonl
+echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | lexcite parse
+```
+
+## Input
+
+CSV input reads the columns `title`, `id`, `date`, `jurisdiction` and `kind`; rename them with `--title-col`,
+`--id-col`, `--date-col`, `--court-col` and `--kind-col`. JSONL input takes one object per line:
+
+```json
+{"id": "018775ca-…", "title": "KINDO MOUMOUNI C/ Jean Claude MIANET -Arrêt N° 292/2020 du 1er octobre 2020", "court": "Cour Commune de Justice et d'Arbitrage", "kind": "case-law", "date": "2020-10-01"}
+```
+
+- `date` is copied to `source.csv_date` for audit. It never fills a field (section 1 of the specification).
+  `parse --stats` counts the rows where it disagrees with the title.
+- `court` fills the court of a judicial title that no longer names it. The platform drops a held court from the title
+  into the Work metadata, so without it a CCJA decision could not reach `sufficient`. The court is then marked
+  `inferred`, with no span.
+- `kind` (`case-law`) tells the parser to read a judicial title, where `Ordonnance` is an order of a court.
+
+## `parse`
+
+Writes one record of Annotation Specification v1 per title: document type, primary and related acts, reference
+numbers, dates, subject, parties, flags and identity sufficiency. Every value carries its `[start, end)` offset in
+Unicode code points of the title as stored. Records validate against `schema/annotation.schema.v1.json` and carry
+`spec_version` 1.2.0: 1.1 adds the relations `transposes`, `creates` and `suspends`, 1.2 adds seven document types such
+as `loi_de_finances`.
+
+## `normalize`
+
+For EC08 (`ARRETE ministeriel n° CAB-M/RHE/ASM/257/2026 du 16 Septembre 2026 portant …`), with `id` and `title` added to
+each line:
+
+```json
+{"family":"administrative","document_type":"arrete_ministeriel","work_type":"ministerial-order",
+ "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","court":null,"jurisdiction":"CD",
+ "parties":[],"sufficiency":"sufficient",
+ "key":"administrative|ministerial-order|CAB-M/RHE/ASM/257/2026|2026-09-16|CD",
+ "fingerprint":"cab-m/rhe/asm/257/2026|2026-09-16",
+ "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC"}
+```
+
+- `key` is the identity of section 2: type, numbers (a set for administrative acts), date and jurisdiction; court,
+  number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
+  `insufficient`. EC02 and EC08 share one key.
+- `fingerprint` is the value `IdentifiedWork::fingerprintOf` computes on the platform: numbers without spaces,
+  lower-cased and sorted, joined by `+`, then `|` and the day. It is `null` without a number or a day.
+- `canonical_title` rewrites only the head (type label, `n°`, numbers, French date). The rest of the title is kept as
+  written, with straight apostrophes and single spaces. It is a display form, not an identity.
+
+## `cite`
+
+Finds the acts a text names (a title, a visa, the `État` part of a source line) and the relation it states to each.
+Each citation has its span, `role` (`self` for the act a title opens with, `cited` otherwise), the specification's
+`document_type`, the platform `work_type`, canonical `numbers`, `date`, `fingerprint`, and a `relation` when a phrase
+governs it:
+
+```json
+{"span":[57,88],"raw":"loi n°17/001 du 08 février 2017","role":"cited","document_type":"loi","work_type":"law","numbers":["17/001"],
+ "date":"2017-02-08","fingerprint":"17/001|2017-02-08",
+ "relation":{"relation_type":"amends","direction":"outgoing","phrase":"modifiant et complétant","phrase_span":[30,53]},
+ "resolved_work_id":"018775ca-…"}
+```
+
+`relation_type` uses the platform's Relation Types (`amends`, `repeals`, `based-on`, `partially-repeals`…).
+`direction` is `outgoing` when this text acts on the cited one and `incoming` when the cited text acts on this one.
+With `--index`, `resolved_work_id` is set when exactly one Work matches the numbers and day, after the Work Type
+separates candidates. A citation that fits several Works stays unresolved.
+
+## Dataset
+
+`dataset/` holds an export of the Leganews platform's dev database, made with `scripts/export-dataset.sh` (or
+`make dataset`):
+
+| File | Rows | Content |
+| --- | --- | --- |
+| `works.csv` | 5,306 | `id`, `kind`, `type` (Work Type key), `title`, `date` (`published_on`), `jurisdiction`, `status`, `reference` |
+| `work_relations.csv` | 3,436 | `relation`, source and target Work ids and titles |
+| `identified_works.csv` | 1,865 | `type`, `numbers`, `date`, `title`, `status`, `fingerprint` |
+
+The platform rewrites legacy titles before storing them: a held court moves to the `jurisdiction` column and a roll
+is spelled out (`Rôle Constitutionnel 1699`). The parser reads both forms.
+
+## Calling it from the platform
+
+The binary reads and writes JSONL, so the API can run it as a process for a batch:
+
+```sh
+printf '%s\n' '{"id":"…","title":"…","court":"…","kind":"case-law"}' | lexcite normalize --format jsonl
+```
+
+`normalize` gives the Identified Work fingerprint and the Work Type key the platform already uses. `cite` gives the
+citations of a source line or a visa with platform Relation Types and directions, which is what
+`InduceWorkRelationsHandler` consumes today from `CitedTextParser`.
