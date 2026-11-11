@@ -871,3 +871,102 @@ fn courts_resolve_to_the_platform_jurisdiction_however_they_are_written() {
     ));
     assert_eq!(n.jurisdiction, None);
 }
+
+/// The Work Type `normalize` gives, for a judicial title (`case-law`) or not.
+fn filed(title: &str, case_law: bool) -> Option<&'static str> {
+    let opts = Options {
+        work_kind: case_law.then(|| "case-law".to_string()),
+        ..Options::default()
+    };
+    normalize(&parse_title(title, &opts)).work_type
+}
+
+#[test]
+fn a_decision_that_opens_with_a_roll_is_filed_on_that_roll() {
+    assert_eq!(
+        filed("Arrêt R.Const. 1563 du 12 mars 2021 - X", true),
+        Some("constitutional-roll")
+    );
+    assert_eq!(
+        filed(
+            "Rôle Pénal 2695- M. B C/ M.P & Mme A. HA -ARRET du 13 septembre 2017",
+            true
+        ),
+        Some("criminal-roll")
+    );
+    assert_eq!(
+        filed(
+            "Ordonnance en référé suspension Rôle des Ordonnances en Référé 376 du 11 février 2022 – M",
+            true
+        ),
+        Some("summary-orders-roll")
+    );
+    assert_eq!(
+        filed(
+            "Rôle Constitutionnel 878 - Requête en appréciation de la conformité à la Constitution",
+            true
+        ),
+        Some("constitutional-roll")
+    );
+}
+
+#[test]
+fn a_roll_further_on_or_a_notice_on_a_roll_is_not_filed_on_it() {
+    // A roll after the parties leaves the decision an arrêt, as on the platform.
+    assert_eq!(
+        filed(
+            "CSJ : X C/ MINISTERE PUBLIC -Arrêt RP.1695 du 27 février 1996",
+            true
+        ),
+        Some("court-ruling")
+    );
+    assert_eq!(
+        filed("Rôle Administratif 319/95 – Acte de Notification", true),
+        Some("procedural-act")
+    );
+    assert_eq!(
+        filed(
+            "Rôle Civil 2770 – Signification de requête de pourvoi en cassation",
+            true
+        ),
+        Some("procedural-act")
+    );
+}
+
+#[test]
+fn platform_work_types_lexcite_did_not_read_before() {
+    assert_eq!(
+        filed(
+            "Ordre de service n° DG/007/2012 du 27 avril 2012 - Réduction",
+            false
+        ),
+        Some("service-order")
+    );
+    assert_eq!(
+        filed(
+            "Pacte international relatif aux droits civils et politiques du 16 décembre 1966",
+            false
+        ),
+        Some("covenant")
+    );
+    assert_eq!(
+        filed(
+            "Code de bonne conduite des partis politiques du 2 août 2011",
+            false
+        ),
+        Some("code-of-conduct")
+    );
+    assert_eq!(
+        filed(
+            "Formulaire - Déclaration de mouvement du travailleur",
+            false
+        ),
+        Some("form")
+    );
+}
+
+#[test]
+fn a_common_noun_type_after_an_operator_is_no_act() {
+    let r = parse("Arrêté ministériel n° 212/CAB/MIN/J&DH/2014 du 2 décembre 2014 portant approbation du formulaire unique de demande");
+    assert_eq!(r.acts.len(), 1);
+}

@@ -67,7 +67,7 @@ pub fn normalize(rec: &Record) -> Normalized {
     let numbers = refs_of(ReferenceKind::Number);
     let case_numbers = refs_of(ReferenceKind::CaseNumber);
     let date = primary.and_then(|a| a.day().map(str::to_string).or_else(|| a.date.iso.clone()));
-    let work_type = primary.and_then(|a| a.document_type.work_type);
+    let work_type = rec.work_type;
     let jurisdiction_name = rec
         .jurisdiction
         .as_ref()

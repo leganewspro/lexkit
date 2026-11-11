@@ -101,6 +101,24 @@ pub const NORMATIVE_TYPES: &[DocumentType] = &[
     ),
     kind(&["edit"], "other", "edict", Legislation),
     kind(&["code"], "other", "code", Legislation),
+    kind(
+        &["code", "de", "deontologie"],
+        "other",
+        "code-of-conduct",
+        Other,
+    ),
+    kind(
+        &["code", "de", "bonne", "conduite"],
+        "other",
+        "code-of-conduct",
+        Other,
+    ),
+    kind(
+        &["code", "de", "conduite"],
+        "other",
+        "code-of-conduct",
+        Other,
+    ),
     // Ordinances and executive decrees.
     kind(
         &["ordonnance", "presidentielle"],
@@ -407,7 +425,13 @@ pub const NORMATIVE_TYPES: &[DocumentType] = &[
     ),
     kind(&["note"], "other", "note", Administrative),
     kind(&["lettre"], "other", "letter", Administrative),
-    kind(&["deliberation"], "other", "deliberation", Administrative),
+    kind(
+        &["ordre", "de", "service"],
+        "other",
+        "service-order",
+        Administrative,
+    ),
+    kind(&["formulaire"], "other", "form", Administrative),
     kind(
         &["communique", "officiel"],
         "other",
@@ -417,6 +441,8 @@ pub const NORMATIVE_TYPES: &[DocumentType] = &[
     kind(&["communique"], "other", "communique", Administrative),
     kind(&["avis", "au", "public"], "other", "notice", Administrative),
     // Judicial and litigation acts.
+    // The platform files a délibération as case law.
+    kind(&["deliberation"], "other", "deliberation", Judicial),
     kind(
         &["arret", "de", "la", "cour", "constitutionnelle"],
         "arret",
@@ -520,6 +546,11 @@ pub const NORMATIVE_TYPES: &[DocumentType] = &[
     // Institutional and other acts.
     kind(&["charte"], "other", "charter", Other),
     kind(&["statuts"], "other", "statutes", Other),
+    kind(&["declaration"], "other", "declaration", Other),
+    kind(&["pacte"], "other", "covenant", Agreement),
+    kind(&["motion"], "other", "motion", Other),
+    kind(&["recommandation"], "other", "recommendation", Other),
+    kind(&["resolution"], "other", "resolution", Other),
     kind(
         &["conseil", "des", "ministres"],
         "other",
@@ -685,6 +716,25 @@ pub const JUDICIAL_TYPES: &[DocumentType] = &[
         Judicial,
     ),
     kind(&["exploit"], "other", "procedural-act", Judicial),
+    kind(
+        &["acte", "de", "notification"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(&["signification"], "other", "procedural-act", Judicial),
+    kind(
+        &["publication", "de", "l", "extrait"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(
+        &["iteratif", "commandement"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
     kind(
         &["extrait", "de", "jugement"],
         "other",

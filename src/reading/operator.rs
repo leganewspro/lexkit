@@ -2,7 +2,7 @@
 
 use super::document_type::{match_type, TypeContext};
 use super::zone::{assemble, parse_zone, Zone};
-use crate::lexicon::{Operator, DETERMINERS, OPERATORS};
+use crate::lexicon::{Operator, COMMON_NOUN_TYPES, DETERMINERS, OPERATORS};
 use crate::record::{Act, ActIds, DocumentTypeMention, ReferenceKind, Relation, Role, Span};
 use crate::text::{is_apostrophe, Text};
 
@@ -86,8 +86,12 @@ pub fn read_named_act(t: &Text, p: usize) -> Option<(Option<DocumentTypeMention>
     let type_end = dt.as_ref().and_then(|d| d.m.end()).unwrap_or(p);
     let zone = parse_zone(t, type_end);
     // A plural document type with no number or date is a common noun (« portant
-    // approbation des décisions de l'assemblée générale »), not an act.
-    let dt = dt.filter(|d| !(d.plural && zone.refs.is_empty() && zone.dates.is_empty()));
+    // approbation des décisions de l'assemblée générale »), not an act; so is
+    // a type whose word is a common noun (« du formulaire unique »).
+    let common_noun = |d: &DocumentTypeMention| {
+        d.plural || d.work_type.is_some_and(|w| COMMON_NOUN_TYPES.contains(&w))
+    };
+    let dt = dt.filter(|d| !(common_noun(d) && zone.refs.is_empty() && zone.dates.is_empty()));
     if dt.is_none() && zone.refs.is_empty() {
         return None;
     }

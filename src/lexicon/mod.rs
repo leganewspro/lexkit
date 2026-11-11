@@ -6,8 +6,9 @@
 //! matter (`loi de finances rectificative` is not a `loi de finances`). Each entry
 //! names both vocabularies it belongs to: the closed `document_type` value of
 //! the annotation specification, and the Work Type key of the Leganews
-//! platform (`WorkTypeCatalogue`), which is finer (an `arrêté départemental`
-//! is `other` for the specification and `departmental-order` for the platform).
+//! platform, which is finer (an `arrêté départemental` is `other` for the
+//! specification and `departmental-order` for the platform). The Work Types
+//! themselves are the platform's data, generated into `work_types.rs`.
 //!
 //! Each list lives in its own file and is plain data: adding a word is adding a
 //! line. The tests below check every list against the schema and the platform,
@@ -17,6 +18,7 @@ mod calendar;
 mod jurisdiction_names;
 mod jurisdictions;
 mod operators;
+mod rolls;
 mod scope;
 mod types;
 mod words;
@@ -26,12 +28,11 @@ pub use calendar::{MONTHS, MONTH_NAMES};
 pub use jurisdiction_names::{JURISDICTION_ALIASES, JURISDICTION_OPENINGS};
 pub use jurisdictions::PLATFORM_JURISDICTIONS;
 pub use operators::{OPERATORS, PLATFORM_RELATION_TYPES};
+pub use rolls::{roll_work_type, Roll, ROLLS};
 pub use scope::{is_scope_adverb, SCOPE_WORDS};
 pub use types::{ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES};
-pub use words::{DETERMINERS, INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};
-pub use work_types::{
-    held_work_type, work_type_label, work_type_parent, work_types_compatible, PLATFORM_WORK_TYPES,
-};
+pub use words::{COMMON_NOUN_TYPES, DETERMINERS, INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};
+pub use work_types::PLATFORM_WORK_TYPES;
 
 /// The coarse family of an act (specification, section 2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
@@ -136,14 +137,110 @@ impl Jurisdiction {
     }
 }
 
+/// The Work Kind of a Work Type (platform glossary): a norm or a decision of a court.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkKind {
+    NormativeAct,
+    CaseLaw,
+}
+
+/// A Work Type of the platform (`work_types` table): the kind of a text, such
+/// as a law or a ruling. The platform and lexcite share this list; it is
+/// generated into `work_types.rs` by `scripts/gen_work_types.py`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WorkType {
+    /// The `taxonomy` key (`ministerial-order`).
+    pub key: &'static str,
+    /// The French name as the platform writes it (`Arrêté ministériel`).
+    pub name: &'static str,
+    pub kind: WorkKind,
+    /// The key of the type it is a kind of (`order`), if any.
+    pub parent: Option<&'static str>,
+}
+
+impl WorkType {
+    /// The Work Type the platform files under `key`.
+    pub fn by_key(key: &str) -> Option<&'static WorkType> {
+        PLATFORM_WORK_TYPES.iter().find(|t| t.key == key)
+    }
+}
+
+/// The French name of a Work Type, as the platform writes it.
+pub fn work_type_label(key: &str) -> Option<&'static str> {
+    WorkType::by_key(key).map(|t| t.name)
+}
+
+/// The Work Type a finer type is a kind of.
+pub fn work_type_parent(key: &str) -> Option<&'static str> {
+    WorkType::by_key(key).and_then(|t| t.parent)
+}
+
+fn is_ancestor(ancestor: &str, mut key: &str) -> bool {
+    while let Some(parent) = work_type_parent(key) {
+        if parent == ancestor {
+            return true;
+        }
+        key = parent;
+    }
+    false
+}
+
+/// Whether two Work Type keys can name the same act: equal, or one is an
+/// ancestor of the other (`arrêté` fits any `arrêté ministériel`, `loi` any `loi de finances rectificative`).
+pub fn work_types_compatible(a: &str, b: &str) -> bool {
+    a == b || is_ancestor(a, b) || is_ancestor(b, a)
+}
+
+/// The key itself when the platform holds it, else its nearest held ancestor.
+pub fn held_work_type(key: &str) -> Option<&'static str> {
+    let mut k = key;
+    loop {
+        if let Some(held) = WorkType::by_key(k) {
+            return Some(held.key);
+        }
+        k = work_type_parent(k)?;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn every_kind_has_a_french_label() {
-        for k in NORMATIVE_TYPES.iter().chain(JUDICIAL_TYPES) {
-            assert!(work_type_label(k.work_type).is_some(), "{}", k.work_type);
+    fn every_document_type_names_a_platform_work_type() {
+        for k in all_types() {
+            assert!(
+                WorkType::by_key(k.work_type).is_some(),
+                "{:?} has Work Type {:?}, which the platform does not hold",
+                k.words,
+                k.work_type
+            );
+        }
+    }
+
+    #[test]
+    fn a_judicial_document_type_names_a_case_law_work_type() {
+        for k in all_types() {
+            let kind = WorkType::by_key(k.work_type).map(|t| t.kind);
+            assert_eq!(
+                k.family == Family::Judicial,
+                kind == Some(WorkKind::CaseLaw),
+                "{:?} is {:?} but Work Type {:?} is {:?}",
+                k.words,
+                k.family,
+                k.work_type,
+                kind
+            );
+        }
+    }
+
+    #[test]
+    fn every_parent_is_a_work_type_of_the_same_kind() {
+        for t in PLATFORM_WORK_TYPES {
+            if let Some(p) = t.parent {
+                let parent = WorkType::by_key(p).unwrap_or_else(|| panic!("{}: no {p}", t.key));
+                assert_eq!(parent.kind, t.kind, "{} and its parent {p}", t.key);
+            }
         }
     }
 
@@ -212,17 +309,6 @@ mod tests {
                 o.relation_type
             );
         }
-    }
-
-    #[test]
-    fn every_work_type_reaches_a_type_the_platform_holds() {
-        let mut orphans: Vec<&str> = all_types()
-            .map(|k| k.work_type)
-            .filter(|w| held_work_type(w).is_none())
-            .collect();
-        orphans.sort();
-        orphans.dedup();
-        assert!(orphans.is_empty(), "no held ancestor: {orphans:?}");
     }
 
     #[test]

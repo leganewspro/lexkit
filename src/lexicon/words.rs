@@ -202,3 +202,8 @@ pub const MAKING: &[&str] = &[
     "rendus",
     "rendues",
 ];
+
+/// Work Types whose word is also a common noun in a subject (« portant approbation
+/// du formulaire unique », « institution de la déclaration et du paiement »).
+/// After an operator, such a word names an act only with a number or a date.
+pub const COMMON_NOUN_TYPES: &[&str] = &["declaration", "form"];

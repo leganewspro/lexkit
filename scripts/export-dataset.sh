@@ -2,7 +2,7 @@
 # Export the corpus titles of the Leganews platform into dataset/.
 #
 # Reads the dev database of the platform (container leganews-postgres-1, database app)
-# and writes three CSV files. Run it from the repository root after a platform import.
+# and writes its CSV files. Run it from the repository root after a platform import.
 #
 #   scripts/export-dataset.sh [container] [database]
 
@@ -39,6 +39,13 @@ psql "\copy (
     from identified_works
     order by fingerprint nulls last, id
 ) to stdout with csv header" > "$OUT/identified_works.csv"
+
+psql "\copy (
+    select t.taxonomy, t.name, t.kind, t.active, p.taxonomy as parent
+    from work_types t
+    left join work_types p on p.id = t.parent_id
+    order by t.kind, t.taxonomy
+) to stdout with csv header" > "$OUT/work_types.csv"
 
 psql "\copy (
     select taxonomy, name, short_name, branch

@@ -20,6 +20,7 @@ mod agreement;
 mod flags;
 mod head;
 mod tail;
+mod work_type;
 
 use crate::identity::{assess, Evidence};
 use crate::lexicon::Family;
@@ -98,6 +99,13 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
         has_parties: !parties.is_empty(),
     });
     let unparseable = flags.has(Flag::Unparseable);
+    let work_type = work_type::filed_work_type(
+        &t,
+        family,
+        &acts[0],
+        head.jurisdiction.as_ref(),
+        head.jurisdiction_key,
+    );
 
     Record {
         spec_version: crate::SPEC_VERSION,
@@ -127,5 +135,6 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
         },
         head_end: tail.head_end,
         jurisdiction_key: head.jurisdiction_key,
+        work_type,
     }
 }

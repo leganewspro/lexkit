@@ -53,6 +53,8 @@ each line:
   title or the corpus hint: `CSJ`, `C.S.J.` and `Cour suprême de justice` all give `cour-supreme-de-justice`. It is
   `null` for an act, and for a Jurisdiction the table does not name (« Cour d'appel » with no city), whose name
   stays in `jurisdiction_name`.
+- `work_type` is the platform Work Type of the Work: the one the document type names, or the roll a decision opens
+  with (`Arrêt R.Const. 1563` gives `constitutional-roll`), as the platform files it.
 - `legal_order` is the specification's `jurisdiction`: `CD`, or `OHADA` for a CCJA decision.
 - `key` is the identity of section 2: type, numbers (a set for administrative acts), date and legal order; the
   Jurisdiction (its key, or its folded name), number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
@@ -92,6 +94,7 @@ separates candidates. A citation that fits several Works stays unresolved.
 | `work_relations.csv` | 3,436 | `relation`, source and target Work ids and titles |
 | `identified_works.csv` | 1,865 | `type`, `numbers`, `date`, `title`, `status`, `fingerprint` |
 | `jurisdictions.csv` | 377 | `taxonomy`, `name`, `short_name`, `branch` of the active jurisdictions |
+| `work_types.csv` | 111 | `taxonomy`, `name`, `kind`, `active`, `parent` of the Work Types |
 
 The platform rewrites legacy titles before storing them: a held Jurisdiction moves to the `jurisdiction` column and a roll
 is spelled out (`Rôle Constitutionnel 1699`). The parser reads both forms.

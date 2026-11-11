@@ -4,6 +4,23 @@
 
 ### Changed
 
+- lexcite and the platform share one list of Work Types. `dataset/work_types.csv` exports the platform's `work_types`
+  table, now with each type's parent, and `scripts/gen_work_types.py` generates `lexicon/work_types.rs`
+  (`PLATFORM_WORK_TYPES`, 111 `lexicon::WorkType` with key, French name, `WorkKind` and parent). The hand-written labels
+  and parents are gone; the 50 finer types lexcite read are added to the platform by its migration
+  `Version20261111124133`. Canonical titles use the platform's names: « Ordonnance juridictionnelle », « Avis
+  consultatif », « Décision judiciaire », « Accord international », « Compte rendu du Conseil des ministres ».
+- lexcite reads the platform Work Types it did not know: « Code de déontologie », « Code de bonne conduite », « Ordre de
+  service », « Formulaire », « Déclaration », « Pacte », « Motion », « Recommandation », « Résolution », and the notices
+  « Signification », « Acte de notification », « Publication de l'extrait », « Itératif commandement ». After an
+  operator, « déclaration » and « formulaire » name an act only with a number or a date (`COMMON_NOUN_TYPES`).
+- A decision that opens with a roll is filed under that roll's Work Type, as on the platform (`lexicon::ROLLS`,
+  `roll_work_type`, `title/work_type.rs`): « Arrêt R.Const. 1563 » is a `constitutional-roll`, « Rôle Pénal 2695 - … -ARRET »
+  a `criminal-roll`, « Rôle Administratif 319/95 – Acte de Notification » a `procedural-act`. `normalize` gives this Work
+  Type; the record's document type is unchanged. A « délibération » is case law, as the platform files it.
+- On the 5,306 corpus titles, the Work Type `normalize` gives is the platform's, or a finer one, for 5,231 (4,878 matched
+  before). Seven titles are no longer unparseable, and ten more acts are cited.
+
 - lexcite speaks the platform's language for Jurisdictions. `lexicon::Court` and `COURTS` are gone: a Jurisdiction is
   `lexicon::Jurisdiction` (with a `JurisdictionBranch`), and `jurisdiction_names.rs` holds how a Jurisdiction's name
   opens a title and its aliases (`lccja`, « Cour suprême »). The legal order (`CD`, `OHADA`) comes from the

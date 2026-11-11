@@ -20,7 +20,7 @@ pub(crate) fn tidy(s: &str) -> String {
 
 pub(crate) fn head_of(primary: &Act) -> Option<String> {
     let label = primary.document_type.work_type.and_then(work_type_label)?;
-    let mut head = label.to_string();
+    let mut head = tidy(label);
     let mut first = true;
     for r in &primary.references {
         let Some(c) = r.canonical.as_deref() else {

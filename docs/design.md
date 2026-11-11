@@ -22,7 +22,7 @@ schema fixes them; `record.rs` maps them with serde.
 | --- | --- | --- |
 | Work | An act the corpus holds; `WorkIndex` finds the Work a citation names | — |
 | Work Kind | `case-law` or `normative-act`, given beside a title (`Options::work_kind`) | `family` is finer |
-| Work Type | The platform key of a type of act (`ministerial-order`) | — |
+| Work Type | A type of act the platform holds (`lexicon::WorkType`, 111 shared with the platform), with its Work Kind and parent | — |
 | Document type | A way of naming a type of act in a title (`lexicon::DocumentType`), mapped to a Work Type | `document_type.value` |
 | Jurisdiction | The court or authority a decision is filed under (`lexicon::Jurisdiction`, 377 held) | `court` |
 | Jurisdiction Branch | Constitutional, judicial, administrative or international (`JurisdictionBranch`) | — |
@@ -57,10 +57,15 @@ accepts them from spec 1.1.0, which records now carry. `creates` has no platform
 `Relation::relation_type` and the crate does not emit it.
 
 Spec 1.2.0 adds seven document types (`loi_constitutionnelle`, `acte_constitutionnel`, `loi_de_finances`, `edit`,
-`decret_presidentiel`, `arrete_prefectoral`, `arrete_municipal`). The kind list also names about forty Work Types the
-platform does not hold (`finance-law`, `prefectural-order`, `summary-order`…). Each has a French label and a parent
-chain to a type the platform holds (`amending-finance-law` → `finance-law` → `law`), so `WorkIndex` still matches a
-citation of a « Loi de finances » against a Work the platform files as `law`.
+`decret_presidentiel`, `arrete_prefectoral`, `arrete_municipal`). Every Work Type a document
+type names is a Work Type of the platform: lexcite and the platform share one list (the platform's `work_types`
+seed), and `lexicon/work_types.rs` is generated from its export. A finer type has a parent (`amending-finance-law` →
+`finance-law` → `law`), so `WorkIndex` still matches a citation of a « Loi de finances » against a Work the platform
+filed as `law` before the finer type existed.
+
+The Work Type of a decision is its roll when the title opens with one, as on the platform (« Arrêt R.Const. 1563 »
+is a `constitutional-roll`, « Rôle Administratif 319/95 – Acte de Notification » a `procedural-act`). The record's
+document type stays what the title says (`arret`); `normalize` gives the roll's Work Type (`title/work_type.rs`).
 
 Where several kinds or operators match at one position, the longest phrase wins, so list order does not matter. A
 judicial title reads the judicial list and the judicial kinds of the normative list (« Ordonnance de référé »).
@@ -149,7 +154,7 @@ The binary reads and writes JSONL, so the API can run it as a process for a batc
 
 ```
 src/text/               Text, folding, folded tokens
-src/lexicon/            one file per word list: kinds, operators, words, scope, jurisdiction names, jurisdictions (generated), calendar, work_types
+src/lexicon/            one file per word list: kinds, operators, words, scope, jurisdiction names, jurisdictions (generated), rolls, calendar, work types (generated)
 src/record.rs           the records of the specification, Flag, IdentityField, ActIds
 src/reading/            date, reference, kind, zone, operator, name, judicial
 src/title/              parse_title: head, tail, agreement, flags

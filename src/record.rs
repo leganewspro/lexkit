@@ -431,6 +431,10 @@ pub struct Record {
     /// Jurisdiction's name designates one. Kept for normalisation, not in the record.
     #[serde(skip)]
     pub jurisdiction_key: Option<&'static str>,
+    /// The platform Work Type of the Work the title names: the primary act's,
+    /// or the roll a decision is filed on. Kept for normalisation, not in the record.
+    #[serde(skip)]
+    pub work_type: Option<&'static str>,
 }
 
 impl Record {
