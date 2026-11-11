@@ -6,7 +6,7 @@
 
 use unicode_normalization::UnicodeNormalization;
 
-use crate::lexicon::canonical_case_number;
+use crate::lexicon::{canonical_case_number, is_known_roll, split_case_number};
 use crate::record::{Mention, Reference, ReferenceKind, Scheme, Status};
 use crate::text::Text;
 
@@ -194,8 +194,12 @@ pub fn build(
         m.note = Some(why.to_string());
     }
     // A roll is written in its short form, tied to the case number (`RC1606`).
+    // A judicial number that opens with a roll the platform names (`N° R.P 1083`) is one too.
+    let roll_number = scheme == Some(Scheme::Judicial)
+        && split_case_number(&raw).is_some_and(|(roll, _)| is_known_roll(roll));
     let canonical = match kind {
         ReferenceKind::CaseNumber => canonical_case_number(&raw),
+        _ if roll_number => canonical_case_number(&raw),
         _ => None,
     }
     .unwrap_or_else(|| canonical(&raw));
@@ -206,6 +210,25 @@ pub fn build(
         m,
         date: None,
     }
+}
+
+/// A case number after the words an order or an opinion puts before its roll
+/// (`Ordonnance en référé-liberté en appel RORA 037`): `en`, `de` or `sur` and up
+/// to six words, then the roll. A roll right at `p` is read first.
+pub fn case_number_after_qualifier(t: &Text, p: usize) -> Option<(usize, usize)> {
+    if let Some(span) = case_number_at(t, p) {
+        return Some(span);
+    }
+    let words = t.words_from(p, 7);
+    if !words
+        .first()
+        .is_some_and(|w| matches!(w.folded.as_str(), "en" | "de" | "sur"))
+    {
+        return None;
+    }
+    words[1..]
+        .iter()
+        .find_map(|w| case_number_at(t, t.skip_ws_punct(w.end)))
 }
 
 /// Roll abbreviations that open a judicial case number (`R.const. 2245`,
@@ -295,6 +318,14 @@ fn abbreviated_roll_end(t: &Text, p: usize) -> Option<usize> {
     }
     if t.starts_with_folded(j, "const") {
         let mut e = j + 5;
+        if f(e) == Some('.') {
+            e += 1;
+        }
+        return Some(e);
+    }
+    if t.starts_with_folded(j, "cont") && !t.at(j + 4).is_some_and(|c| c.is_alphabetic()) {
+        // `R. cont. 2320`: the constitutional roll, with a short « cont ».
+        let mut e = j + 4;
         if f(e) == Some('.') {
             e += 1;
         }

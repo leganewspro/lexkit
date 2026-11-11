@@ -987,7 +987,7 @@ fn a_canonical_title_keeps_every_word_of_the_title() {
     );
     assert_eq!(
         canonical("Arrêt Rôle Constitutionnel 1606 du 01 mars 2022 : Requête de Monsieur X en interprétation"),
-        "Arrêt R.Const. 1606 du 1er mars 2022 : Requête de Monsieur X en interprétation"
+        "Arrêt RCONST 1606 du 1er mars 2022 : Requête de Monsieur X en interprétation"
     );
 }
 
@@ -1036,14 +1036,14 @@ fn a_roll_after_the_number_prefix_belongs_to_the_number() {
 #[test]
 fn a_roll_is_one_short_code_however_the_title_writes_it() {
     for title in [
-        "Arrêt R.Const. 1563 du 29 juillet 2021",
+        "Arrêt RCONST 1563 du 29 juillet 2021",
         "Arrêt R const 1563 du 29 juillet 2021",
         "Arrêt Rôle Constitutionnel 1563 du 29 juillet 2021",
     ] {
         let n = normalize(&parse(title));
         assert_eq!(n.case_numbers, vec!["RCONST1563"], "{title}");
         assert_eq!(
-            n.canonical_title, "Arrêt R.Const. 1563 du 29 juillet 2021",
+            n.canonical_title, "Arrêt RCONST 1563 du 29 juillet 2021",
             "{title}"
         );
     }
@@ -1080,5 +1080,76 @@ fn rolls_chained_after_a_slash_are_one_case_number_in_any_spelling() {
     assert_eq!(
         spelled.canonical_title,
         "Arrêt RP 839 / RP 4719 du 22 janvier 2020 - M. A c/ M.P"
+    );
+}
+
+/// A title read as a decision of a court, as the corpus does with `kind`.
+fn case_law(title: &str) -> lexcite::Normalized {
+    let opts = Options {
+        work_kind: Some("case-law".to_string()),
+        ..Options::default()
+    };
+    normalize(&parse_title(title, &opts))
+}
+
+#[test]
+fn a_constitutional_roll_written_cont_or_const_is_rconst() {
+    for title in [
+        "R. cont. 2320 - Exception d'inconstitutionnalité",
+        "R.Const. 2320 - Exception d'inconstitutionnalité",
+        "Rôle Constitutionnel 2320 - Exception d'inconstitutionnalité",
+    ] {
+        let n = case_law(title);
+        assert_eq!(n.case_numbers, vec!["RCONST2320"], "{title}");
+        assert_eq!(
+            n.canonical_title, "RCONST 2320 - Exception d'inconstitutionnalité",
+            "{title}"
+        );
+        assert_eq!(n.work_type, Some("constitutional-roll"), "{title}");
+    }
+}
+
+#[test]
+fn a_revision_roll_is_rrev_with_a_space() {
+    let n = case_law("R.Rév/021 - Monsieur RAHIM DHROLIA, contre : Madame X");
+    assert_eq!(n.case_numbers, vec!["RREV021"]);
+    assert_eq!(
+        n.canonical_title,
+        "RREV 021 - Monsieur RAHIM DHROLIA, contre : Madame X"
+    );
+}
+
+#[test]
+fn an_order_with_qualifiers_before_its_roll_has_that_case_number() {
+    for (title, code, work_type) in [
+        (
+            "Ordonnance en référé-liberté Rôle des Ordonnances en Référé 018 du 19 mai 2022 : X",
+            "ROR018",
+            "summary-orders-roll",
+        ),
+        (
+            "Ordonnance en référé-liberté en appel RORA 037 du 7 juin 2022 : X",
+            "RORA037",
+            "summary-orders-appeal-roll",
+        ),
+        (
+            "Ordonnance en référé suspension : ROR 407/422 du 2 juin 2022 : X",
+            "ROR407/422",
+            "summary-orders-roll",
+        ),
+    ] {
+        let n = case_law(title);
+        assert_eq!(n.case_numbers, vec![code], "{title}");
+        assert_eq!(n.work_type, Some(work_type), "{title}");
+    }
+}
+
+#[test]
+fn a_roll_after_n_is_written_as_a_roll() {
+    let n = case_law("CSJ : X contre Y - Arrêt N°R.P 1083 du 26 juin 1990");
+    assert_eq!(n.numbers, vec!["RP1083"]);
+    assert_eq!(
+        n.canonical_title,
+        "Arrêt n° RP 1083 du 26 juin 1990 - X contre Y"
     );
 }

@@ -4,10 +4,16 @@
 
 ### Changed
 
+- Reference patterns of the 425 case-law Works outside the CCJA, read from the dev database. The constitutional roll is
+  `RCONST` however it is written (`R.Const.`, `R const`, `R. cont.`, `Rôle Constitutionnel`), and a revision roll is
+  `RREV` (`R.Rév/021` gives `RREV 021`). An order with words before its roll (« Ordonnance en référé-liberté en appel
+  RORA 037 », « Ordonnance en référé suspension : ROR 407/422 ») now has that case number, which 20 titles lacked. A
+  roll after `N°` (`Arrêt N°R.P 1083`) is written as a roll and keeps its `n°` (`Arrêt n° RP 1083`), because it is the
+  number of the decision. 13 more titles are identified, and five titles whose roll was taken for a subject lose it.
 - A roll is canonical in its short form, tied to the case number. `Rôle Constitutionnel 1563`, `R.Const. 1563` and
   `R const 1563` all give the case number `RCONST1563` (`RC1606`, `RP292`, `ROR585`…), where they gave three different
   values, so identity keys group them. The canonical title writes the short code too, followed by a space and the number
-  (`RC 1606`, `R.Const. 1563`), so the number stays a word of its own for search, and never spells a roll out
+  (`RC 1606`, `RCONST 1563`), so the number stays a word of its own for search, and never spells a roll out
   (`lexicon::roll_code`, `canonical_case_number`, `display_case_number`). The platform's `WorkTitleRewriter` makes the same choice.
 - A roll that opens a title before the parties (« Rôle Pénal 292 - X C/ Y -ARRET du 25/11/2019 ») is the case number, and
   the title reads « Arrêt RP 292 du 25 novembre 2019 - X c/ Y ». 42 corpus titles that had no identity now have one, and

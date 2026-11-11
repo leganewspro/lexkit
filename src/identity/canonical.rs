@@ -10,7 +10,7 @@
 //! du 3 mars 2022 - X c/ Y »). A roll is written in its short form, tied to the
 //! case number (`RC1606`, not `Rôle Civil 1606`). It is a display form, not an identity.
 
-use crate::lexicon::{display_case_number, PLATFORM_WORK_TYPES};
+use crate::lexicon::{display_case_number, is_known_roll, split_case_number, PLATFORM_WORK_TYPES};
 use crate::reading::date::french;
 use crate::reading::reference::prefix_at;
 use crate::record::{Act, Record, ReferenceKind};
@@ -138,6 +138,9 @@ fn edits_of(t: &Text, primary: &Act) -> (Vec<Edit>, Option<Edit>) {
             } else {
                 edits.push((s, e, shown));
             }
+        } else if let Some(roll) = judicial_roll_number(&t.slice(s, e)) {
+            // `Arrêt N°R.P 1083`: a roll after `n°` is the number of the decision, so it keeps the `n°`.
+            edits.push((prefix_start(t, s).unwrap_or(s), e, format!("n° {roll}")));
         } else {
             edits.push((prefix_start(t, s).unwrap_or(s), e, format!("n° {c}")));
         }
@@ -151,6 +154,14 @@ fn edits_of(t: &Text, primary: &Act) -> (Vec<Edit>, Option<Edit>) {
         primary.date.iso.as_deref(),
     ));
     (edits, leading_roll)
+}
+
+/// A number that opens with a roll the platform names, as a title writes it.
+fn judicial_roll_number(raw: &str) -> Option<String> {
+    let (roll, _) = split_case_number(raw)?;
+    is_known_roll(roll)
+        .then(|| display_case_number(raw))
+        .flatten()
 }
 
 /// A date in French words, with the `du` before it in lower case (`DU 04 JUIN 2014`).

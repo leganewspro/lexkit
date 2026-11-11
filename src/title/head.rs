@@ -6,7 +6,7 @@ use crate::reading::date::parse_dated_by;
 use crate::reading::document_type::{match_type, TypeContext};
 use crate::reading::judicial::{decision_after_parties, parties_in, party_segment};
 use crate::reading::jurisdiction::{jurisdiction_from_hint, jurisdiction_prefix};
-use crate::reading::reference::{build, case_number_at};
+use crate::reading::reference::{build, case_number_after_qualifier, case_number_at};
 use crate::reading::zone::{assemble, parse_zone, Zone};
 use crate::record::{Act, DocumentTypeMention, Mention, Party, ReferenceKind, Role, Scheme, Span};
 use crate::text::Text;
@@ -145,7 +145,7 @@ fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
 
     // A roll may follow the decision word (`Arrêt R.Const.1699`) or stand alone.
     let p = t.skip_ws(after_type);
-    let roll_after_type = case_number_at(t, p);
+    let roll_after_type = case_number_after_qualifier(t, p);
     let case_number = roll_after_type.or(leading_roll);
     let zone = match roll_after_type {
         Some((_, e)) => {

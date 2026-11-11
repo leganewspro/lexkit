@@ -69,7 +69,7 @@ each line:
   2011`). Every other word is kept as written, with straight apostrophes and single spaces. A decision whose title
   opens with its parties starts with its identification (`Arrêt n° 057/2022 du 3 mars 2022 - X c/ Y`). A roll is written
   in its short form and never spelled out: `Rôle Civil 1606` and `R.C. 1606` both read `RC 1606`, chained rolls read
-  `RP 839 / RP 4719`, and the constitutional roll `R.Const. 1563`. The space keeps the number a word of its own for search. A held
+  `RP 839 / RP 4719`, and the constitutional roll `RCONST 1563` (also written `R.Const.` or `R. cont.`). The space keeps the number a word of its own for search. A held
   Jurisdiction that opens the title is left out, as the platform stores it on the Work. It is a display form, not an
   identity: offer it to an editor rather than rewriting stored titles.
 

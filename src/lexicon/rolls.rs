@@ -75,14 +75,26 @@ fn spelled_roll(roll: &str) -> Option<&'static str> {
 /// The capital letters of an abbreviated roll: dots and spaces dropped, a `0`
 /// between letters read as `O`, accents dropped (`R0R` → `ROR`, `R.Rév` → `RREV`).
 fn letters(roll: &str) -> String {
-    roll.chars()
+    let code: String = roll
+        .chars()
         .filter(|c| c.is_alphanumeric())
         .map(|c| match c {
             '0' => 'O',
             'é' | 'É' => 'E',
             c => c.to_ascii_uppercase(),
         })
-        .collect()
+        .collect();
+    // `R. cont. 2320` is the constitutional roll, written with a short « cont ».
+    if code == "RCONT" {
+        "RCONST".to_string()
+    } else {
+        code
+    }
+}
+
+/// Whether a roll is one the platform names: spelled, or one of the abbreviations of `ROLLS`.
+pub fn is_known_roll(roll: &str) -> bool {
+    spelled_roll(roll).is_some() || ROLLS.iter().any(|r| r.code == letters(roll))
 }
 
 /// Where the number of a case number starts: the first digit, except a `0`
@@ -124,8 +136,7 @@ pub fn canonical_case_number(raw: &str) -> Option<String> {
 }
 
 /// The same for a title: the roll, a space and the number, the chained rolls apart
-/// (`RP 839 / RP 4719`), so the number is a word of its own for search. The
-/// constitutional roll is written as the platform does, `R.Const. 1563`.
+/// (`RP 839 / RP 4719`, `RCONST 1563`), so the number is a word of its own for search.
 pub fn display_case_number(raw: &str) -> Option<String> {
     case_number_with(raw, " / ", true)
 }
@@ -133,11 +144,7 @@ pub fn display_case_number(raw: &str) -> Option<String> {
 fn case_number_with(raw: &str, joiner: &str, display: bool) -> Option<String> {
     let (roll, number) = split_case_number(raw)?;
     let code = roll_code(roll)?;
-    let code = match (display, code.as_str()) {
-        (true, "RCONST") => "R.Const. ".to_string(),
-        (true, _) => format!("{code} "),
-        (false, _) => code,
-    };
+    let code = if display { format!("{code} ") } else { code };
     let compact = |s: &str| -> String {
         s.chars()
             .filter(|c| !c.is_whitespace())
@@ -289,7 +296,15 @@ mod tests {
         );
         assert_eq!(
             display_case_number("Rôle Constitutionnel 1563").as_deref(),
-            Some("R.Const. 1563")
+            Some("RCONST 1563")
+        );
+        assert_eq!(
+            display_case_number("R. cont. 2320").as_deref(),
+            Some("RCONST 2320")
+        );
+        assert_eq!(
+            display_case_number("R.Rév/021").as_deref(),
+            Some("RREV 021")
         );
         // A number with slashes is not a chain of rolls.
         assert_eq!(

@@ -12,7 +12,7 @@
 
 use crate::lexicon::{roll_work_type, split_case_number, Family};
 use crate::reading::document_type::{match_type, TypeContext};
-use crate::reading::reference::case_number_at;
+use crate::reading::reference::case_number_after_qualifier;
 use crate::record::{Act, Mention};
 use crate::text::Text;
 
@@ -57,19 +57,7 @@ fn leading_roll(t: &Text, jurisdiction: Option<&Mention>) -> Option<(usize, usiz
     if let Some(e) = match_type(t, p, TypeContext::Judicial).and_then(|d| d.m.end()) {
         p = t.skip_ws(e);
     }
-    if let Some(span) = case_number_at(t, p) {
-        return Some(span);
-    }
-    let words = t.words_from(p, 4);
-    if !words
-        .first()
-        .is_some_and(|w| matches!(w.folded.as_str(), "en" | "de" | "sur"))
-    {
-        return None;
-    }
-    words[1..]
-        .iter()
-        .find_map(|w| case_number_at(t, t.skip_ws(w.end)))
+    case_number_after_qualifier(t, p)
 }
 
 /// A dash after the case number, then a notice of procedure other than a requête.
