@@ -172,6 +172,38 @@ mod tests {
     }
 
     #[test]
+    fn every_visa_of_a_body_is_based_on_even_after_a_visa_that_ends_at_a_semicolon() {
+        let body = "Vu la Constitution ;\nVu la loi n° 10-013 du 28 juillet 2010 ;\nVu le décret n° 11/05 du 3 mars 2011.";
+        let c = scan(body, Statement::Text);
+        let relations: Vec<_> = c
+            .iter()
+            .map(|c| c.relation.as_ref().map(|r| r.relation_type))
+            .collect();
+        assert_eq!(c.len(), 3);
+        assert!(
+            relations.iter().all(|r| *r == Some("based-on")),
+            "{relations:?}"
+        );
+    }
+
+    #[test]
+    fn a_visa_after_telle_que_modifiee_par_is_still_based_on() {
+        let body = "Vu la loi organique n° 10-013 du 28 juillet 2010, telle que modifiée par la loi n° 13-012 du 19 avril 2013 ;\nVu le décret n° 11/05 du 3 mars 2011 ;";
+        let c = scan(body, Statement::Text);
+        assert_eq!(c.len(), 3);
+        assert_eq!(
+            c[0].relation.as_ref().map(|r| r.relation_type),
+            Some("based-on")
+        );
+        // The amending law is not a visa: the phrase describes the first law.
+        assert!(c[1].relation.is_none());
+        assert_eq!(
+            c[2].relation.as_ref().map(|r| r.relation_type),
+            Some("based-on")
+        );
+    }
+
+    #[test]
     fn visas_are_based_on_and_joint_numbers_are_one_act() {
         let c = scan(
             "Vu l'Arrêté interministériel n° 002/CAB/MIN/ECN-T/2013 et 924/CAB/MIN/FINANCES/2013 du 5 août 2013 ;",

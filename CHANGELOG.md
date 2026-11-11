@@ -91,6 +91,9 @@
 
 ### Fixed
 
+- A « Vu » after a visa that ends at `;` or a line break keeps its `based-on` relation when a whole body is read. The gap between the
+  two (` ;⏎`) counted as light punctuation, so the new « Vu » was taken for a phrase describing the act before it. On the 5,306 stored texts
+  this gives 533 more `based-on` citations (16,140 to 16,673). It also covers a visa that follows one with « telle que modifiée par ».
 - « Arrêté ministériel 1er juin 1960 » is dated 1 June 1960 instead of numbered « 1ER ».
 - « ORDONNANCE N°0168/PMK/ DU 04 JUIN 2014 » ends its number before « DU ».
 - « Arrêt N° RC 1565 du 30 mai 1990 » reads the number « RC 1565 » and its date; 15 CSJ decisions no longer take

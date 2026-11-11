@@ -9,8 +9,13 @@ use crate::citation::scope::{
 use crate::citation::{Citation, CitationRole, CitedRelation, Direction, RelationPhrase};
 use crate::text::{tokens, Text};
 
-/// Whether `[s, e)` holds only light punctuation and « tel(le)(s) que ».
+/// Whether `[s, e)` holds only light punctuation and « tel(le)(s) que ». A clause
+/// break in it (`;`, a line break) means the phrase opens a new clause, so it
+/// does not describe the act before it: « Vu la loi A ;⏎Vu le décret B ».
 fn describes_previous(t: &Text, s: usize, e: usize) -> bool {
+    if clause_breaks(t, s, e) {
+        return false;
+    }
     let gap = t.folded(s, e);
     let words: Vec<&str> = gap
         .split(|c: char| !c.is_alphanumeric())
