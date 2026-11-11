@@ -137,8 +137,10 @@ jurisdiction it designates, word by word and ignoring punctuation, or by its abb
   that names a decision number without its Jurisdiction is `partial`.
 - **A citation needs a number or a day.** « la loi », « le présent arrêté » name no act. The Constitution is kept
   without either, because it is unique.
-- **The canonical title rewrites the head only.** The subject is legal wording; the crate tidies its spacing and
-  apostrophes and leaves the words alone.
+- **The canonical title rewrites the act's identification in place and keeps every other word.** Its type, numbers
+  and dates take one form where they stand; the subject, a description, another act's name and the title's own type
+  words (« Note de service », « Arrêté conjoint ») stay. A decision named after its parties gets its identification
+  first. Only a held Jurisdiction opening the title is left out, because the platform keeps it on the Work.
 
 ## Extending the lexicon
 

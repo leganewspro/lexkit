@@ -92,6 +92,21 @@ fn read_normative(t: &Text, start: usize) -> Head {
     }
 }
 
+/// The end of a list of rolls (`Rôle Pénal 839 / Rôle Pénal 4719`) that starts
+/// with the roll ending at `e`, then the separators after it.
+fn roll_list_end(t: &Text, mut e: usize) -> usize {
+    loop {
+        let q = t.skip_ws(e);
+        if t.at(q) != Some('/') {
+            return t.skip_ws_punct(e);
+        }
+        match case_number_at(t, t.skip_ws(q + 1)) {
+            Some((_, next)) => e = next,
+            None => return t.skip_ws_punct(e),
+        }
+    }
+}
+
 fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
     let (reading, from) = match jurisdiction_prefix(t, start) {
         Some((reading, rest)) => (Some(reading), rest),
@@ -107,13 +122,18 @@ fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
     let jurisdiction = reading.map(|r| r.mention);
 
     let mut parties = Vec::new();
+    let mut leading_roll = None;
     // The decision opens the title, or follows the parties.
     let primary_type = match match_type(t, from, TypeContext::Judicial) {
         Some(dt) => Some(dt),
         None => {
             let dt = decision_after_parties(t, from);
             if let Some(d) = &dt {
-                parties = parties_in(t, from, d.m.start().unwrap_or(from));
+                // `Rôle Pénal 839 / Rôle Pénal 4719 -M. A C/ M.P -ARRET du …`: the
+                // roll that opens the title is the case number, not a party.
+                leading_roll = case_number_at(t, from);
+                let parties_from = leading_roll.map_or(from, |(_, e)| roll_list_end(t, e));
+                parties = parties_in(t, parties_from, d.m.start().unwrap_or(from));
             }
             dt
         }
@@ -125,8 +145,9 @@ fn read_judicial(t: &Text, start: usize, opts: &Options) -> Head {
 
     // A roll may follow the decision word (`Arrêt R.Const.1699`) or stand alone.
     let p = t.skip_ws(after_type);
-    let case_number = case_number_at(t, p);
-    let zone = match case_number {
+    let roll_after_type = case_number_at(t, p);
+    let case_number = roll_after_type.or(leading_roll);
+    let zone = match roll_after_type {
         Some((_, e)) => {
             let mut z = parse_zone(t, e);
             if let Some((d, de)) = (z.dates.is_empty()).then(|| parse_dated_by(t, e)).flatten() {

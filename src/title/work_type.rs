@@ -10,7 +10,7 @@
 //! Acte de Notification ») is a procedural act, except a requête, which opens
 //! the case on its roll (« Rôle Constitutionnel 878 - Requête en appréciation »).
 
-use crate::lexicon::{roll_work_type, Family};
+use crate::lexicon::{roll_work_type, split_case_number, Family};
 use crate::reading::document_type::{match_type, TypeContext};
 use crate::reading::reference::case_number_at;
 use crate::record::{Act, Mention};
@@ -39,12 +39,9 @@ pub(crate) fn filed_work_type(
         return read;
     }
     let raw = t.slice(start, end);
-    let roll = raw
-        .split(|c: char| c.is_ascii_digit())
-        .next()
-        .unwrap_or("")
-        .trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | '-' | '/'));
-    roll_work_type(roll, jurisdiction_key).or(read)
+    let roll = split_case_number(&raw).map(|(roll, _)| roll);
+    roll.and_then(|r| roll_work_type(r, jurisdiction_key))
+        .or(read)
 }
 
 /// The case number a title opens with: after the Jurisdiction that opens it,

@@ -11,7 +11,7 @@ the tests check every list, and the benchmark shows what the change did to the c
 | `scope.rs` | `SCOPE_WORDS` | nouns naming a part of a text, and adverbs restricting an effect |
 | `jurisdiction_names.rs` | `JURISDICTION_OPENINGS`, `JURISDICTION_ALIASES` | how a Jurisdiction's name opens a title, and other ways titles write a held Jurisdiction (`lccja`) |
 | `jurisdictions.rs` | `PLATFORM_JURISDICTIONS` | the platform's 377 Jurisdictions: key, name, folded words, abbreviation, Jurisdiction Branch |
-| `rolls.rs` | `ROLLS` | the roll abbreviations of a court (`R.Const.`, `ROR`) and the Work Type each files a decision under |
+| `rolls.rs` | `ROLLS` | the roll abbreviations of a court (`R.Const.`, `ROR`) and the Work Type each files a decision under; the short code is the canonical form of a roll |
 | `calendar.rs` | `MONTHS`, `MONTH_NAMES` | month names and abbreviations |
 | `work_types.rs` | `PLATFORM_WORK_TYPES` | the platform's 111 Work Types: key, French name, Work Kind, parent |
 

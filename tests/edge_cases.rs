@@ -970,3 +970,115 @@ fn a_common_noun_type_after_an_operator_is_no_act() {
     let r = parse("Arrêté ministériel n° 212/CAB/MIN/J&DH/2014 du 2 décembre 2014 portant approbation du formulaire unique de demande");
     assert_eq!(r.acts.len(), 1);
 }
+
+fn canonical(title: &str) -> String {
+    normalize(&parse(title)).canonical_title
+}
+
+#[test]
+fn a_canonical_title_keeps_every_word_of_the_title() {
+    assert_eq!(
+        canonical("Avenant n°009/2024 au contrat n°003/MIN-ERH/CGPMP/GCK/A01/MT/2018 du 11 août 2018 relatif à : l'approvisionnement"),
+        "Avenant n° 009/2024 au contrat n°003/MIN-ERH/CGPMP/GCK/A01/MT/2018 du 11 août 2018 relatif à : l'approvisionnement"
+    );
+    assert_eq!(
+        canonical("Décret d’organisation judiciaire n° 072/2003 du 03 avril 2003 portant nomination des magistrats"),
+        "Décret d'organisation judiciaire n° 072/2003 du 3 avril 2003 portant nomination des magistrats"
+    );
+    assert_eq!(
+        canonical("Arrêt Rôle Constitutionnel 1606 du 01 mars 2022 : Requête de Monsieur X en interprétation"),
+        "Arrêt R.Const. 1606 du 1er mars 2022 : Requête de Monsieur X en interprétation"
+    );
+}
+
+#[test]
+fn a_canonical_title_writes_the_type_as_the_title_does() {
+    assert_eq!(
+        canonical(
+            "Note de service N° 01/137/DGI/2013 du 2 juillet 2013 - Institution d'une annexe"
+        ),
+        "Note de service n° 01/137/DGI/2013 du 2 juillet 2013 - Institution d'une annexe"
+    );
+    assert_eq!(
+        canonical("CODE DE BONNE CONDUITE des partis politiques du 2 août 2011"),
+        "Code de bonne conduite des partis politiques du 2 août 2011"
+    );
+}
+
+#[test]
+fn a_decision_named_after_its_parties_puts_its_identification_first() {
+    assert_eq!(
+        canonical("La Société X C/ la Société Y -Arrêt n°020/2011 du 06 décembre 2011"),
+        "Arrêt n° 020/2011 du 6 décembre 2011 - La Société X c/ la Société Y"
+    );
+    assert_eq!(
+        canonical("Madame A C/ la Société B – ORDONNANCE N°0168/PMK/ DU 04 JUIN 2014"),
+        "Ordonnance n° 0168/PMK/ du 4 juin 2014 - Madame A c/ la Société B"
+    );
+}
+
+#[test]
+fn a_bare_day_after_the_type_is_the_date() {
+    let n = normalize(&parse(
+        "Arrêté ministériel 1er juin 1960 — Succession des Belges",
+    ));
+    assert!(n.numbers.is_empty());
+    assert_eq!(n.date.as_deref(), Some("1960-06-01"));
+}
+
+#[test]
+fn a_roll_after_the_number_prefix_belongs_to_the_number() {
+    let n = normalize(&parse("CSJ : X contre Y - Arrêt N° RC 1565 du 30 mai 1990"));
+    assert_eq!(n.numbers, vec!["RC1565"]);
+    assert_eq!(n.date.as_deref(), Some("1990-05-30"));
+}
+
+#[test]
+fn a_roll_is_one_short_code_however_the_title_writes_it() {
+    for title in [
+        "Arrêt R.Const. 1563 du 29 juillet 2021",
+        "Arrêt R const 1563 du 29 juillet 2021",
+        "Arrêt Rôle Constitutionnel 1563 du 29 juillet 2021",
+    ] {
+        let n = normalize(&parse(title));
+        assert_eq!(n.case_numbers, vec!["RCONST1563"], "{title}");
+        assert_eq!(
+            n.canonical_title, "Arrêt R.Const. 1563 du 29 juillet 2021",
+            "{title}"
+        );
+    }
+    let spelled = normalize(&parse("Rôle Civil 1606 - X C/ Y -Arrêt du 3 mars 2021"));
+    let short = normalize(&parse("RC 1606 - X C/ Y -Arrêt du 3 mars 2021"));
+    assert_eq!(spelled.case_numbers, vec!["RC1606"]);
+    assert_eq!(spelled.key, short.key);
+}
+
+#[test]
+fn a_roll_that_opens_the_title_before_its_parties_is_the_case_number() {
+    let n = normalize(&parse(
+        "Rôle Pénal 292 - UN. BUN. C/ M.P. & M. CAR. D –ARRET du 25/11/2019",
+    ));
+    assert_eq!(n.case_numbers, vec!["RP292"]);
+    assert_eq!(n.date.as_deref(), Some("2019-11-25"));
+    assert_eq!(
+        n.canonical_title,
+        "Arrêt RP 292 du 25 novembre 2019 - UN. BUN. c/ M.P. & M. CAR. D"
+    );
+}
+
+#[test]
+fn rolls_chained_after_a_slash_are_one_case_number_in_any_spelling() {
+    let spelled = normalize(&parse(
+        "Rôle Pénal 839 / Rôle Pénal 4719 -M. A C/ M.P -ARRET du 22/01/2020",
+    ));
+    let short = normalize(&parse("RP 839/RP 4719 -M. A C/ M.P -ARRET du 22/01/2020"));
+    let spaced = normalize(&parse("RP 839 / RP 4719 -M. A C/ M.P -ARRET du 22/01/2020"));
+    assert_eq!(spaced.case_numbers, vec!["RP839/RP4719"]);
+    assert_eq!(spaced.key, short.key);
+    assert_eq!(spelled.case_numbers, vec!["RP839/RP4719"]);
+    assert_eq!(spelled.key, short.key);
+    assert_eq!(
+        spelled.canonical_title,
+        "Arrêt RP 839 / RP 4719 du 22 janvier 2020 - M. A c/ M.P"
+    );
+}

@@ -28,7 +28,10 @@ pub use calendar::{MONTHS, MONTH_NAMES};
 pub use jurisdiction_names::{JURISDICTION_ALIASES, JURISDICTION_OPENINGS};
 pub use jurisdictions::PLATFORM_JURISDICTIONS;
 pub use operators::{OPERATORS, PLATFORM_RELATION_TYPES};
-pub use rolls::{roll_work_type, Roll, ROLLS};
+pub use rolls::{
+    canonical_case_number, display_case_number, roll_code, roll_work_type, split_case_number, Roll,
+    ROLLS,
+};
 pub use scope::{is_scope_adverb, SCOPE_WORDS};
 pub use types::{ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES};
 pub use words::{COMMON_NOUN_TYPES, DETERMINERS, INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};

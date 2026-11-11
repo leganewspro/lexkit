@@ -53,6 +53,9 @@ each line:
   title or the corpus hint: `CSJ`, `C.S.J.` and `Cour suprême de justice` all give `cour-supreme-de-justice`. It is
   `null` for an act, and for a Jurisdiction the table does not name (« Cour d'appel » with no city), whose name
   stays in `jurisdiction_name`.
+- `case_numbers` hold the roll in its short code and the number, with no space: `RC1606`, `RCONST1563`, `ROR585`; chained rolls are joined by a slash (`RP839/RP4719`). A
+  roll written out (`Rôle Constitutionnel 1563`) and its abbreviation (`R.Const. 1563`) give the same value, so the case
+  number is what indexing and identity keys match on.
 - `work_type` is the platform Work Type of the Work: the one the document type names, or the roll a decision opens
   with (`Arrêt R.Const. 1563` gives `constitutional-roll`), as the platform files it.
 - `legal_order` is the specification's `jurisdiction`: `CD`, or `OHADA` for a CCJA decision.
@@ -61,8 +64,14 @@ each line:
   `insufficient`. EC02 and EC08 share one key.
 - `fingerprint` is the value `IdentifiedWork::fingerprintOf` computes on the platform: numbers without spaces,
   lower-cased and sorted, joined by `+`, then `|` and the day. It is `null` without a number or a day.
-- `canonical_title` rewrites only the head (type label, `n°`, numbers, French date). The rest of the title is kept as
-  written, with straight apostrophes and single spaces. It is a display form, not an identity.
+- `canonical_title` rewrites the act's identification where it stands: the document type in sentence case with its
+  accents (`ARRETE` → `Arrêté`), `n°` before each number, dates in French words (`du 06/12/2011` → `du 6 décembre
+  2011`). Every other word is kept as written, with straight apostrophes and single spaces. A decision whose title
+  opens with its parties starts with its identification (`Arrêt n° 057/2022 du 3 mars 2022 - X c/ Y`). A roll is written
+  in its short form and never spelled out: `Rôle Civil 1606` and `R.C. 1606` both read `RC 1606`, chained rolls read
+  `RP 839 / RP 4719`, and the constitutional roll `R.Const. 1563`. The space keeps the number a word of its own for search. A held
+  Jurisdiction that opens the title is left out, as the platform stores it on the Work. It is a display form, not an
+  identity: offer it to an editor rather than rewriting stored titles.
 
 ## `cite`
 

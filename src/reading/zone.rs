@@ -1,8 +1,8 @@
 //! The identification zone of an act: its numbers and its dates (rules G2, G3, U5).
 
-use super::date::{ambiguous, parse_dated_by};
-use super::reference::{build, prefix_at, read_reference};
-use crate::record::{DateMention, Reference, ReferenceKind, Scheme, Span};
+use super::date::{ambiguous, parse_date, parse_dated_by};
+use super::reference::{build, case_number_at, prefix_at, read_reference};
+use crate::record::{DateMention, Precision, Reference, ReferenceKind, Scheme, Span};
 use crate::text::Text;
 
 /// References and dates read in one identification zone.
@@ -12,6 +12,14 @@ pub struct Zone {
     /// Each date with the index of the number it follows (None: before any number).
     pub dates: Vec<(Option<usize>, DateMention)>,
     pub end: usize,
+}
+
+/// A date to the day at `p`, written without `du`.
+fn day_at(t: &Text, p: usize) -> Option<(DateMention, usize)> {
+    if !starts_digit(t, p) {
+        return None;
+    }
+    parse_date(t, p).filter(|(d, _)| d.precision == Some(Precision::Day))
 }
 
 fn starts_digit(t: &Text, p: usize) -> bool {
@@ -32,12 +40,18 @@ pub fn parse_zone(t: &Text, mut pos: usize) -> Zone {
         let after_et = std::mem::take(&mut joined);
         let p = t.skip_ws(pos);
         if let Some(after) = prefix_at(t, p) {
-            if let Some(span) = read_reference(t, t.skip_ws(after)) {
+            // `N° RC 1565`: a roll after the prefix is part of the number.
+            let q = t.skip_ws(after);
+            if let Some(span) = case_number_at(t, q).or_else(|| read_reference(t, q)) {
                 refs.push(span);
                 pos = span.1;
             } else {
                 pos = after;
             }
+        } else if let Some((d, e)) = refs.is_empty().then(|| day_at(t, p)).flatten() {
+            // `Arrêté ministériel 1er juin 1960`: a bare day is the date, not a number.
+            dates.push((None, d));
+            pos = e;
         } else if (refs.is_empty() && starts_digit(t, p))
             || (after_et && t.at(p).is_some_and(|c| c.is_ascii_alphanumeric()))
         {

@@ -6,6 +6,7 @@
 
 use unicode_normalization::UnicodeNormalization;
 
+use crate::lexicon::canonical_case_number;
 use crate::record::{Mention, Reference, ReferenceKind, Scheme, Status};
 use crate::text::Text;
 
@@ -54,9 +55,19 @@ pub fn read_reference(t: &Text, p: usize) -> Option<(usize, usize)> {
         }
         // Spaced separator: `001 /CAB`, `189 / CAB`. A number that ends with a
         // slash before a French word (`005/CAB/MEL/ du`) ends there.
-        let next_is_word = t
-            .word_end(q)
-            .is_some_and(|we| t.chars[q..we].iter().all(|c| c.is_lowercase()));
+        // `0168/PMK/ DU 04 JUIN 2014`: `du` ends the number in any case.
+        // `839 / Rôle Pénal 4719`: the next roll is another case number.
+        let after_slash = if t.chars[q] == '/' {
+            t.skip_ws(q + 1)
+        } else {
+            q
+        };
+        if t.word_is(after_slash, "role").is_some() {
+            break;
+        }
+        let next_is_word = t.word_end(q).is_some_and(|we| {
+            t.chars[q..we].iter().all(|c| c.is_lowercase()) || t.folded(q, we) == "du"
+        });
         if (t.chars[e - 1] == '/' && !next_is_word) || t.chars[q] == '/' {
             e = t.run_end(q);
             continue;
@@ -182,8 +193,14 @@ pub fn build(
         m.status = Status::OcrSuspected;
         m.note = Some(why.to_string());
     }
+    // A roll is written in its short form, tied to the case number (`RC1606`).
+    let canonical = match kind {
+        ReferenceKind::CaseNumber => canonical_case_number(&raw),
+        _ => None,
+    }
+    .unwrap_or_else(|| canonical(&raw));
     Reference {
-        canonical: Some(canonical(&raw)),
+        canonical: Some(canonical),
         scheme: scheme.unwrap_or_else(|| scheme_of(&raw)),
         kind,
         m,
@@ -207,7 +224,28 @@ pub fn case_number_at(t: &Text, p: usize) -> Option<(usize, usize)> {
     if !t.at(q).is_some_and(|c| c.is_ascii_digit()) {
         return None;
     }
-    let (_, e) = read_reference(t, q)?;
+    let (_, mut e) = read_reference(t, q)?;
+    // `RP 839/RP 4719`: the number reader takes `839/RP`; the next roll starts at the slash.
+    let raw = t.slice(q, e);
+    if let Some(slash) = raw.rfind('/') {
+        // `839 / RP`, with or without spaces around the slash.
+        let tail = raw[slash + 1..].trim_start();
+        let next_is_number = t.at(t.skip_ws(e)).is_some_and(|c| c.is_ascii_digit());
+        if tail.starts_with(['R', 'r']) && tail.chars().all(char::is_alphabetic) && next_is_number {
+            e = q + raw[..slash].trim_end().chars().count();
+        }
+    }
+    // `Rôle Pénal 839 / Rôle Pénal 4719`: rolls chained after a slash are one case number.
+    loop {
+        let slash = t.skip_ws(e);
+        if t.at(slash) != Some('/') {
+            break;
+        }
+        match case_number_at(t, t.skip_ws(slash + 1)) {
+            Some((_, next)) => e = next,
+            None => break,
+        }
+    }
     Some((p, e))
 }
 

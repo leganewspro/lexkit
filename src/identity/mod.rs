@@ -7,7 +7,7 @@
 //! title. Neither decides that two titles are the same work; that stays a
 //! matcher decision (section 1).
 
-use crate::identity::canonical::{head_of, tidy};
+use crate::identity::canonical::canonical_title;
 use crate::identity::key::identity_key;
 use crate::lexicon::Family;
 use crate::record::{Act, Record, ReferenceKind, Sufficiency};
@@ -95,29 +95,7 @@ pub fn normalize(rec: &Record) -> Normalized {
         )),
     };
 
-    let canonical_title = match primary.and_then(head_of) {
-        Some(head) if rec.family == Family::Judicial => {
-            let mut s = head;
-            if let [a, b, ..] = rec.parties.as_slice() {
-                s.push_str(" - ");
-                s.push_str(&tidy(a.m.raw.as_deref().unwrap_or("")));
-                s.push_str(" c/ ");
-                s.push_str(&tidy(b.m.raw.as_deref().unwrap_or("")));
-            }
-            s
-        }
-        Some(head) => {
-            let chars: Vec<char> = rec.title.chars().collect();
-            let rest: String = chars[rec.head_end.min(chars.len())..].iter().collect();
-            let rest = tidy(rest.trim_start_matches([',', ';', ' ']));
-            if rest.is_empty() {
-                head
-            } else {
-                format!("{head} {rest}")
-            }
-        }
-        None => tidy(&rec.title),
-    };
+    let canonical_title = canonical_title(rec);
 
     Normalized {
         family: rec.family,

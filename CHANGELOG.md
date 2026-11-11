@@ -4,6 +4,25 @@
 
 ### Changed
 
+- A roll is canonical in its short form, tied to the case number. `Rôle Constitutionnel 1563`, `R.Const. 1563` and
+  `R const 1563` all give the case number `RCONST1563` (`RC1606`, `RP292`, `ROR585`…), where they gave three different
+  values, so identity keys group them. The canonical title writes the short code too, followed by a space and the number
+  (`RC 1606`, `R.Const. 1563`), so the number stays a word of its own for search, and never spells a roll out
+  (`lexicon::roll_code`, `canonical_case_number`, `display_case_number`). The platform's `WorkTitleRewriter` makes the same choice.
+- A roll that opens a title before the parties (« Rôle Pénal 292 - X C/ Y -ARRET du 25/11/2019 ») is the case number, and
+  the title reads « Arrêt RP 292 du 25 novembre 2019 - X c/ Y ». 42 corpus titles that had no identity now have one, and
+  10 more keys are shared.
+- Rolls chained after a slash are one case number in any spelling: « Rôle Pénal 839 / Rôle Pénal 4719 » and
+  « RP 839/RP 4719 » both give `RP839/RP4719`, and the canonical title shows `RP 839 / RP 4719`. The reader no longer
+  takes « Rôle » for the end of the number, and « 291/333/TSR » is still one number (`display_case_number`).
+
+- The canonical title keeps every word of the title. It rewrites the act's type, numbers and dates where they stand
+  and leaves the rest as written, so a decision keeps its description (« Arrêt Rôle Constitutionnel 1606 du 1er mars
+  2022 : Requête de … »), a title keeps its own type words (« Note de service », « Code de bonne conduite », « Décret
+  d'organisation judiciaire ») and the name of another act (« Avenant n° 009/2024 au contrat n°003/… du 11 août 2018
+  … »). On the corpus, titles that lost words go from 318 to 60, all of them a held Jurisdiction moved to the Work's
+  metadata.
+
 - lexcite and the platform share one list of Work Types. `dataset/work_types.csv` exports the platform's `work_types`
   table, now with each type's parent, and `scripts/gen_work_types.py` generates `lexicon/work_types.rs`
   (`PLATFORM_WORK_TYPES`, 111 `lexicon::WorkType` with key, French name, `WorkKind` and parent). The hand-written labels
@@ -66,6 +85,10 @@
 
 ### Fixed
 
+- « Arrêté ministériel 1er juin 1960 » is dated 1 June 1960 instead of numbered « 1ER ».
+- « ORDONNANCE N°0168/PMK/ DU 04 JUIN 2014 » ends its number before « DU ».
+- « Arrêt N° RC 1565 du 30 mai 1990 » reads the number « RC 1565 » and its date; 15 CSJ decisions no longer take
+  their number and date for a subject.
 - A court prefix that runs into registry words ends with the jurisdiction's name: « TRIBUNAL DE GRANDE INSTANCE DE
   KANANGA GREFFE CIVIL Ville de Kananga R.C. 2550 – … » names the « TRIBUNAL DE GRANDE INSTANCE DE KANANGA ».
 - A decision named after the parties must be followed by its number, its date or a roll; « du » counts only when a
