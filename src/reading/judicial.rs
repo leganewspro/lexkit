@@ -67,10 +67,12 @@ pub fn decision_after_parties(t: &Text, from: usize) -> Option<DocType> {
                 // `X C/ Y Arrêt N° 332/2020`: a capitalised ruling or judgment, with no dash.
                 let named =
                     t.chars[i].is_uppercase() && matches!(dt.value, Some("arret" | "jugement"));
+                // Followed by its number, its date or a roll. « du » must open a date:
+                // in « Requête du président … » it does not.
                 let numbered = {
                     let q = t.skip_ws(e);
                     crate::reading::reference::prefix_at(t, q).is_some()
-                        || t.word_is(q, "du").is_some()
+                        || crate::reading::date::parse_dated_by(t, q).is_some()
                         || crate::reading::reference::case_number_at(t, q).is_some()
                 };
                 if (after_sep || capitals || named) && numbered {

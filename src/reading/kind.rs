@@ -4,7 +4,7 @@ use crate::lexicon::{
     DocumentKind, Family, ABBREVIATED_KINDS, BARE_ORDER, JUDICIAL_KINDS, NORMATIVE_KINDS,
 };
 use crate::record::{DocType, Mention, Status};
-use crate::text::Text;
+use crate::text::{Text, Word};
 
 /// Which list of kinds applies: in a judicial title `Ordonnance` is an order of a court.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -25,36 +25,43 @@ fn doc_type(t: &Text, s: usize, e: usize, k: &DocumentKind) -> DocType {
 
 /// The words of a kind at `p`, singular or plural: « les Arrêtés
 /// interministériels n° … » names one joint act like « l'Arrêté interministériel ».
-fn match_kind_words(t: &Text, p: usize, words: &[&str]) -> Option<usize> {
-    let ws = t.words_from(p, words.len());
+fn match_kind_words(ws: &[Word], words: &[&str]) -> Option<usize> {
     let fits = |w: &str, k: &str| w == k || (k.len() > 2 && w.strip_suffix('s') == Some(k));
-    (ws.len() == words.len() && ws.iter().zip(words).all(|(w, k)| fits(&w.folded, k)))
-        .then(|| ws.last().map(|w| w.end))
-        .flatten()
+    (ws.len() >= words.len() && ws.iter().zip(words).all(|(w, k)| fits(&w.folded, k)))
+        .then(|| ws[words.len() - 1].end)
 }
 
 /// The kind of act named at `p`, if any.
+/// The longest kind of the lexicon, in words (`loi de financement de la securite sociale`).
+const MAX_KIND_WORDS: usize = 7;
+
 pub fn match_type(t: &Text, p: usize, ctx: KindContext) -> Option<DocType> {
     let p = t.skip_ws(p);
     if p > 0 && t.chars[p - 1].is_alphanumeric() {
         return None;
     }
-    // A judicial title reads its own list and the finer judicial kinds of the
-    // normative list (`Ordonnance de référé`, `Arrêt de la Cour constitutionnelle`).
-    let candidates: Box<dyn Iterator<Item = &DocumentKind>> = match ctx {
-        KindContext::Normative => Box::new(NORMATIVE_KINDS.iter()),
+    // A judicial title reads its own list and the judicial kinds of the
+    // normative list (`Arrêt de la Cour constitutionnelle`); on the same
+    // words, its own list wins.
+    let candidates: Box<dyn Iterator<Item = (&DocumentKind, bool)>> = match ctx {
+        KindContext::Normative => Box::new(NORMATIVE_KINDS.iter().map(|k| (k, false))),
         KindContext::Judicial => Box::new(
-            JUDICIAL_KINDS.iter().chain(
+            JUDICIAL_KINDS.iter().map(|k| (k, true)).chain(
                 NORMATIVE_KINDS
                     .iter()
-                    .filter(|k| k.family == Family::Judicial),
+                    .filter(|k| k.family == Family::Judicial)
+                    .map(|k| (k, false)),
             ),
         ),
     };
+    // The words at `p` are read once, as many as the longest kind has.
+    let ws = t.words_from(p, MAX_KIND_WORDS);
     // The longest phrase wins: `loi de finances rectificative` over `loi de finances`.
     let longest = candidates
-        .filter_map(|k| match_kind_words(t, p, k.words).map(|e| (e, k)))
-        .max_by_key(|(e, _)| *e);
+        .filter(|(k, _)| !ws.is_empty() && !k.words.is_empty())
+        .filter_map(|(k, own)| match_kind_words(&ws, k.words).map(|e| (e, own, k)))
+        .max_by_key(|(e, own, _)| (*e, *own))
+        .map(|(e, _, k)| (e, k));
     if let Some((e, k)) = longest {
         return Some(doc_type(t, p, e, k));
     }

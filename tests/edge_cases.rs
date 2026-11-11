@@ -780,3 +780,33 @@ mod citation_rules {
         assert_eq!(rels("modifiant et complétant l’annexe I à l’arrêté interministériel 001/CAB/MIN-ECONAT/2010 du 13 mai 2010")[0].2, Some("partially-amends"));
     }
 }
+
+#[test]
+fn procedural_notices_and_rolls_followed_by_a_description() {
+    let case_law = |title: &str| {
+        parse_title(
+            title,
+            &Options {
+                work_kind: Some("case-law".into()),
+                ..Options::default()
+            },
+        )
+    };
+    let r = case_law("Requête abréviative de délai");
+    assert_eq!(normalize(&r).work_type, Some("procedural-act"));
+    assert!(!r.has_flag(Flag::Unparseable));
+
+    // « du » opens no date here: the roll stays the case number.
+    for title in [
+        "Rôle Constitutionnel 2165 - Requête du président du Bureau provisoire en appréciation de la conformité",
+        "Rôle Civil 5053/I – Acte de signification du jugement",
+    ] {
+        let r = case_law(title);
+        assert_eq!(r.acts[0].references[0].kind, ReferenceKind::CaseNumber, "{title}");
+        assert_eq!(r.identity.sufficiency, Sufficiency::Partial, "{title}");
+    }
+
+    let r = case_law("Ordonnance de référé n° 12/2024 du 3 mars 2024");
+    assert_eq!(normalize(&r).work_type, Some("summary-order"));
+    assert_eq!(r.acts[0].document_type.value, Some("other"));
+}

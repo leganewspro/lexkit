@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- New judicial kind list: court-specific rulings, orders (« de référé », « de mise en état », « d'injonction »,
+  « d'homologation »), advisory opinions of the Conseil d'État and the Cour de cassation, and procedural notices
+  (acte d'huissier, citation, sommation, commandement, procès-verbal, requête, notification, mise en demeure). In a
+  judicial title, this list wins over the judicial kinds of the normative list on the same words. « Requête abréviative
+  de délai » and « Requête en vue d'obtenir … » are now procedural acts instead of unparseable.
+- Kind lookup reads the words at a position once and tries only the kinds that start with them: the corpus parses in
+  0.14 s instead of 0.36 s, with the same output.
+
+### Fixed
+
+- A decision named after the parties must be followed by its number, its date or a roll; « du » counts only when a
+  date follows. « Rôle Civil 5053/I – Acte de signification du jugement » keeps its roll as the case number.
+
 ## 0.5.0 - 2026-11-11
 
 ### Added

@@ -177,6 +177,15 @@ mod tests {
     }
 
     #[test]
+    fn no_kind_is_longer_than_the_reader_looks() {
+        let longest = all_kinds().map(|k| k.words.len()).max().unwrap();
+        assert!(
+            longest <= 7,
+            "raise MAX_KIND_WORDS in reading/kind.rs to {longest}"
+        );
+    }
+
+    #[test]
     fn entries_are_folded_and_unique() {
         let folded = |w: &str| {
             w.chars()

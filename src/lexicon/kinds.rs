@@ -563,8 +563,11 @@ pub const ABBREVIATED_KINDS: &[(&str, DocumentKind)] = &[
 ];
 
 /// Kinds of decisions, read only in a judicial title, where `Ordonnance`
-/// is an order of a court and `Avis` an advisory opinion.
+/// is an order of a court and `Avis` an advisory opinion. In a judicial title
+/// this list wins over the judicial kinds of `NORMATIVE_KINDS` when both match
+/// the same words.
 pub const JUDICIAL_KINDS: &[DocumentKind] = &[
+    // Judicial decisions and awards.
     kind(
         &["decision", "constitutionnelle"],
         "decision",
@@ -572,23 +575,96 @@ pub const JUDICIAL_KINDS: &[DocumentKind] = &[
         Judicial,
     ),
     kind(
+        &["decision", "du", "conseil", "constitutionnel"],
+        "decision",
+        "constitutional-decision",
+        Judicial,
+    ),
+    kind(
+        &["arret", "de", "la", "cour", "de", "cassation"],
+        "arret",
+        "supreme-court-ruling",
+        Judicial,
+    ),
+    kind(
+        &["arret", "du", "conseil", "d", "etat"],
+        "arret",
+        "council-of-state-ruling",
+        Judicial,
+    ),
+    kind(
+        &["arret", "de", "la", "cour", "d", "appel"],
+        "arret",
+        "appeals-court-ruling",
+        Judicial,
+    ),
+    kind(
+        &["arret", "de", "la", "cour", "constitutionnelle"],
+        "arret",
+        "constitutional-court-ruling",
+        Judicial,
+    ),
+    kind(&["arret"], "arret", "court-ruling", Judicial),
+    kind(
+        &["jugement", "du", "tribunal"],
+        "jugement",
+        "judgment",
+        Judicial,
+    ),
+    kind(&["jugement"], "jugement", "judgment", Judicial),
+    kind(
+        &["ordonnance", "de", "refere"],
+        "other",
+        "summary-order",
+        Judicial,
+    ),
+    kind(
+        &["ordonnance", "de", "mise", "en", "etat"],
+        "other",
+        "court-order",
+        Judicial,
+    ),
+    kind(
+        &["ordonnance", "d", "injonction"],
+        "other",
+        "court-order",
+        Judicial,
+    ),
+    kind(
+        &["ordonnance", "d", "homologation"],
+        "other",
+        "court-order",
+        Judicial,
+    ),
+    kind(&["ordonnance"], "other", "court-order", Judicial),
+    kind(&["decision"], "decision", "judicial-decision", Judicial),
+    kind(
         &["sentence", "arbitrale"],
         "other",
         "arbitration-award",
         Judicial,
     ),
+    kind(&["sentence"], "other", "arbitration-award", Judicial),
+    // Advisory opinions and requests for an opinion.
     kind(
         &["demande", "d", "avis"],
         "avis",
         "advisory-opinion",
         Judicial,
     ),
-    kind(&["arret"], "arret", "court-ruling", Judicial),
-    kind(&["jugement"], "jugement", "judgment", Judicial),
+    kind(
+        &["avis", "du", "conseil", "d", "etat"],
+        "avis",
+        "advisory-opinion",
+        Judicial,
+    ),
+    kind(
+        &["avis", "de", "la", "cour", "de", "cassation"],
+        "avis",
+        "advisory-opinion",
+        Judicial,
+    ),
     kind(&["avis"], "avis", "advisory-opinion", Judicial),
-    kind(&["ordonnance"], "other", "court-order", Judicial),
-    kind(&["decision"], "decision", "judicial-decision", Judicial),
-    kind(&["sentence"], "other", "arbitration-award", Judicial),
     // Notices of procedure: numbered by roll, rendered by no court.
     kind(
         &["acte", "de", "signification"],
@@ -596,7 +672,87 @@ pub const JUDICIAL_KINDS: &[DocumentKind] = &[
         "procedural-act",
         Judicial,
     ),
+    kind(
+        &["acte", "d", "huissier"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(
+        &["exploit", "d", "huissier"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
     kind(&["exploit"], "other", "procedural-act", Judicial),
+    kind(
+        &["extrait", "de", "jugement"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(
+        &["extrait", "d", "arret"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
     kind(&["extrait"], "other", "procedural-act", Judicial),
+    kind(
+        &["assignation", "en", "justice"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
     kind(&["assignation"], "other", "procedural-act", Judicial),
+    kind(
+        &["citation", "directe"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(&["citation"], "other", "procedural-act", Judicial),
+    kind(
+        &["sommation", "de", "payer"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(
+        &["sommation", "interpellative"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(&["sommation"], "other", "procedural-act", Judicial),
+    kind(
+        &["commandement", "de", "payer"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(&["commandement"], "other", "procedural-act", Judicial),
+    kind(
+        &["proces", "verbal", "de", "saisie"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(&["proces", "verbal"], "other", "procedural-act", Judicial),
+    kind(&["pv", "de", "saisie"], "other", "procedural-act", Judicial),
+    kind(&["pv"], "other", "procedural-act", Judicial),
+    kind(
+        &["requete", "aux", "fins", "d", "ordonnance"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
+    kind(&["requete"], "other", "procedural-act", Judicial),
+    kind(&["notification"], "other", "procedural-act", Judicial),
+    kind(
+        &["mise", "en", "demeure"],
+        "other",
+        "procedural-act",
+        Judicial,
+    ),
 ];
