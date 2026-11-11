@@ -28,6 +28,15 @@ schema, which refuses unknown properties, because the platform names live in fie
 (`DocType::work_type`, `Relation::relation_type`). `rapportant` is `withdraws` for the specification and `repeals` for
 the platform; `complétant` is `completes` and `amends`.
 
+The operator list adds three relations the specification v1.0 did not have: `transposes` (« portant transposition
+de »), `creates` (« portant création de », « instituant ») and `suspends` (« portant suspension de »). The schema
+accepts them from spec 1.1.0, which records now carry. `creates` has no platform Relation Type; it stays in
+`Relation::relation_type` and the crate does not emit it.
+
+An operator names a relation only when an act follows it. Many operators also open subjects (« portant création du
+comité… », « portant prorogation de l'état de siège »). When no act follows, the parser reads the operator's first
+word as the subject's introducer, and a subject clause is cut at « et portant … » only when that operator cites an act.
+
 ## Modules and their duties
 
 ```

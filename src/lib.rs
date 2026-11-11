@@ -38,4 +38,4 @@ pub use index::{Resolution, WorkIndex};
 pub use title::{parse_title, Options};
 
 /// Version of the annotation specification this crate emits.
-pub const SPEC_VERSION: &str = "1.0.0";
+pub const SPEC_VERSION: &str = "1.1.0";

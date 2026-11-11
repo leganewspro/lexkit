@@ -2,7 +2,8 @@
 
 A Rust library and command-line tool for the titles of DRC legal acts. It does three things:
 
-- `parse` reads a title into a record of **Annotation Specification v1**: document type, primary and related acts,
+- `parse` reads a title into a record of **Annotation Specification v1** (records carry `spec_version` 1.1.0, which
+  adds the relations `transposes`, `creates` and `suspends`): document type, primary and related acts,
   reference numbers, dates, subject, parties, flags and identity sufficiency. Every value carries its `[start, end)`
   offset in Unicode code points of the title as stored.
 - `normalize` reduces a title to what identifies its act: a family-specific identity key, the fingerprint the
@@ -135,6 +136,9 @@ annotated, the same script becomes the extraction benchmark.
 
 ## Known gaps
 
+- An operator followed by a scope (« modifiant et complétant certaines dispositions de l'ordonnance-loi 69-058 »,
+  « l'article 29 du RIC ») does not reach the act after the scope, so the title gets a primary subject and no related
+  act. `cite` handles the scope and returns `partially-amends`.
 - Judicial parties are read for `X C/ Y`, `X contre Y` and `X c. Y`. A party list with numbered items
   (`C/ 1) MINISTERE PUBLIC, 2) …`) is kept as one respondent.
 - A date written after the issuer (`Décision n° 009/ARPTC/2022 du Collège de l'Autorité … du 19 avril 2022`) is not

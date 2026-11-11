@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 - 2026-11-11
+
+### Changed
+
+- New operator list: application and execution (« pris pour l'application de », « relatif à l'application de »),
+  transposition, recasting (« portant refonte », replaces), lapse (« constatant la caducité »), annulment, renewal and
+  extension, substitution, approval and signature, interpretation, creation and organisation, suspension and
+  derogation. `modifiant et complétant` stays two joined operators, so EC06 keeps `amends` and `completes`.
+- An operator names a related act only when an act follows it. Otherwise it opens the primary subject, which titles
+  such as « portant prorogation de l'état de siège » used to lose.
+- Records carry `spec_version` 1.1.0. The schema's `relations` list adds `transposes`, `creates` and `suspends`.
+
 ## 0.2.0 - 2026-11-11
 
 ### Added

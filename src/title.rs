@@ -264,8 +264,12 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
         }
     } else {
         let p = t.skip_ws_punct(zone_end);
-        if let Some((rels, span, after)) = parse_ops(&t, p) {
-            let (related, end) = parse_related(&t, rels, span, after, &mut next_id);
+        // An operator names a relation only when an act follows it. Otherwise
+        // (« portant création du comité… ») its first word opens the subject.
+        let cited = parse_ops(&t, p)
+            .map(|(rels, span, after)| parse_related(&t, rels, span, after, &mut next_id))
+            .filter(|(related, _)| !related.is_empty());
+        if let Some((related, end)) = cited {
             acts.extend(related);
             let q = t.skip_ws_punct(end);
             if let Some(ie) = intro_at(&t, q) {

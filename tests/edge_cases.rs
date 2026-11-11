@@ -496,3 +496,40 @@ fn corpus_shapes_found_in_the_platform_works() {
     assert_eq!(raws(&r, 0), vec!["332/2020"]);
     assert_eq!(r.parties.len(), 2);
 }
+
+#[test]
+fn new_operators_name_a_relation_when_an_act_follows() {
+    for (title, spec, platform) in [
+        ("Arrêté ministériel n° 12/CAB/MIN/2024 du 3 mars 2024 portant suspension de l'Arrêté ministériel n° 015/CAB/MIN/2022 du 5 avril 2022", "suspends", "amends"),
+        ("Décret n° 24/01 du 3 mars 2024 portant transposition de la Directive n° 02/2023 du 4 mai 2023", "transposes", "implements"),
+        ("Arrêté ministériel n° 12/CAB/MIN/2024 du 3 mars 2024 portant annulation de l'Arrêté ministériel n° 015/CAB/MIN/2022 du 5 avril 2022", "withdraws", "repeals"),
+        ("Décret n° 24/02 du 3 mars 2024 pris pour l'application de la Loi n° 18/001 du 9 mars 2018", "implements", "implements"),
+        ("Loi n° 24/03 du 3 mars 2024 portant approbation de l'Accord du 2 février 2024", "other", "ratifies"),
+        ("Loi n° 24/04 du 3 mars 2024 portant refonte de la Loi n° 06/006 du 9 mars 2006", "amends", "replaces"),
+    ] {
+        let r = parse(title);
+        assert_eq!(r.acts.len(), 2, "{title}");
+        assert_eq!(r.acts[1].spec_relations(), vec![spec], "{title}");
+        assert_eq!(r.acts[1].relations[0].relation_type, platform, "{title}");
+    }
+}
+
+#[test]
+fn an_operator_with_no_act_after_it_opens_the_subject() {
+    let r = parse("Décret n° 24/05 du 3 mars 2024 portant création, organisation et fonctionnement d'un établissement public");
+    assert_eq!(r.acts.len(), 1);
+    assert_eq!(
+        subject(&r),
+        (
+            "création, organisation et fonctionnement d'un établissement public".into(),
+            AppliesTo::Primary
+        )
+    );
+
+    let r = parse("Décret n° 24/06 du 3 mars 2024 portant statut des agents et portant création du comité de suivi");
+    assert_eq!(r.acts.len(), 1);
+    assert_eq!(
+        subject(&r).0,
+        "statut des agents et portant création du comité de suivi"
+    );
+}

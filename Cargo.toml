@@ -1,6 +1,6 @@
 [package]
 name = "legal-titles"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.82"
 description = "Parser, normaliser and citation detector for DRC legal act titles (Annotation Specification v1)"

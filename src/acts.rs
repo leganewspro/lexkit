@@ -208,8 +208,10 @@ fn match_op(t: &Text, p: usize) -> Option<(&'static Operator, usize)> {
         .find_map(|o| t.match_phrase(p, o.words).map(|e| (o, e)))
 }
 
-pub fn is_operator_at(t: &Text, p: usize) -> bool {
-    match_op(t, p).is_some()
+/// An operator at `p` followed by a named act (« abrogeant le décret n° … »),
+/// as opposed to one that opens a subject (« et portant création du comité »).
+fn cites_act_at(t: &Text, p: usize) -> bool {
+    parse_ops(t, p).is_some_and(|(_, _, after)| read_named_act(t, after).is_some())
 }
 
 /// Operator phrase at `p`: relations, span of the operator words, and where the cited act starts.
@@ -320,11 +322,11 @@ pub fn parse_related(
 pub fn embedded_operator(t: &Text, from: usize) -> Option<(usize, usize)> {
     let mut i = from;
     while i < t.len() {
-        if t.chars[i] == ',' && is_operator_at(t, i + 1) {
+        if t.chars[i] == ',' && cites_act_at(t, i + 1) {
             return Some((i, t.skip_ws(i + 1)));
         }
         if let Some(we) = t.word_end(i) {
-            if t.folded(i, we) == "et" && is_operator_at(t, we) {
+            if t.folded(i, we) == "et" && cites_act_at(t, we) {
                 return Some((i, t.skip_ws(we)));
             }
             i = we;
