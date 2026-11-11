@@ -55,7 +55,7 @@ impl Default for Options {
     }
 }
 
-pub const ANNOTATOR: &str = concat!("legal-titles/", env!("CARGO_PKG_VERSION"));
+pub const ANNOTATOR: &str = concat!("lexcite/", env!("CARGO_PKG_VERSION"));
 
 fn is_introducer_at(t: &Text, p: usize) -> Option<usize> {
     let w = t.words_from(p, 1).into_iter().next()?;

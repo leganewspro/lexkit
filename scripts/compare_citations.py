@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Citation benchmark: compare `legal-titles cite` output with gold citation records.
+"""Citation benchmark: compare `lexcite cite` output with gold citation records.
 
 usage: python3 scripts/compare_citations.py GOLD.jsonl PRED.jsonl [--quiet]
 

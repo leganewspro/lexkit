@@ -12,7 +12,7 @@
 //!   [`WorkIndex`] tells which known Work each citation names.
 //!
 //! ```
-//! use legal_titles::{normalize, parse_title, Options};
+//! use lexcite::{normalize, parse_title, Options};
 //! let rec = parse_title("Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017", &Options::default());
 //! assert_eq!(rec.acts[0].references[0].canonical.as_deref(), Some("26/017"));
 //! assert_eq!(rec.acts[1].spec_relations(), vec!["amends"]);

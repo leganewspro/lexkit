@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- The project is renamed from `legal-titles` to `lexcite`: crate, library (`lexcite`), binary (`lexcite`), annotator
+  string (`lexcite/<version>`) and folder. The calibration drafts in `gold/v1/` keep the name of the binary that
+  pre-filled them.
+
 ### Added
 
 - `scripts/benchmark.py`: one command that scores extraction and citation detection against gold records, reads the

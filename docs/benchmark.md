@@ -81,7 +81,7 @@ checked by Claude; a human must confirm them like any other gold record. Score o
 
 ```sh
 python3 -c 'import json; [print(json.loads(l)["text"]) for l in open("tests/data/citations.v1.jsonl")]' \
-  | target/release/legal-titles cite > pred.jsonl
+  | target/release/lexcite cite > pred.jsonl
 python3 scripts/compare_citations.py tests/data/citations.v1.jsonl pred.jsonl
 ```
 

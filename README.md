@@ -1,6 +1,6 @@
-# legal-titles
+# lexcite
 
-A Rust library and command-line tool for the titles of DRC legal acts. It does three things:
+`lexcite` (law + citation) is a Rust library and command-line tool for the titles of DRC legal acts. It does three things:
 
 - `parse` reads a title into a record of **Annotation Specification v1** (records carry `spec_version` 1.2.0: 1.1 adds
   the relations `transposes`, `creates` and `suspends`, 1.2 adds seven document types such as `loi_de_finances`): document type, primary and related acts,
@@ -34,10 +34,10 @@ Each command reads items from a file (`-i`) or standard input and writes one JSO
 follows the file extension, or `--format lines|csv|jsonl`.
 
 ```sh
-legal-titles parse -i dataset/works.csv --stats > records.jsonl
-legal-titles normalize -i dataset/works.csv > normalized.jsonl
-legal-titles cite --title -i dataset/works.csv --index dataset/works.csv > citations.jsonl
-echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | legal-titles parse
+lexcite parse -i dataset/works.csv --stats > records.jsonl
+lexcite normalize -i dataset/works.csv > normalized.jsonl
+lexcite cite --title -i dataset/works.csv --index dataset/works.csv > citations.jsonl
+echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | lexcite parse
 ```
 
 CSV input reads the columns `title`, `id`, `date`, `jurisdiction` and `kind`; rename them with `--title-col`,
@@ -165,7 +165,7 @@ src/identity.rs         sufficiency, identity key, platform fingerprint, canonic
 src/relation_phrase.rs  relation phrases (the platform's RelationInductionCatalogue)
 src/citation.rs         citation detection in free text
 src/index.rs            resolving citations to Works
-src/bin/legal-titles.rs the command line
+src/bin/lexcite.rs the command line
 schema/                 the specification's JSON Schema
 tests/                  EC01 to EC20, gold title and citation records, corpus regressions
 scripts/                benchmark.py, compare.py, compare_citations.py, sample_gold.py, export-dataset.sh

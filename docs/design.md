@@ -101,7 +101,7 @@ text ─┬─ reference ─┐
 The binary reads and writes JSONL, so the API can run it as a process for a batch:
 
 ```sh
-printf '%s\n' '{"id":"…","title":"…","court":"…","kind":"case-law"}' | legal-titles normalize --format jsonl
+printf '%s\n' '{"id":"…","title":"…","court":"…","kind":"case-law"}' | lexcite normalize --format jsonl
 ```
 
 `normalize` gives the Identified Work fingerprint and the Work Type key the platform already uses. `cite` gives the

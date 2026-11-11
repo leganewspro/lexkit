@@ -1,8 +1,8 @@
-//! `legal-titles`: parse, normalise and scan DRC legal titles from the command line.
+//! `lexcite`: parse, normalise and scan DRC legal titles from the command line.
 //!
 //! Every command reads items (one per line, a CSV column, or JSONL objects)
 //! and writes one JSON object per line, so another program can pipe titles
-//! through it. Run `legal-titles <command> --help` for the options.
+//! through it. Run `lexcite <command> --help` for the options.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -14,12 +14,12 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use legal_titles::model::{Origin, Record};
-use legal_titles::{normalize, parse_title, scan, Options, Statement, WorkIndex};
+use lexcite::model::{Origin, Record};
+use lexcite::{normalize, parse_title, scan, Options, Statement, WorkIndex};
 
 #[derive(Parser)]
 #[command(
-    name = "legal-titles",
+    name = "lexcite",
     version,
     about = "Parse, normalise and detect citations in DRC legal titles"
 )]
@@ -369,7 +369,7 @@ fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("legal-titles: {e}");
+            eprintln!("lexcite: {e}");
             ExitCode::FAILURE
         }
     }

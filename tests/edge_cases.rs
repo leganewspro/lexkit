@@ -5,11 +5,11 @@
 //! identity-bearing fields of each. EC09-EC20 use the fragments quoted in the
 //! spec, completed only where needed to form a title.
 
-use legal_titles::lexicon::Family;
-use legal_titles::model::{
+use lexcite::lexicon::Family;
+use lexcite::model::{
     AppliesTo, PartyRole, Record, ReferenceKind, Role, Scheme, Status, Sufficiency,
 };
-use legal_titles::{normalize, parse_title, Options};
+use lexcite::{normalize, parse_title, Options};
 use serde_json::Value;
 
 fn parse(title: &str) -> Record {
@@ -454,7 +454,7 @@ fn spans_always_reproduce_raw_text() {
 
 #[test]
 fn citations_named_after_tel_que_describe_the_cited_act() {
-    use legal_titles::{scan, Statement};
+    use lexcite::{scan, Statement};
     let c = scan(
         "Loi n° 18-006 du 27 juin 2018 modifiant et complétant la loi 06-006 du 9 mars 2006 portant organisation des élections, telle que modifiée et complétée par la loi 15-001 du 12 février 2015 et la loi 17-013 du 24 décembre 2017",
         Statement::Title,
@@ -581,7 +581,7 @@ fn the_longest_kind_phrase_wins() {
         assert_eq!(r.family, family, "{title}");
         assert!(
             n.canonical_title
-                .starts_with(legal_titles::lexicon::work_type_label(work_type).unwrap()),
+                .starts_with(lexcite::lexicon::work_type_label(work_type).unwrap()),
             "{title}"
         );
     }
@@ -592,7 +592,7 @@ fn the_longest_kind_phrase_wins() {
 
 #[test]
 fn a_finer_type_still_resolves_against_the_platform_type() {
-    use legal_titles::{scan, Statement, WorkIndex};
+    use lexcite::{scan, Statement, WorkIndex};
     let csv = "id,kind,type,title\n\
         w1,normative-act,law,Loi de finances n° 23/055 du 27 décembre 2023 pour l'exercice 2024\n\
         w2,normative-act,decree,Décret n° 23/055 du 27 décembre 2023 portant x\n";
@@ -646,7 +646,7 @@ fn a_merging_act_replaces_the_acts_it_merges() {
 }
 
 mod citation_rules {
-    use legal_titles::{scan, Statement};
+    use lexcite::{scan, Statement};
 
     fn rels(text: &str) -> Vec<(Vec<String>, Option<String>, Option<&'static str>)> {
         scan(text, Statement::Text)
@@ -691,7 +691,7 @@ mod citation_rules {
             (r.relation_type, r.direction),
             (
                 "repeals",
-                legal_titles::relation_phrase::Direction::Incoming
+                lexcite::relation_phrase::Direction::Incoming
             )
         );
     }
