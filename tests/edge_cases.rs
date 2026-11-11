@@ -603,3 +603,44 @@ fn a_finer_type_still_resolves_against_the_platform_type() {
     );
     assert_eq!(idx.resolve(&c[0]).1.map(|w| w.id.as_str()), Some("w1"));
 }
+
+#[test]
+fn joined_introducers_are_left_out_of_the_subject() {
+    let r = parse("Loi n° 06-005 du 27 février 2006 modifiant et complétant certaines dispositions de la loi électorale");
+    assert_eq!(r.acts.len(), 1);
+    assert_eq!(
+        subject(&r),
+        (
+            "certaines dispositions de la loi électorale".into(),
+            AppliesTo::Primary
+        )
+    );
+
+    let r = parse("Loi de finances n° 17-005 du 23 juin 2017 pour l’exercice 2017");
+    assert_eq!(r.subject.as_ref().unwrap().m.status, Status::Clear);
+    assert_eq!(subject(&r).0, "l’exercice 2017");
+}
+
+#[test]
+fn a_merging_act_replaces_the_acts_it_merges() {
+    let r = parse("Arrêté interministériel n°001/CAB/MIN.REPA/GLM/HK/FBK/2026 et n°005/CAB/MIN-FP/MEL/ du 29 janvier 2026 modifiant, complétant et fusionnant l'Arrêté interministériel n°006/CAB/MIN.REPA/GLM/DC/HK-FBK-KEN/EN/2025 du 21 octobre 2025 portant création du comité");
+    assert_eq!(r.acts.len(), 2);
+    assert_eq!(
+        raws(&r, 0),
+        vec!["001/CAB/MIN.REPA/GLM/HK/FBK/2026", "005/CAB/MIN-FP/MEL/"]
+    );
+    assert_eq!(iso(&r, 0).as_deref(), Some("2026-01-29"));
+    assert_eq!(
+        r.acts[1].spec_relations(),
+        vec!["amends", "completes", "other"]
+    );
+    assert_eq!(r.acts[1].relations[2].relation_type, "replaces");
+    assert_eq!(
+        raws(&r, 1),
+        vec!["006/CAB/MIN.REPA/GLM/DC/HK-FBK-KEN/EN/2025"]
+    );
+    assert_eq!(
+        subject(&r),
+        ("création du comité".into(), AppliesTo::Related)
+    );
+}

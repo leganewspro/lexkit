@@ -12,6 +12,21 @@
 - `scripts/sample_gold.py` and `gold/v1/`: the 400-title calibration set of section 7, drawn by stratum with duplicate
   groups, as 360 pre-filled drafts and 40 blind titles.
 
+### Changed
+
+- New subject introducer list: purpose (« visant », « destiné à »), modification and extinction verbs, grants and
+  appointments (« allouant », « promulguant »), injunctions and exemptions (« soumettant », « exonérant »),
+  « applicable », « pris » and « pour ». Joined introducers (« modifiant et complétant », « fixant, déterminant ») are
+  left out of the subject together. 44 corpus subjects move from ambiguous to clear; no act changes.
+- The benchmark counts clear and ambiguous subjects, and ambiguous subjects must not rise.
+- « fusionnant » is an operator (spec `other`, platform `replaces`) and an introducer, so « modifiant, complétant et
+  fusionnant l'Arrêté … » names the merged act.
+
+### Fixed
+
+- A number that ends with a slash (`005/CAB/MIN-FP/MEL/ du …`) no longer takes the next word. 16 corpus numbers lose a
+  trailing « du », with their canonical form and fingerprint.
+
 ## 0.4.0 - 2026-11-11
 
 ### Changed

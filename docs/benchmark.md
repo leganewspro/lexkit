@@ -31,7 +31,8 @@ Only `extraction` and `citations` compare with hand-checked answers. `corpus` an
 they catch regressions and show where to work next, not whether a value is right.
 
 The gate covers extraction exactness and field accuracy, citation F1 and field accuracy, the number of sufficient
-titles and resolved citations (must not fall), and schema-invalid, unparseable and insufficient titles (must not rise).
+titles and resolved citations (must not fall), and schema-invalid, unparseable and insufficient titles and ambiguous
+subjects (must not rise).
 Speed is reported, never gated.
 
 ## Extraction gold set
@@ -97,6 +98,7 @@ detection and the accuracy of each field of the matched pairs, overall and per c
 | Citations, date accuracy | 0.94 |
 | Corpus, sufficient / partial / insufficient | 4,279 / 813 / 214 |
 | Corpus, unparseable | 55 |
+| Corpus, subjects clear / ambiguous | 2,666 / 719 |
 | Relations, cited acts resolved to a Work | 150 of 582 |
 | Relations, platform non-visa relations also stated in a title | 28 of 146 |
 

@@ -9,7 +9,7 @@ Measures, with the release binary:
                scored field by field with scripts/compare.py
   citations    gold citation records (tests/data/citations.v1.jsonl), scored with
                scripts/compare_citations.py
-  corpus       dataset/works.csv: families, sufficiency, flags, schema validity,
+  corpus       dataset/works.csv: families, sufficiency, flags, subjects, schema validity,
                shared identity keys, corpus dates that differ from the title
   relations    citations found in the corpus titles, resolved against the corpus,
                compared with dataset/work_relations.csv
@@ -45,7 +45,7 @@ GATED = [
     "relations.resolved",
 ]
 # Metrics where a higher value than the baseline is a regression.
-GATED_DOWN = ["corpus.schema_invalid", "corpus.unparseable", "corpus.insufficient"]
+GATED_DOWN = ["corpus.schema_invalid", "corpus.unparseable", "corpus.insufficient", "corpus.subject_ambiguous"]
 
 
 def module(name):
@@ -127,6 +127,8 @@ def corpus(binary, works):
         "partial": suff["partial"],
         "insufficient": suff["insufficient"],
         "unparseable": flags["unparseable"],
+        "subject_clear": sum(1 for r in records if (r.get("subject") or {}).get("status") == "clear"),
+        "subject_ambiguous": sum(1 for r in records if (r.get("subject") or {}).get("status") == "ambiguous"),
         "cites_other_acts": flags["cites_other_acts"],
         "families": dict(sorted(collections.Counter(r["family"] for r in records).items())),
         "keys": sum(1 for n in norm if n["key"]),

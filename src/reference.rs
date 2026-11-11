@@ -52,8 +52,12 @@ pub fn read_reference(t: &Text, p: usize) -> Option<(usize, usize)> {
         if q >= t.len() || q == e {
             break;
         }
-        // Spaced separator: `001 /CAB`, `189 / CAB`.
-        if t.chars[e - 1] == '/' || t.chars[q] == '/' {
+        // Spaced separator: `001 /CAB`, `189 / CAB`. A number that ends with a
+        // slash before a French word (`005/CAB/MEL/ du`) ends there.
+        let next_is_word = t
+            .word_end(q)
+            .is_some_and(|we| t.chars[q..we].iter().all(|c| c.is_lowercase()));
+        if (t.chars[e - 1] == '/' && !next_is_word) || t.chars[q] == '/' {
             e = t.run_end(q);
             continue;
         }

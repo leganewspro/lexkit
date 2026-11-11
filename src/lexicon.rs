@@ -822,6 +822,8 @@ pub const OPERATORS: &[Operator] = &[
     op(&["remplacant"], "other", "replaces"),
     op(&["portant", "substitution"], "other", "replaces"),
     op(&["substituant"], "other", "replaces"),
+    // A merged act is replaced by the act that merges it.
+    op(&["fusionnant"], "other", "replaces"),
     // Ratification, accession, approval and signature.
     op(&["portant", "ratification"], "other", "ratifies"),
     op(&["autorisant", "la", "ratification"], "other", "ratifies"),
@@ -853,32 +855,64 @@ pub const OPERATORS: &[Operator] = &[
 ];
 
 /// Words that open a subject clause. The introducer is excluded from the span.
+///
+/// The parser tries an operator before an introducer: « modifiant la loi n° … »
+/// names a related act, and only « modifiant certaines dispositions… » with no
+/// act after it opens a subject here.
 pub const INTRODUCERS: &[&str] = &[
+    // Attribution, organisation and regulation.
     "portant",
     "fixant",
-    "relatif",
-    "relative",
-    "relatifs",
-    "relatives",
-    "concernant",
-    "determinant",
     "instituant",
     "creant",
     "organisant",
     "reglementant",
+    "reorganisant",
+    "etablissant",
+    "instaurant",
+    "definissant",
+    "encadrant",
+    "reglant",
+    "harmonisant",
+    "unifiant",
+    // Purpose.
+    "visant",
+    "tendant",
+    "destine",
+    "destinee",
+    "destines",
+    "destinees",
+    // Modification, restructuring and extinction.
+    "modifiant",
+    "completant",
+    "rectifiant",
+    "revisant",
+    "reformant",
+    "abrogeant",
+    "supprimant",
+    "rapportant",
+    "annulant",
+    "prorogeant",
+    "remplacant",
+    "substituant",
+    "renouvelant",
+    "reconduisant",
+    "etendant",
+    "fusionnant",
+    // Authorisation, grant and appointment.
     "approuvant",
     "autorisant",
     "accordant",
     "nommant",
     "conferant",
-    "definissant",
-    "etablissant",
-    "instaurant",
     "designant",
     "agreant",
     "octroyant",
     "attribuant",
     "habilitant",
+    "allouant",
+    "promulguant",
+    // Regulation, injunction and derogation.
     "interdisant",
     "suspendant",
     "declarant",
@@ -887,7 +921,32 @@ pub const INTRODUCERS: &[&str] = &[
     "ordonnant",
     "mettant",
     "reconnaissant",
+    "determinant",
+    "derogeant",
+    "sanctionnant",
+    "reprimant",
+    "soumettant",
+    "dispensant",
+    "exonerant",
+    "validant",
+    // Supranational law.
+    "transposant",
+    "ratifiant",
+    "interpretant",
+    // Relational adjectives and past participles.
+    "relatif",
+    "relative",
+    "relatifs",
+    "relatives",
+    "concernant",
+    "applicable",
+    "applicables",
+    "pris",
+    "prise",
+    "prises",
+    // Prepositions.
     "sur",
+    "pour",
 ];
 
 /// Articles that may precede a cited act after an operator.

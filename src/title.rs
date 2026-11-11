@@ -57,9 +57,27 @@ impl Default for Options {
 
 pub const ANNOTATOR: &str = concat!("legal-titles/", env!("CARGO_PKG_VERSION"));
 
-fn intro_at(t: &Text, p: usize) -> Option<usize> {
+fn is_introducer_at(t: &Text, p: usize) -> Option<usize> {
     let w = t.words_from(p, 1).into_iter().next()?;
     (w.start == t.skip_ws(p) && INTRODUCERS.contains(&w.folded.as_str())).then_some(w.end)
+}
+
+/// The end of the introducer at `p`, joined verbs included: « modifiant et
+/// complétant », « fixant, déterminant » are one introducer, left out of the subject.
+fn intro_at(t: &Text, p: usize) -> Option<usize> {
+    let mut end = is_introducer_at(t, p)?;
+    loop {
+        let q = t.skip_ws(end);
+        let after_join = if t.at(q) == Some(',') {
+            Some(q + 1)
+        } else {
+            t.word_is(q, "et")
+        };
+        match after_join.and_then(|j| is_introducer_at(t, j)) {
+            Some(e) => end = e,
+            None => return Some(end),
+        }
+    }
 }
 
 fn subject_from(t: &Text, s: usize, e: usize, applies_to: AppliesTo) -> Option<Subject> {
