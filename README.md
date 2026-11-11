@@ -12,9 +12,10 @@ lexcite reduces each title to an identity key, finds the acts any legal text cit
 states to each (amends, repeals, implements, based on), and links those citations to known documents. On the 5,306
 titles of the Leganews corpus, it gives 4,279 titles (81%) enough fields to identify their act, produces a
 schema-valid record for every title, and processes the whole corpus in under half a second on a laptop CPU. It
-reproduces the specification's eight gold records exactly and finds all 53 citations of a 42-statement gold set with
-the right relation; that set guided development, so a 400-title stratified calibration set is drawn for human
-annotation to measure accuracy independently. Linking the citations found in titles yields 152 resolved references,
+reproduces the specification's eight gold records exactly, and on a 58-statement citation gold set it finds 68 of 71
+citations with no false one and the right relation for each; the three it misses are an act cited by name only. Most
+of that set guided development, so a 400-title stratified calibration set is drawn for human annotation to measure
+accuracy independently. Linking the citations found in titles yields 152 resolved references,
 107 of which are relations the platform did not hold yet.
 
 ## How to cite the previous work

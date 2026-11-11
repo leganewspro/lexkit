@@ -72,9 +72,11 @@ Agreement between two annotators (Cohen's kappa, section 7) is not computed yet.
 
 ## Citation gold set
 
-`tests/data/citations.v1.jsonl` holds 42 statements drawn from the expression units of the platform's dev database,
-in seven categories: simple visas, visas of joint acts, visas with « telle que modifiée », visas of acts without a
-number, outgoing statements (« Sont abrogées … »), incoming statements (« Modifié par … ») and statements with a scope.
+`tests/data/citations.v1.jsonl` holds 58 statements. 42 are drawn from the expression units of the platform's dev
+database, in seven categories: simple visas, visas of joint acts, visas with « telle que modifiée », visas of acts
+without a number, outgoing statements (« Sont abrogées … »), incoming statements (« Modifié par … ») and statements
+with a scope. 16 come from an interministerial arrêté of 30 September 2026 (`decree-visa`, `decree-body`): its visas,
+including three international instruments, and the statements that cite the OHADA Uniform Act by name.
 Each record lists the citations a reader finds, with span, Work Type, numbers, day and the relation to this text under
 the platform's [relation induction](../../platform/docs/api/relation-induction.md) rules. The records are drafts
 checked by Claude; a human must confirm them like any other gold record. Score one run by hand with:
@@ -93,19 +95,20 @@ detection and the accuracy of each field of the matched pairs, overall and per c
 | Metric | Value |
 | --- | --- |
 | Extraction, gold records exact | 8 of 8 |
-| Citations, detection F1 | 1.00 (53 of 53 found, no extra) |
-| Citations, relation, date, numbers, Work Type | 1.00 each |
+| Citations, detection | 68 of 71 found, no extra (precision 1.00, recall 0.96, F1 0.98) |
+| Citations, relation, date, numbers, Work Type | 1.00 each on the citations found |
 | Corpus, sufficient / partial / insufficient | 4,279 / 813 / 214 |
 | Corpus, unparseable | 55 |
 | Corpus, subjects clear / ambiguous | 2,666 / 719 |
-| Relations, cited acts resolved to a Work | 152 of 615 |
+| Relations, cited acts resolved to a Work | 152 of 628 |
 | Relations, platform non-visa relations also stated in a title | 28 of 146 |
 
-The citation gold set was used to find and fix five gaps of the scanner (plural kinds, a date after the name of an act,
-passive operative phrases, « tel que » before any named act, and where a scope attaches), so 1.00 on it is not an
-independent measure any more. A held-out sample of 25 other statements from the same units read correctly, apart from
-« Loi-organique » written with a hyphen, which the kind list does not hold. Grow the gold set with new statements before
-reading the score as accuracy.
+The first 42 statements were used to find and fix gaps of the scanner, so their score is not an independent measure.
+The arrêté's statements were held out, except its three international instruments, whose dates (after a comma, after
+« adoptée », after « signé à … le ») were fixed on them. The three misses are the OHADA Uniform Act cited by name, with
+no number or date; finding such acts needs a list of known names. A held-out sample of 25 other statements from the
+platform read correctly, apart from « Loi-organique » written with a hyphen, which the kind list does not hold. Grow
+the gold set with new statements before reading the score as accuracy.
 
 ## Results on the corpus
 
@@ -120,7 +123,7 @@ included.
 - `normalize` gives 5,092 titles a key. 351 keys are shared by two Works or more. Most of these groups have identical
   titles, and the rest differ by spacing, `n°` or `N°`, or dash style: they look like duplicate Works in the platform
   corpus.
-- `cite --title` finds 615 acts cited in titles. 470 carry a number and a day, and 152 resolve to one Work. 107 of the
+- `cite --title` finds 628 acts cited in titles. 471 carry a number and a day, and 152 resolve to one Work. 107 of the
   resolved pairs are not in `work_relations.csv`, so the platform does not hold them as relations yet. Of the 146
   platform relations that are not visas, 28 are also stated in a title.
 
@@ -134,6 +137,8 @@ included.
 - In a title, a date written after the issuer (`Décision n° 009/ARPTC/2022 du Collège de l'Autorité … du 19 avril
   2022`) is not read, so the act has no date. `cite` reads it.
 - « Loi-organique » written with a hyphen is not in the kind list.
+- An act cited by its name only, with no number or date (« l'Acte uniforme portant organisation des procédures
+  simplifiées de recouvrement et des voies d'exécution »), is not a citation.
 - `CD-<province>` jurisdictions are never produced; every national or provincial act is `CD`. The specification
   leaves the province codes open (section 8).
 - `scheme` is a shape heuristic. A legislative number written with a dash (`11-007`) is `historical`, as the

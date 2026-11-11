@@ -19,7 +19,7 @@ use regex::Regex;
 use serde::Serialize;
 
 use crate::acts::{
-    assemble, date_after_name, match_type, parse_zone, skip_determiners, KindContext,
+    assemble, attached_at, date_after_name, match_type, parse_zone, skip_determiners, KindContext,
 };
 use crate::identity::platform_fingerprint;
 use crate::model::{Act, ReferenceKind, Span};
@@ -113,7 +113,7 @@ fn named_acts(t: &Text) -> Vec<Citation> {
         };
         let type_end = dt.m.end().unwrap_or(i);
         let mut zone = parse_zone(t, type_end);
-        if zone.dates.is_empty() {
+        if zone.dates.is_empty() && !attached_at(t, i) {
             if let Some((d, e)) = date_after_name(t, zone.end.max(type_end)) {
                 zone.dates.push((zone.refs.len().checked_sub(1), d));
                 zone.end = e;

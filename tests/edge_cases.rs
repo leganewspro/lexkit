@@ -673,6 +673,34 @@ mod citation_rules {
     }
 
     #[test]
+    fn international_instruments_dated_after_a_comma_or_their_signature() {
+        let c = rels("Vu la Convention sur les privilèges et immunités des Nations Unies, du 13 février 1946 ;");
+        assert_eq!(
+            (c[0].1.as_deref(), c[0].2),
+            (Some("1946-02-13"), Some("based-on"))
+        );
+        let c = rels("Vu la Convention de Vienne sur les relations diplomatiques, adoptée du 18 avril 1961 ;");
+        assert_eq!(c[0].1.as_deref(), Some("1961-04-18"));
+        // Signed on one date and revised on another: the signature dates the treaty.
+        let c = rels("Vu le Traité relatif à l'Organisation pour l'Harmonisation en Afrique du Droit des Affaires (OHADA) signé à Port-Louis le 17 octobre 1993, tel que révisé à Québec le 17 octobre 2008 ;");
+        assert_eq!(c[0].1.as_deref(), Some("1993-10-17"));
+        // The act a protocol is attached to is part of its name, and borrows no date.
+        let c = scan("Vu le Protocole à la Charte africaine des droits de l’homme et des peuples relatif aux droits des femmes du 11 juillet 2003 ;", Statement::Text);
+        assert_eq!(c.len(), 1);
+        assert_eq!(
+            (c[0].work_type, c[0].date.as_deref()),
+            (Some("protocol"), Some("2003-07-11"))
+        );
+        // The attached act's own date is skipped when a later one dates the protocol.
+        let c = scan("Vu le Protocole additionnel aux Conventions de Genève du 12 août 1949 relatif à la protection des victimes des conflits armés non internationaux du 8 juin 1977 ;", Statement::Text);
+        assert_eq!(c[0].date.as_deref(), Some("1977-06-08"));
+        // A comma before anything else still ends the name.
+        let c =
+            rels("Vu la Convention de Vienne, spécialement en son article 31, du 23 mai 1969 ;");
+        assert_eq!(c.len(), 0);
+    }
+
+    #[test]
     fn passive_phrases_act_on_the_act_named_before_or_after() {
         assert_eq!(rels("L’Ordonnance n° 81-067 du 07 mai 1981 ainsi que toutes les dispositions antérieures contraires au présent Décret sont abrogées.")[0].2, Some("repeals"));
         assert_eq!(rels("Sont abrogées l’Ordonnance n° 14/010 du 14 mai 2014 ainsi que toutes les dispositions contraires.")[0].2, Some("repeals"));
@@ -689,10 +717,7 @@ mod citation_rules {
         let r = c[0].relation.as_ref().unwrap();
         assert_eq!(
             (r.relation_type, r.direction),
-            (
-                "repeals",
-                lexcite::relation_phrase::Direction::Incoming
-            )
+            ("repeals", lexcite::relation_phrase::Direction::Incoming)
         );
     }
 

@@ -373,33 +373,121 @@ const NAME_STOPS: &[&str] = &[
     "specialement",
 ];
 
+/// Whether the act named at `p` is what another act is attached to: it follows
+/// « à la », « à l' », « au » or « aux » (« Protocole à la Charte », « Avenant au
+/// contrat »). The date after such a name dates the enclosing act.
+pub fn attached_at(t: &Text, p: usize) -> bool {
+    let words: Vec<String> = t.fold[p.saturating_sub(12)..p]
+        .iter()
+        .collect::<String>()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_string)
+        .collect();
+    matches!(
+        words
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>()
+            .as_slice(),
+        [.., "a", "la" | "l"] | [.., "au" | "aux"]
+    )
+}
+
+/// Words that describe a convention or a treaty inside its name (« Convention
+/// sur les privilèges… », « Traité relatif à l'OHADA… »). They introduce a
+/// subject elsewhere, but here the date still follows the name.
+const NAME_DESCRIBERS: &[&str] = &[
+    "relatif",
+    "relative",
+    "relatifs",
+    "relatives",
+    "sur",
+    "pour",
+    "concernant",
+];
+
+/// Participles that introduce how an instrument was made, before its date
+/// (« adoptée du 18 avril 1961 », « signé à Port-Louis le 17 octobre 1993 »).
+const MAKING: &[&str] = &[
+    "adopte", "adoptee", "adoptes", "adoptees", "signe", "signee", "signes", "signees", "conclu",
+    "conclue", "conclus", "conclues", "fait", "faite", "faits", "faites", "ouvert", "ouverte",
+    "ouverts", "ouvertes",
+];
+
 /// A date written after the name of an act (« la Convention du caissier de
 /// l'État du 20 janvier 2004 », « la Constitution de la République
 /// démocratique du Congo du 18 février 2006 »). The name runs at most
-/// fourteen words from `from` and stops at punctuation, a subject introducer,
-/// another act or a number.
+/// twenty-four words from `from`. It may hold an acronym in brackets
+/// (« (OHADA) »), a comma before its date (« …, du 13 février 1946 ») and a
+/// participle of making (« signé à Port-Louis le 17 octobre 1993 »), after
+/// which « le » also introduces the date. It stops at other punctuation, a
+/// subject introducer, « tel que », another act or a number.
 pub fn date_after_name(t: &Text, from: usize) -> Option<(DateMention, usize)> {
     let mut p = from;
-    for _ in 0..14 {
-        let q = t.skip_ws(p);
-        let c = t.at(q)?;
-        if matches!(
-            c,
-            ',' | ';' | ':' | '(' | ')' | '«' | '»' | '.' | '-' | '–' | '—'
-        ) {
-            return None;
+    let mut made = false;
+    // Through an attached act (« Protocole additionnel aux Conventions de Genève
+    // du 12 août 1949 relatif … du 8 juin 1977 »), the first date may be that
+    // act's own: it is kept only when no later date dates the enclosing act.
+    let mut through_attached = false;
+    let mut held: Option<(DateMention, usize)> = None;
+    let word_at = |q: usize| t.word_end(q).map(|we| (we, t.folded(q, we)));
+    for _ in 0..24 {
+        let mut q = t.skip_ws(p);
+        let Some(c) = t.at(q) else { break };
+        if c == '(' {
+            // An acronym in brackets belongs to the name.
+            let Some(close) = (q + 1..(q + 40).min(t.len())).find(|&i| t.chars[i] == ')') else {
+                break;
+            };
+            if t.chars[q + 1..close].contains(&'(') {
+                break;
+            }
+            p = close + 1;
+            continue;
         }
-        if let Some(found) = parse_dated_by(t, q) {
-            return Some(found);
+        if c == ',' {
+            // A comma ends the name unless its date or a participle of making follows.
+            let r = t.skip_ws(q + 1);
+            let next = word_at(r).map(|(_, w)| w);
+            let dated = parse_dated_by(t, r).is_some();
+            if !dated && !next.as_deref().is_some_and(|w| MAKING.contains(&w)) {
+                break;
+            }
+            q = r;
+        } else if matches!(c, ';' | ':' | ')' | '«' | '»' | '.' | '-' | '–' | '—') {
+            break;
         }
-        let we = t.word_end(q)?;
-        let w = t.folded(q, we);
-        if INTRODUCERS.contains(&w.as_str())
+        let Some((we, w)) = word_at(q) else { break };
+        let found = parse_dated_by(t, q).or_else(|| {
+            (made && w == "le")
+                .then(|| crate::date::parse_date(t, t.skip_ws(we)))
+                .flatten()
+        });
+        if let Some((d, end)) = found {
+            if through_attached && held.is_none() {
+                held = Some((d, end));
+                p = end;
+                continue;
+            }
+            return Some((d, end));
+        }
+        if MAKING.contains(&w.as_str()) {
+            made = true;
+        } else if let Some(inner) = match_type(t, q, KindContext::Normative) {
+            // « Protocole à la Charte africaine … du 11 juillet 2003 »: the act the
+            // instrument is attached to is part of its name. Any other act ends it.
+            if !attached_at(t, q) {
+                break;
+            }
+            through_attached = true;
+            p = inner.m.end().unwrap_or(we);
+            continue;
+        } else if (INTRODUCERS.contains(&w.as_str()) && !NAME_DESCRIBERS.contains(&w.as_str()))
             || NAME_STOPS.contains(&w.as_str())
-            || match_type(t, q, KindContext::Normative).is_some()
             || prefix_at(t, q).is_some()
         {
-            return None;
+            break;
         }
         p = if t.at(we).is_some_and(is_apostrophe) {
             we + 1
@@ -407,5 +495,5 @@ pub fn date_after_name(t: &Text, from: usize) -> Option<(DateMention, usize)> {
             we
         };
     }
-    None
+    held
 }

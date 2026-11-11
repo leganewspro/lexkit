@@ -34,6 +34,12 @@
 
 ### Fixed
 
+- Dates of international instruments: a name may hold an acronym in brackets, « relatif à », « sur » or « pour », and
+  a comma before its date (« Convention … des Nations Unies, du 13 février 1946 »); after « adopté », « signé »,
+  « conclu » or « fait », « le » also introduces the date (« signé à Port-Louis le 17 octobre 1993 »). A protocol's
+  name runs through the act it is attached to (« Protocole à la Charte africaine … du 11 juillet 2003 »), and a date
+  of that act is skipped when a later one dates the protocol (« … de Genève du 12 août 1949 … du 8 juin 1977 »).
+- The citation gold set adds 16 statements from an interministerial arrêté of 30 September 2026.
 - Citation detection, measured on the citation gold set (relation accuracy 0.80 to 1.00, recall 0.96 to 1.00):
   - plural kinds name one joint act (« les Arrêtés interministériels n° … et n° … »); with no number or date, a plural
     kind is a common noun (« portant approbation des décisions de l'assemblée générale »);
