@@ -10,7 +10,7 @@ use serde::Deserialize;
 use lexcite::record::Origin;
 use lexcite::Options;
 
-use crate::{Context, Result};
+use lexkit::io::{read_jsonl as read_json_lines, Context, Result};
 
 #[derive(Clone, Copy, ValueEnum, PartialEq, Eq)]
 pub enum Format {
@@ -144,18 +144,10 @@ fn read_lines(reader: impl Read) -> Result<Vec<Item>> {
 }
 
 fn read_jsonl(reader: impl Read) -> Result<Vec<Item>> {
-    let mut items = Vec::new();
-    for (i, line) in BufReader::new(reader).lines().enumerate() {
-        let line = line?;
-        if line.trim().is_empty() {
-            continue;
-        }
-        let mut item: Item =
-            serde_json::from_str(&line).with_context(|| format!("line {}", i + 1))?;
-        item.row = i as u64 + 1;
-        items.push(item);
-    }
-    Ok(items)
+    Ok(read_json_lines::<Item>(reader)?
+        .into_iter()
+        .map(|(row, item)| Item { row, ..item })
+        .collect())
 }
 
 fn read_csv(reader: impl Read, input: &Input) -> Result<Vec<Item>> {

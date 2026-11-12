@@ -5,4 +5,5 @@
 //! on the folded copy is a span of the original and every offset is a code-point offset. This crate holds text
 //! mechanics only: no annotation record, Work Type or unit kind, which belong to the tool that reads them.
 
+pub mod io;
 pub mod text;

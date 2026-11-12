@@ -7,24 +7,7 @@
 mod input;
 mod stats;
 
-/// Errors of the command line: any I/O, CSV or JSON error, with an optional context line.
-type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-
-/// Prefix an error with what was being done (`cannot read input: …`).
-trait Context<T> {
-    fn context(self, what: &str) -> Result<T>;
-    fn with_context(self, what: impl FnOnce() -> String) -> Result<T>;
-}
-
-impl<T, E: std::fmt::Display> Context<T> for std::result::Result<T, E> {
-    fn context(self, what: &str) -> Result<T> {
-        self.map_err(|e| format!("{what}: {e}").into())
-    }
-
-    fn with_context(self, what: impl FnOnce() -> String) -> Result<T> {
-        self.map_err(|e| format!("{}: {e}", what()).into())
-    }
-}
+use lexkit::io::{emit, Context, Result};
 
 use std::fs::File;
 use std::io::{self, BufRead, BufWriter, Write};
@@ -32,7 +15,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::json;
 
 use input::{options, read_items, Input};
@@ -93,13 +76,6 @@ struct IdentifyItem {
     work_type: Option<String>,
     numbers: Vec<String>,
     date: Option<String>,
-}
-
-/// Write one value as one line of JSON.
-fn emit(out: &mut impl Write, value: &impl Serialize) -> Result<()> {
-    serde_json::to_writer(&mut *out, value)?;
-    writeln!(out)?;
-    Ok(())
 }
 
 fn run(cli: Cli) -> Result<()> {
