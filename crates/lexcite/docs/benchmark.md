@@ -78,7 +78,7 @@ without a number, outgoing statements (« Sont abrogées … »), incoming state
 with a scope. 16 come from an interministerial arrêté of 30 September 2026 (`decree-visa`, `decree-body`): its visas,
 including three international instruments, and the statements that cite the OHADA Uniform Act by name.
 Each record lists the citations a reader finds, with span, Work Type, numbers, day and the relation to this text under
-the platform's [relation induction](../../platform/docs/api/relation-induction.md) rules. The records are drafts
+the platform's [relation induction](../../../../platform/docs/api/relation-induction.md) rules. The records are drafts
 checked by Claude; a human must confirm them like any other gold record. Score one run by hand with:
 
 ```sh

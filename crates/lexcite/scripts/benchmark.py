@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Benchmark lexcite and compare the result with the saved baseline.
 
-usage: python3 scripts/benchmark.py [--bin target/release/lexcite] [--update-baseline] [--no-gate]
+usage: python3 scripts/benchmark.py [--bin ../../target/release/lexcite] [--update-baseline] [--no-gate]
 
 Measures, with the release binary:
   extraction   gold title records (tests/data/edge_cases.v1.jsonl, plus every record
@@ -186,7 +186,7 @@ def flatten(d, prefix=""):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bin", default=str(ROOT / "target/release/lexcite"))
+    ap.add_argument("--bin", default=str(ROOT.parent.parent / "target/release/lexcite"))
     ap.add_argument("--works", default=str(ROOT / "dataset/works.csv"))
     ap.add_argument("--relations", default=str(ROOT / "dataset/work_relations.csv"))
     ap.add_argument("--update-baseline", action="store_true")

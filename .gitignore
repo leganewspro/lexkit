@@ -1,4 +1,4 @@
 /target
 __pycache__/
-/benchmarks/latest.json
-/out
+/crates/*/benchmarks/latest.json
+/crates/*/out

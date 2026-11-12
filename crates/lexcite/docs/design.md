@@ -14,7 +14,7 @@ and the platform's resolver refuses to guess when several Works fit. `WorkIndex`
 
 ## Glossary
 
-lexcite speaks the platform's language ([domain model](../../platform/docs/shared/domain-model.md)) in its code and
+lexcite speaks the platform's language ([domain model](../../../../platform/docs/shared/domain-model.md)) in its code and
 in its own outputs (`normalize`, `cite`). The annotation record keeps the specification's field names, because the
 schema fixes them; `record.rs` maps them with serde.
 

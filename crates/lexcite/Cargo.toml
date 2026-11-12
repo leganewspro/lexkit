@@ -1,0 +1,28 @@
+[package]
+name = "lexcite"
+description = "Parser, normaliser and citation detector for DRC legal act titles (Annotation Specification v1)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "lexcite"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lexcite"
+path = "src/bin/lexcite/main.rs"
+
+[dependencies]
+clap.workspace = true
+csv.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+jsonschema.workspace = true
