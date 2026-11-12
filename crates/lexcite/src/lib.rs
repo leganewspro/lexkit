@@ -28,7 +28,7 @@ pub mod index;
 pub mod lexicon;
 pub mod reading;
 pub mod record;
-pub mod text;
+pub use lexkit::text;
 pub mod title;
 
 pub use citation::{scan, Citation, Statement};

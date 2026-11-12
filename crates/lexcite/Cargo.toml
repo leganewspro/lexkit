@@ -17,6 +17,7 @@ name = "lexcite"
 path = "src/bin/lexcite/main.rs"
 
 [dependencies]
+lexkit.workspace = true
 clap.workspace = true
 csv.workspace = true
 regex.workspace = true

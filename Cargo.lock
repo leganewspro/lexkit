@@ -611,11 +611,16 @@ dependencies = [
  "clap",
  "csv",
  "jsonschema",
+ "lexkit",
  "regex",
  "serde",
  "serde_json",
  "unicode-normalization",
 ]
+
+[[package]]
+name = "lexkit"
+version = "0.9.0"
 
 [[package]]
 name = "libc"
