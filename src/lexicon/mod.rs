@@ -204,6 +204,7 @@ pub fn family_of_work_type(key: &str) -> Option<Family> {
     NORMATIVE_TYPES
         .iter()
         .chain(ABBREVIATED_TYPES.iter().map(|(_, k)| k))
+        .chain(std::iter::once(&BARE_ORDER))
         .find(|k| k.work_type == key)
         .map(|k| k.family)
 }

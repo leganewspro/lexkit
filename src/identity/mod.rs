@@ -258,6 +258,28 @@ mod tests {
     }
 
     #[test]
+    fn a_bare_arrete_is_found_by_the_arrete_it_cites() {
+        // « Arrêté n° … » is the plain `order`, which names no finer type.
+        let stored = identify(
+            Some("order"),
+            &numbers(&["081/CAB/MIN/ENRH/18"]),
+            Some("2018-12-27"),
+        );
+        let cited = citation_keys(
+            Some("order"),
+            &numbers(&["081/CAB/MIN/ENRH/18"]),
+            Some("2018-12-27"),
+        );
+        let loose = citation_loose_keys(
+            Some("order"),
+            &numbers(&["081/CAB/MIN/ENRH/18"]),
+            Some("2018-12-27"),
+        );
+        assert!(stored.keys.iter().any(|k| cited.contains(k)));
+        assert!(!loose.is_empty());
+    }
+
+    #[test]
     fn nothing_to_match_on_gives_no_key() {
         assert!(identify(Some("law"), &numbers(&["1"]), None)
             .keys

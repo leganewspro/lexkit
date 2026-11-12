@@ -10,7 +10,7 @@
 - `normalize` gives `keys` (the key and, for a joint act, the key of each number) and `loose_keys` (the same with `*` for the Work Type). `cite` gives each
   citation `keys` (its numbers and day with every Work Type the cited type can designate, in each legal order) and `loose_keys`, and `fingerprint` is removed from
   both. The platform finds a Work with one indexed query on these keys and needs no copy of the Work Type tree. `WorkIndex` resolves by keys, then by loose keys
-  when exactly one Work has one: 179 of the 641 cited acts resolve (178 before), and a decision cited in a law no longer matches by number and day (2 citations).
+  when exactly one Work has one: 180 of the 641 cited acts in titles resolve (178 before), and a decision cited in a law no longer matches by number and day (2 citations).
 - `lexcite identify` replaces `fingerprint`: it writes `{id, numbers, key, keys, loose_keys}` for numbers typed by hand and a Work Type.
 
 ### Added
