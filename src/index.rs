@@ -1,11 +1,9 @@
 //! An index of known Works, read from their titles, that answers which Work a citation names.
 //!
-//! It follows the platform's `DbalCitedTextResolver`: a citation matches a
-//! Work when its numbers and its day match. When several Works match, the
-//! Work Type separates them (a citation that only says « arrêté » fits any
-//! arrêté), and a citation that still fits several has no answer, because a
-//! wrong relation is worse than a missing one. A joint act cited by one of
-//! its numbers is found through that number.
+//! A citation matches a Work when one of the identity keys it can have is a key of the Work's title
+//! (`Normalized::keys`): the numbers and the day, with a Work Type the cited type can designate. A
+//! joint act cited by one of its numbers is found through that number's key. A citation that fits
+//! several Works has no answer, because a wrong relation is worse than a missing one.
 
 use std::collections::HashMap;
 use std::io::Read;
@@ -13,8 +11,7 @@ use std::io::Read;
 use serde::Serialize;
 
 use crate::citation::Citation;
-use crate::identity::{normalize, platform_fingerprint};
-use crate::lexicon::work_types_compatible;
+use crate::identity::normalize;
 use crate::title::{parse_title, Options};
 
 /// One Work of the index.
@@ -42,8 +39,7 @@ pub enum CitationResolution {
 #[derive(Debug, Default)]
 pub struct WorkIndex {
     works: Vec<IndexedWork>,
-    by_fingerprint: HashMap<String, Vec<usize>>,
-    by_number: HashMap<String, Vec<usize>>,
+    by_key: HashMap<String, Vec<usize>>,
 }
 
 impl WorkIndex {
@@ -72,16 +68,8 @@ impl WorkIndex {
                 .map(str::to_string)
                 .or_else(|| n.work_type.map(str::to_string)),
         });
-        let day = rec.primary().and_then(|a| a.day());
-        if let Some(fp) = &n.fingerprint {
-            self.by_fingerprint.entry(fp.clone()).or_default().push(i);
-        }
-        if n.numbers.len() > 1 {
-            for num in &n.numbers {
-                if let Some(fp) = platform_fingerprint(&[num], day) {
-                    self.by_number.entry(fp).or_default().push(i);
-                }
-            }
+        for key in n.keys.iter().chain(&n.loose_keys) {
+            self.by_key.entry(key.clone()).or_default().push(i);
         }
     }
 
@@ -109,42 +97,37 @@ impl WorkIndex {
         Ok(index)
     }
 
-    fn narrow(&self, found: &[usize], work_type: Option<&str>) -> Vec<usize> {
-        let mut ids: Vec<usize> = found.to_vec();
-        ids.dedup();
-        if ids.len() > 1 {
-            if let Some(wt) = work_type {
-                ids.retain(|&i| {
-                    self.works[i]
-                        .work_type
-                        .as_deref()
-                        .is_some_and(|w| work_types_compatible(w, wt))
-                });
-            }
-        }
-        ids
-    }
-
-    /// The Work a citation names, by numbers and day, then Work Type.
+    /// The Work a citation names, by its identity keys.
     pub fn resolve(&self, c: &Citation) -> (CitationResolution, Option<&IndexedWork>) {
         if let Some(id) = &c.linked_work_id {
             let found = self.works.iter().find(|w| w.id.eq_ignore_ascii_case(id));
             return (CitationResolution::Resolved, found);
         }
-        let Some(fp) = &c.fingerprint else {
+        if c.keys.is_empty() {
             return (CitationResolution::NotIdentifiable, None);
-        };
-        let found = self.by_fingerprint.get(fp).or_else(|| {
-            (c.numbers.len() == 1)
-                .then(|| self.by_number.get(fp))
+        }
+        let found = |keys: &[String]| -> Vec<usize> {
+            let mut found: Vec<usize> = keys
+                .iter()
+                .filter_map(|k| self.by_key.get(k))
                 .flatten()
-        });
-        let Some(found) = found else {
-            return (CitationResolution::Unknown, None);
+                .copied()
+                .collect();
+            found.sort_unstable();
+            found.dedup();
+            found
         };
-        match self.narrow(found, c.work_type).as_slice() {
-            [i] => (CitationResolution::Resolved, Some(&self.works[*i])),
+        // The keys of the cited type first; a text of another type with the same numbers and day only
+        // when exactly one text has them, since a wrong relation is worse than a missing one.
+        let strict = found(&c.keys);
+        let found = if strict.is_empty() {
+            found(&c.loose_keys)
+        } else {
+            strict
+        };
+        match found.as_slice() {
             [] => (CitationResolution::Unknown, None),
+            [i] => (CitationResolution::Resolved, Some(&self.works[*i])),
             _ => (CitationResolution::Ambiguous, None),
         }
     }

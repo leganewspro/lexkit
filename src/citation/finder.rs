@@ -1,7 +1,7 @@
 //! Finding the acts a text names: by a document type with a number or a date, or by a Markdown link to a Work.
 
 use crate::citation::{Citation, CitationRole};
-use crate::identity::platform_fingerprint;
+use crate::identity::{citation_keys, citation_loose_keys};
 use crate::reading::document_type::{attached_at, match_type, TypeContext};
 use crate::reading::name::date_after_name;
 use crate::reading::zone::{assemble, parse_zone};
@@ -61,7 +61,12 @@ fn named_acts(t: &Text) -> Vec<Citation> {
                 role: CitationRole::Cited,
                 document_type: act.document_type.value,
                 work_type: act.document_type.work_type,
-                fingerprint: platform_fingerprint(&numbers, date.as_deref()),
+                keys: citation_keys(act.document_type.work_type, &numbers, date.as_deref()),
+                loose_keys: citation_loose_keys(
+                    act.document_type.work_type,
+                    &numbers,
+                    date.as_deref(),
+                ),
                 numbers,
                 date,
                 linked_work_id: None,
@@ -103,7 +108,8 @@ fn linked_acts(text: &str, t: &Text) -> Vec<Citation> {
                 numbers: vec![],
                 date: None,
                 linked_work_id: Some(c[3].to_lowercase()),
-                fingerprint: None,
+                keys: Vec::new(),
+                loose_keys: Vec::new(),
                 relation: None,
                 resolved_work_id: None,
             }

@@ -188,6 +188,26 @@ fn is_ancestor(ancestor: &str, mut key: &str) -> bool {
     false
 }
 
+/// The Work Type keys a citation of `key` can designate: the type itself, the types it is a kind of,
+/// and the finer types that are a kind of it (a citation of « l'arrêté » can name an arrêté
+/// ministériel; a citation of an arrêté ministériel can name an act the corpus files as an arrêté).
+pub fn related_work_types(key: &str) -> Vec<&'static str> {
+    PLATFORM_WORK_TYPES
+        .iter()
+        .map(|t| t.key)
+        .filter(|k| work_types_compatible(k, key))
+        .collect()
+}
+
+/// The family of the acts a Work Type names, when a document type of the lexicon names it.
+pub fn family_of_work_type(key: &str) -> Option<Family> {
+    NORMATIVE_TYPES
+        .iter()
+        .chain(ABBREVIATED_TYPES.iter().map(|(_, k)| k))
+        .find(|k| k.work_type == key)
+        .map(|k| k.family)
+}
+
 /// Whether two Work Type keys can name the same act: equal, or one is an
 /// ancestor of the other (`arrêté` fits any `arrêté ministériel`, `loi` any `loi de finances rectificative`).
 pub fn work_types_compatible(a: &str, b: &str) -> bool {

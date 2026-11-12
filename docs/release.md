@@ -9,7 +9,7 @@ GitHub release, which becomes the latest release. A published release never chan
 ## Cut a release
 
 1. Set `version` in `Cargo.toml`, move the notes of `CHANGELOG.md` under `## X.Y.Z - date`, and run `cargo test` and `make benchmark`.
-2. If a field of the `normalize` or `cite` output is removed, renamed or changes meaning, raise `OUTPUT_SCHEMA_VERSION` in `src/lib.rs`.
+2. If a field of the `normalize`, `cite` or `identify` output is removed, renamed or changes meaning, raise `OUTPUT_SCHEMA_VERSION` in `src/lib.rs`.
 3. Commit, then `git tag vX.Y.Z` and `git push origin main vX.Y.Z`.
 4. When the workflow is green, read the digest of each tarball from its `.sha256` file on the release page.
 
@@ -22,6 +22,6 @@ platform pins the contract, not the version: the image build runs `lexcite norma
 When a release raises `OUTPUT_SCHEMA_VERSION`, the platform images stop building until the platform reads the new schema. In one commit, change:
 
 - `LexciteOutputDecoder::SCHEMA_VERSION` and the two `LEXCITE_SCHEMA_VERSION` arguments, which a test keeps equal;
-- the fingerprint fixture, with `python3 scripts/export_fingerprint_fixture.py ../platform/api/tests/Fixtures/Lexcite/fingerprints.jsonl`.
+- the PHP objects that mirror the output (generated from, or checked against, `schema/output/*.json`).
 
 A release that adds a field to the output changes nothing in the platform.

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/lexcite/output/identify.v3.schema.json",
+  "title": "A line of `lexcite identify`, output schema 3",
+  "description": "The identity of numbers typed by hand. `numbers` are in the form a key writes them, in their order, each once. `key` is null without a Work Type, a number or a whole day.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "numbers", "key", "keys", "loose_keys"],
+  "properties": {
+    "schema_version": { "const": 3 },
+    "id": { "type": "string" },
+    "numbers": { "type": "array", "items": { "type": "string" } },
+    "key": { "type": ["string", "null"] },
+    "keys": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "loose_keys": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  }
+}

@@ -36,9 +36,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use input::{options, read_items, Input};
-use lexcite::{
-    fingerprint_numbers, normalize, parse_title, platform_fingerprint, scan, Statement, WorkIndex,
-};
+use lexcite::{identify, normalize, parse_title, scan, Statement, WorkIndex};
 use stats::Stats;
 
 #[derive(Parser)]
@@ -62,18 +60,19 @@ enum Command {
         #[arg(long)]
         stats: bool,
     },
-    /// Reduce titles to their identity key, platform fingerprint and canonical title.
+    /// Reduce titles to their identity key, every key that designates them and a canonical title.
     Normalize {
         #[command(flatten)]
         input: Input,
     },
-    /// Write numbers and a day in the form a fingerprint uses, and give the fingerprint.
+    /// Write the identity of numbers typed by hand, such as an Identified Work.
     ///
-    /// Reads one JSON object per line from standard input, `{"id": "1", "numbers": ["11-002"],
-    /// "date": "2011-01-20"}`, and writes `{"id", "numbers", "fingerprint"}` with the numbers in
-    /// the fingerprint form, in their order, each once. The fingerprint is null without a number
-    /// or a day. It is the one place that writes the fingerprint of numbers that were typed.
-    Fingerprint,
+    /// Reads one JSON object per line from standard input, `{"id": "1", "work_type": "law",
+    /// "numbers": ["11-002"], "date": "2011-01-20"}` (`work_type` and `date` may be null), and writes
+    /// `{"id", "numbers", "key", "keys"}`: the numbers in the form a key writes them, in their order,
+    /// each once, the key, and every key that designates the text. It is the one place that writes
+    /// the keys of numbers that were typed.
+    Identify,
     /// Find the acts each text cites and the relation it states to them.
     Cite {
         #[command(flatten)]
@@ -87,10 +86,11 @@ enum Command {
     },
 }
 
-/// One line of input for `fingerprint`.
+/// One line of input for `identify`.
 #[derive(Deserialize)]
-struct FingerprintItem {
+struct IdentifyItem {
     id: String,
+    work_type: Option<String>,
     numbers: Vec<String>,
     date: Option<String>,
 }
@@ -132,21 +132,29 @@ fn run(cli: Cli) -> Result<()> {
                 emit(&mut out, &v)?;
             }
         }
-        Command::Fingerprint => {
+        Command::Identify => {
             for line in io::stdin().lock().lines() {
                 let line = line?;
                 if line.trim().is_empty() {
                     continue;
                 }
-                let item: FingerprintItem = serde_json::from_str(&line)
-                    .with_context(|| "a line is not {\"id\", \"numbers\", \"date\"}".to_string())?;
+                let item: IdentifyItem = serde_json::from_str(&line).with_context(|| {
+                    "a line is not {\"id\", \"work_type\", \"numbers\", \"date\"}".to_string()
+                })?;
+                let found = identify(
+                    item.work_type.as_deref(),
+                    &item.numbers,
+                    item.date.as_deref(),
+                );
                 emit(
                     &mut out,
                     &json!({
                         "schema_version": lexcite::OUTPUT_SCHEMA_VERSION,
                         "id": item.id,
-                        "numbers": fingerprint_numbers(&item.numbers),
-                        "fingerprint": platform_fingerprint(&item.numbers, item.date.as_deref()),
+                        "numbers": found.numbers,
+                        "key": found.key,
+                        "keys": found.keys,
+                        "loose_keys": found.loose_keys,
                     }),
                 )?;
             }

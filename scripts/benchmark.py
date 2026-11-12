@@ -133,7 +133,7 @@ def corpus(binary, works):
         "families": dict(sorted(collections.Counter(r["family"] for r in records).items())),
         "keys": sum(1 for n in norm if n["key"]),
         "shared_keys": sum(1 for v in keys.values() if v > 1),
-        "fingerprints": sum(1 for n in norm if n["fingerprint"]),
+        "keys": sum(1 for n in norm if n["keys"]),
         "csv_date_conflicts": conflicts,
     }
 
@@ -149,7 +149,7 @@ def relations(binary, works, relations_csv):
     selfs = [(c["id"], x) for c in out for x in c["citations"] if x["role"] == "self"]
     return {
         "cited": len(cited),
-        "identifiable": sum(1 for _, x in cited if x["fingerprint"]),
+        "identifiable": sum(1 for _, x in cited if x["keys"]),
         "resolved": sum(1 for _, x in cited if x.get("resolved_work_id")),
         "with_relation": sum(1 for _, x in cited if x.get("relation")),
         "self_resolved": sum(1 for i, x in selfs if x.get("resolved_work_id") == i),

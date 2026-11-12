@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/lexcite/output/normalize.v3.schema.json",
+  "title": "A line of `lexcite normalize`, output schema 3",
+  "description": "What a title reduces to. `key` is the identity key of the title, `keys` every key that designates it (the key, and for a joint act the key of each number), `loose_keys` the same without the Work Type.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "title", "family", "document_type", "work_type", "numbers", "case_numbers", "date", "jurisdiction", "jurisdiction_name", "legal_order", "parties", "sufficiency", "key", "keys", "loose_keys", "canonical_title"],
+  "properties": {
+    "schema_version": { "const": 3 },
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "family": { "enum": ["legislation", "administrative", "judicial", "agreement", "unnumbered", "other", "unknown"] },
+    "document_type": { "type": ["string", "null"] },
+    "work_type": { "type": ["string", "null"] },
+    "numbers": { "type": "array", "items": { "type": "string" } },
+    "case_numbers": { "type": "array", "items": { "type": "string" } },
+    "date": { "type": ["string", "null"] },
+    "jurisdiction": { "type": ["string", "null"] },
+    "jurisdiction_name": { "type": ["string", "null"] },
+    "legal_order": { "type": ["string", "null"] },
+    "parties": { "type": "array", "items": { "type": "string" } },
+    "sufficiency": { "enum": ["sufficient", "partial", "insufficient"] },
+    "key": { "type": ["string", "null"] },
+    "keys": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "loose_keys": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "canonical_title": { "type": "string" }
+  }
+}

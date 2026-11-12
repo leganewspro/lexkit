@@ -6,7 +6,7 @@ title or a statement, and keeps them apart because they have different owners an
 | Question | Answer | Who decides later |
 | --- | --- | --- |
 | What does this title say? | `Record` of Annotation Specification v1 | annotators confirm or correct a draft |
-| Which act does it name? | `Normalized`: identity key, fingerprint, canonical title | a matcher, with pair labels (spec v1.1) |
+| Which act does it name? | `Normalized`: identity key, every key that designates it, canonical title | a matcher, with pair labels (spec v1.1) |
 | Which acts does this text cite, and how? | `Citation` with a `CitedRelation` | the platform's relation induction |
 
 None of them decides that two titles are the same Work. Section 1 of the specification leaves that to a later step,
@@ -28,7 +28,7 @@ schema fixes them; `record.rs` maps them with serde.
 | Jurisdiction Branch | Constitutional, judicial, administrative or international (`JurisdictionBranch`) | — |
 | Legal order | `CD` or `OHADA`, taken from the Jurisdiction Branch (`record::LegalOrder`) | `jurisdiction` |
 | Relation Type | What one act does to another, platform key (`repeals`, `based-on`) | `relations` (coarser) |
-| Identified Work fingerprint | Sorted numbers and day, as `IdentifiedWork::fingerprintOf` computes it | — |
+| Identity keys of an act | The key, a key per number of a joint act, and loose keys without the Work Type | — |
 | Subject clause | What a title says the act is about, after « portant » (`record::SubjectClause`); not a platform Subject, which is a topic within a Classification | `subject` |
 | Provenance | Where a record comes from: dataset, row, corpus date (`record::Provenance`); not a Work Source, which is a Work's publisher | `source` |
 | Citation | An act a text names, with its relation to the text (`citation::Citation`); once resolved to a Work it is what the platform calls a Citation Link | — |
@@ -44,7 +44,7 @@ one field.
 | --- | --- | --- |
 | Type of act | `document_type.value`, a closed list of 28 values plus `other` | Work Type key: `ministerial-order`, `edict`, `court-order`… |
 | What an act does to another | `relations`: `amends`, `completes`, `withdraws`, `extends`… | Relation Type: `amends`, `repeals`, `partially-repeals`, `based-on`… |
-| Identity of an unregistered act | `identity.basis` and `identity.sufficiency` | Identified Work fingerprint: sorted numbers and day |
+| Identity of an unregistered act | `identity.basis` and `identity.sufficiency` | `identify`: keys of numbers typed by hand |
 
 Each entry of `lexicon::NORMATIVE_TYPES` and `lexicon::OPERATORS` carries both names. A record stays valid against the
 schema, which refuses unknown properties, because the platform names live in fields that serde skips
@@ -90,7 +90,7 @@ text ── lexicon ── record ── reading ─┬─ title ─── ident
 | `record` | Information holder | The records of the specification and their JSON; `Flag`, `IdentityField`, `ActIds` |
 | `reading` | Service providers | Recognisers for one piece at a position: `date`, `reference`, `kind`, `zone`, `operator`, `name`, `judicial`, `jurisdiction` |
 | `title` | Coordinator | `parse_title` over `Head`, `Tail`, `agreement` and `Flags` |
-| `identity` | Service provider | `assess` (sufficiency of section 2), the identity key and fingerprint, the canonical title |
+| `identity` | Service provider | `assess` (sufficiency of section 2), the identity keys, the canonical title |
 | `citation` | Coordinator | `scan` over `finder`, `phrases`, `governance` and `scope` |
 | `index` | Information holder | `WorkIndex`: which known Work a citation names |
 
@@ -110,8 +110,9 @@ jurisdiction it designates, word by word and ignoring punctuation, or by its abb
   acts and the subject. `agreement` reads the parties of an agreement and `Flags` the structural flags. Act ids come
   from `ActIds`, so no step counts by hand.
 - `identity` holds the sufficiency rule of section 2, taking an `Evidence` of what a title offers, and builds
-  `Normalized`. The fingerprint matches `IdentifiedWork::fingerprintOf` exactly, so the platform can look an act up
-  with it.
+  `Normalized`. The keys are the only identity the platform stores: the numbers are written in one form, so the platform looks an act up with an
+  indexed query and keeps no rule of its own. `identify` gives the same keys to numbers typed by hand, and a citation gets the keys its act can have, with
+  each Work Type its type can designate, so no type tree is needed outside lexcite.
 - `citation::scan` coordinates one statement. `finder` finds the acts it names, by a kind word or a Markdown link.
   `phrases` is the platform's `RelationInductionCatalogue`, rewritten for folded text, plus the passive voice of this
   text's own operations (« … sont abrogées », « est modifié comme suit »). `governance` decides which phrase speaks
@@ -121,8 +122,8 @@ jurisdiction it designates, word by word and ignoring punctuation, or by its abb
   `scope` decides whether an effect is partial: an outgoing effect when the scope is attached to the cited act (« les
   articles 3 et 4 du Décret », « l'annexe I à l'arrêté »), an incoming one when the scope is a unit of this text
   before the phrase (« Article 13. - Modifié par »).
-- `index` resolves a citation by fingerprint, then by Work Type, then gives up. A joint act cited by one of its
-  numbers is found through that number.
+- `index` resolves a citation by its keys, then by its loose keys when none matches and exactly one Work has one, then gives up. A joint act cited by one
+  of its numbers is found through that number's key.
 
 ## Decisions
 
@@ -160,7 +161,7 @@ src/lexicon/            one file per word list: kinds, operators, words, scope, 
 src/record.rs           the records of the specification, Flag, IdentityField, ActIds
 src/reading/            date, reference, kind, zone, operator, name, judicial
 src/title/              parse_title: head, tail, agreement, flags
-src/identity/           sufficiency, key (identity key, fingerprint), canonical (canonical title)
+src/identity/           sufficiency, key (identity keys), canonical (canonical title)
 src/citation/           scan: finder, phrases, governance, scope
 src/index.rs            WorkIndex
 src/bin/lexcite/        the command line: main (commands), input (lines, CSV, JSONL), stats

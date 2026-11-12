@@ -209,7 +209,7 @@ fn ec08_typographic_variant_has_the_same_identity_key_as_ec02() {
     let (na, nb) = (normalize(&a), normalize(&b));
     assert!(na.key.is_some());
     assert_eq!(na.key, nb.key);
-    assert_eq!(na.fingerprint, nb.fingerprint);
+    assert_eq!(na.keys, nb.keys);
     assert_eq!(b.acts[0].document_type.m.status, Status::Clear);
 }
 

@@ -3,21 +3,22 @@
 //!
 //! `sufficiency::assess` decides `identity.basis` and `identity.sufficiency` of
 //! a record. `Normalized` is the matcher's input: a family-specific identity
-//! key, the fingerprint the platform gives an Identified Work, and a canonical
-//! title. Neither decides that two titles are the same work; that stays a
+//! key, every key that designates the text, and a canonical title. Neither decides that two titles are the same work; that stays a
 //! matcher decision (section 1).
 
 use crate::identity::canonical::canonical_title;
-use crate::identity::key::identity_key;
+use crate::identity::key::{
+    identity_key, identity_keys, title_loose_keys, typed_keys, typed_loose_keys,
+};
 use crate::lexicon::Family;
-use crate::record::{Act, Record, ReferenceKind, Sufficiency};
+use crate::record::{Record, ReferenceKind, Sufficiency};
 use serde::Serialize;
 
 mod canonical;
 mod key;
 mod sufficiency;
 
-pub use key::{fingerprint_numbers, fold_name, platform_fingerprint};
+pub use key::{citation_keys, citation_loose_keys, fold_name, key_numbers};
 pub use sufficiency::{assess, Evidence};
 
 /// A title reduced to what identifies its act.
@@ -42,10 +43,15 @@ pub struct Normalized {
     pub legal_order: Option<&'static str>,
     pub parties: Vec<String>,
     pub sufficiency: Sufficiency,
-    /// Family-specific identity key (section 2); `None` when the title does not suffice.
+    /// Family-specific identity key (section 2); `None` when the title does not suffice. Numbers are
+    /// written in the form of `key_numbers` and sorted, so `11-002` and `11/002` give one key.
     pub key: Option<String>,
-    /// The platform's Identified Work fingerprint: sorted lower-case numbers and the day.
-    pub fingerprint: Option<String>,
+    /// Every key that designates the text: `key`, and for a joint act the key of each number, so a
+    /// citation of one number finds it. Empty when `key` is `None`.
+    pub keys: Vec<String>,
+    /// The keys that name no type: the family, numbers and day only. A citation whose type is wrong or
+    /// too coarse is found through them, and accepted only when one text has the key.
+    pub loose_keys: Vec<String>,
     /// The title rewritten in one form: type label, `n°`, French date, then the rest as written.
     pub canonical_title: String,
 }
@@ -79,11 +85,9 @@ pub fn normalize(rec: &Record) -> Normalized {
         .filter_map(|p| p.m.raw.as_deref())
         .map(fold_name)
         .collect();
-    let day = primary.and_then(Act::day);
-
-    let key = match rec.identity.sufficiency {
-        Sufficiency::Insufficient => None,
-        _ => Some(identity_key(
+    let keys = match rec.identity.sufficiency {
+        Sufficiency::Insufficient => Vec::new(),
+        _ => identity_keys(
             rec.family,
             work_type,
             &numbers,
@@ -92,7 +96,13 @@ pub fn normalize(rec: &Record) -> Normalized {
             rec.jurisdiction_key.or(jurisdiction_name.as_deref()),
             &parties,
             rec.legal_order.value,
-        )),
+        ),
+    };
+    let key = keys.first().cloned();
+    let loose_keys = if keys.is_empty() {
+        Vec::new()
+    } else {
+        title_loose_keys(rec.family, &numbers, date.as_deref(), rec.legal_order.value)
     };
 
     let canonical_title = canonical_title(rec);
@@ -101,7 +111,6 @@ pub fn normalize(rec: &Record) -> Normalized {
         family: rec.family,
         document_type: primary.and_then(|a| a.document_type.value),
         work_type,
-        fingerprint: platform_fingerprint(&numbers, day),
         numbers,
         case_numbers,
         date,
@@ -111,7 +120,51 @@ pub fn normalize(rec: &Record) -> Normalized {
         parties,
         sufficiency: rec.identity.sufficiency,
         key,
+        keys,
+        loose_keys,
         canonical_title,
+    }
+}
+
+/// Numbers typed by hand, such as the numbers of an Identified Work, in the form a key writes them.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Identified {
+    /// The numbers in the form of `key_numbers`, in their order, each once.
+    pub numbers: Vec<String>,
+    /// The key of the text when its Work Type is known, as a title of the Congolese order would have it.
+    pub key: Option<String>,
+    /// Every key that designates the text. Without a Work Type there is none.
+    pub keys: Vec<String>,
+    /// The keys that name no type, so the text is found by a citation of another type. Without a Work
+    /// Type these are the keys of every family a normative act can have.
+    pub loose_keys: Vec<String>,
+}
+
+/// The identity of numbers typed by hand: a Work Type key when known, the numbers and the day.
+pub fn identify(work_type: Option<&str>, numbers: &[String], date: Option<&str>) -> Identified {
+    let normalized = key_numbers(numbers);
+    let keys = typed_keys(work_type, &normalized, date);
+    let loose_keys = typed_loose_keys(work_type, &normalized, date);
+    let key = work_type
+        .zip(date.filter(|d| d.len() == 10))
+        .filter(|_| !normalized.is_empty())
+        .map(|(t, d)| {
+            identity_key(
+                crate::lexicon::family_of_work_type(t).unwrap_or(Family::Other),
+                Some(t),
+                &normalized,
+                &[],
+                Some(d),
+                None,
+                &[],
+                Some("CD"),
+            )
+        });
+    Identified {
+        numbers: normalized,
+        key,
+        keys,
+        loose_keys,
     }
 }
 
@@ -119,31 +172,101 @@ pub fn normalize(rec: &Record) -> Normalized {
 mod tests {
     use super::*;
 
+    fn numbers(ns: &[&str]) -> Vec<String> {
+        ns.iter().map(|n| n.to_string()).collect()
+    }
+
     #[test]
-    fn fingerprint_matches_the_platform() {
-        assert_eq!(
-            platform_fingerprint(&["0002/AB/MIN/TVCD/2021"], Some("2021-07-29")).as_deref(),
-            Some("0002/ab/min/tvcd/2021|2021-07-29")
+    fn typed_numbers_are_written_as_a_key_writes_them() {
+        let a = identify(Some("law"), &numbers(&["11-002"]), Some("2011-01-20"));
+        let b = identify(
+            Some("law"),
+            &numbers(&[" 11/002 ", "11-002"]),
+            Some("2011-01-20"),
         );
+        assert_eq!(a.numbers, ["11/002"]);
         assert_eq!(
-            platform_fingerprint(&["924/CAB", "002/CAB"], Some("2013-08-05")).as_deref(),
-            Some("002/cab+924/cab|2013-08-05")
+            a.key.as_deref(),
+            Some("legislation|law|11/002|2011-01-20|CD")
         );
-        // A hyphen between digits is a slash; a hyphen after a letter stays.
+        // A hyphen between digits is a slash, a hyphen after a letter stays, order and repeats do not matter.
+        assert_eq!(a, b);
+        let c = identify(
+            Some("ministerial-order"),
+            &numbers(&["0003/CAB/MIN/AFFET-IR/2017"]),
+            Some("2017-10-31"),
+        );
+        assert_eq!(c.numbers, ["0003/cab/min/affet-ir/2017"]);
+    }
+
+    #[test]
+    fn a_joint_act_is_found_by_each_of_its_numbers() {
+        let joint = identify(
+            Some("interministerial-order"),
+            &numbers(&["924/CAB", "002/CAB"]),
+            Some("2013-08-05"),
+        );
+        let cited = citation_keys(
+            Some("interministerial-order"),
+            &numbers(&["924/CAB"]),
+            Some("2013-08-05"),
+        );
+        assert!(joint.keys.iter().any(|k| cited.contains(k)));
         assert_eq!(
-            platform_fingerprint(&["11-002"], Some("2011-01-20")).as_deref(),
-            Some("11/002|2011-01-20")
+            joint.key.as_deref(),
+            Some("administrative|interministerial-order|002/cab+924/cab|2013-08-05|CD")
         );
-        assert_eq!(
-            platform_fingerprint(&["11-002"], Some("2011-01-20")),
-            platform_fingerprint(&["11/002"], Some("2011-01-20"))
+    }
+
+    #[test]
+    fn a_citation_of_a_coarser_type_still_finds_the_finer_act() {
+        let stored = identify(
+            Some("ministerial-order"),
+            &numbers(&["12/003"]),
+            Some("2020-02-02"),
         );
-        assert_eq!(
-            platform_fingerprint(&["0003/CAB/MIN/AFFET-IR/2017"], Some("2017-10-31")).as_deref(),
-            Some("0003/cab/min/affet-ir/2017|2017-10-31")
+        let cited = citation_keys(Some("order"), &numbers(&["12/003"]), Some("2020-02-02"));
+        assert!(stored.keys.iter().any(|k| cited.contains(k)));
+        // Another type with the same number and day is another act.
+        let other = identify(Some("decree"), &numbers(&["12/003"]), Some("2020-02-02"));
+        assert!(!other.keys.iter().any(|k| cited.contains(k)));
+    }
+
+    #[test]
+    fn a_text_without_a_type_is_found_through_loose_keys() {
+        let stored = identify(None, &numbers(&["12/003"]), Some("2020-02-02"));
+        let strict = citation_keys(Some("decree"), &numbers(&["12/003"]), Some("2020-02-02"));
+        let loose = citation_loose_keys(Some("decree"), &numbers(&["12/003"]), Some("2020-02-02"));
+        assert_eq!(stored.key, None);
+        assert!(stored.keys.is_empty());
+        assert!(!stored.loose_keys.iter().any(|k| strict.contains(k)));
+        assert!(stored.loose_keys.iter().any(|k| loose.contains(k)));
+    }
+
+    #[test]
+    fn a_citation_of_the_wrong_type_is_found_through_loose_keys_only() {
+        // « loi n° 22/008 » cites what the corpus holds as an ordonnance-loi.
+        let stored = identify(
+            Some("ordinance-law"),
+            &numbers(&["22/008"]),
+            Some("2022-02-25"),
         );
-        assert_eq!(platform_fingerprint(&["1"], None), None);
-        assert_eq!(platform_fingerprint::<&str>(&[], Some("2013-08-05")), None);
+        let strict = citation_keys(Some("law"), &numbers(&["22/008"]), Some("2022-02-25"));
+        let loose = citation_loose_keys(Some("law"), &numbers(&["22/008"]), Some("2022-02-25"));
+        assert!(!stored.keys.iter().any(|k| strict.contains(k)));
+        assert!(stored.loose_keys.iter().any(|k| loose.contains(k)));
+    }
+
+    #[test]
+    fn nothing_to_match_on_gives_no_key() {
+        assert!(identify(Some("law"), &numbers(&["1"]), None)
+            .keys
+            .is_empty());
+        assert!(identify(Some("law"), &[], Some("2013-08-05"))
+            .keys
+            .is_empty());
+        assert!(citation_keys(Some("law"), &numbers(&["1"]), Some("2013-08")).is_empty());
+        assert!(citation_keys(None, &numbers(&["1"]), Some("2013-08-05")).is_empty());
     }
 
     #[test]

@@ -57,7 +57,7 @@ Each command reads titles (one per line, CSV or JSONL) and writes one JSON objec
 
 ```bash
 make parse       # annotation records of every title (out/records.jsonl)
-make normalize   # identity key, fingerprint and canonical title (out/normalized.jsonl)
+make normalize   # identity keys and canonical title (out/normalized.jsonl)
 make cite        # citations in every title, linked to known works (out/citations.jsonl)
 
 echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | target/release/lexcite parse

@@ -69,8 +69,13 @@ pub struct Citation {
     /// The Work a Markdown link points to (`/works/<uuid>`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub linked_work_id: Option<String>,
-    /// The Identified Work fingerprint; `None` when number or date is missing.
-    pub fingerprint: Option<String>,
+    /// Every identity key the cited act can have in the corpus: its numbers and day with each Work
+    /// Type the cited type can designate and each legal order. Empty when the citation names no
+    /// number or no whole day. A Work whose title has one of these keys can be the act.
+    pub keys: Vec<String>,
+    /// The keys that name no type, for a citation whose type is wrong or too coarse; accepted only
+    /// when one Work has the key. Empty when `keys` is.
+    pub loose_keys: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relation: Option<CitedRelation>,
     /// Works of the index this citation resolves to (filled by `WorkIndex::resolve_all`).
@@ -81,7 +86,7 @@ pub struct Citation {
 impl Citation {
     /// Whether the citation carries enough to find its act: a number and a day, or a link.
     pub fn is_identifiable(&self) -> bool {
-        self.fingerprint.is_some() || self.linked_work_id.is_some()
+        !self.keys.is_empty() || self.linked_work_id.is_some()
     }
 }
 
@@ -126,7 +131,9 @@ mod tests {
         assert_eq!(c[0].role, CitationRole::This);
         assert_eq!(c[1].numbers, vec!["17/001"]);
         assert_eq!(c[1].date.as_deref(), Some("2017-02-08"));
-        assert_eq!(c[1].fingerprint.as_deref(), Some("17/001|2017-02-08"));
+        assert!(c[1]
+            .keys
+            .contains(&"legislation|law|17/001|2017-02-08|CD".to_string()));
         let r = c[1].relation.as_ref().unwrap();
         assert_eq!(
             (r.relation_type, r.direction),

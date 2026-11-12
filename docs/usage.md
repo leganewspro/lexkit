@@ -37,9 +37,10 @@ as `loi_de_finances`.
 
 ## Output version
 
-Each line of `normalize` and `cite` carries `schema_version`, now `2`. A reader that finds another value should stop,
+Each line of `normalize`, `cite` and `identify` carries `schema_version`, now `3`. A reader that finds another value should stop,
 since a field it relies on may have changed. A new field does not change the version. `lexcite --version` gives the
-release (`lexcite 0.7.0`), which the platform pins. `parse` records follow the annotation specification and carry
+release (`lexcite 0.9.0`). `schema/output/` holds a JSON Schema for each line (`normalize.v3`, `cite.v3`, `identify.v3`), and a test checks every
+line the binary writes against it, so a consumer can generate its types from them. `parse` records follow the annotation specification and carry
 `spec_version` instead.
 
 ## `normalize`
@@ -51,8 +52,9 @@ each line:
 {"family":"administrative","document_type":"arrete_ministeriel","work_type":"ministerial-order",
  "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","jurisdiction":null,"jurisdiction_name":null,"legal_order":"CD",
  "parties":[],"sufficiency":"sufficient",
- "key":"administrative|ministerial-order|CAB-M/RHE/ASM/257/2026|2026-09-16|CD",
- "fingerprint":"cab-m/rhe/asm/257/2026|2026-09-16",
+ "key":"administrative|ministerial-order|cab-m/rhe/asm/257/2026|2026-09-16|CD",
+ "keys":["administrative|ministerial-order|cab-m/rhe/asm/257/2026|2026-09-16|CD"],
+ "loose_keys":["administrative|*|cab-m/rhe/asm/257/2026|2026-09-16|CD"],
  "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC"}
 ```
 
@@ -69,8 +71,11 @@ each line:
 - `key` is the identity of section 2: type, numbers (a set for administrative acts), date and legal order; the
   Jurisdiction (its key, or its folded name), number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
   `insufficient`. EC02 and EC08 share one key.
-- `fingerprint` is the value `IdentifiedWork::fingerprintOf` computes on the platform: numbers without spaces,
-  lower-cased, with `/` for a `-` between two digits, sorted as text and joined by `+`, then `|` and the day. It is `null` without a number or a day.
+- `key` writes its numbers in one form: no spaces, lower case, `/` for a `-` between two digits (`11-002` and `11/002` are one text), sorted as text and
+  joined by `+`. A decision is identified by its case number, an unnumbered agreement by its parties, so a key exists where a number and a day would not.
+- `keys` lists every key that designates the text: `key`, and for a joint act the key of each of its numbers, so a citation of one number finds it.
+- `loose_keys` are the same keys with `*` for the Work Type, for a citation whose type is wrong or too coarse (« loi n° 22/008 » for an ordonnance-loi). A match
+  on a loose key is a weaker match: accept it only when one text has the key.
 - `canonical_title` rewrites the act's identification where it stands: the document type in sentence case with its
   accents (`ARRETE` → `Arrêté`), `n°` before each number, dates in French words (`du 06/12/2011` → `du 6 décembre
   2011`). Every other word is kept as written, with straight apostrophes and single spaces. A decision whose title
@@ -84,20 +89,22 @@ each line:
 
 Finds the acts a text names (a title, a visa, the `État` part of a source line) and the relation it states to each.
 Each citation has its span, `role` (`self` for the act a title opens with, `cited` otherwise), the specification's
-`document_type`, the platform `work_type`, canonical `numbers`, `date`, `fingerprint`, and a `relation` when a phrase
-governs it:
+`document_type`, the platform `work_type`, canonical `numbers`, `date`, `keys`, `loose_keys`, and a `relation` when a phrase
+governs it. `keys` are the identity keys the cited act can have in the corpus: its numbers and day with each Work Type the cited type can
+designate (the type itself, the types it is a kind of and the finer types) and each legal order; `loose_keys` name no type. Both are empty without a number or
+a whole day:
 
 ```json
 {"span":[57,88],"raw":"loi n°17/001 du 08 février 2017","role":"cited","document_type":"loi","work_type":"law","numbers":["17/001"],
- "date":"2017-02-08","fingerprint":"17/001|2017-02-08",
+ "date":"2017-02-08","keys":["legislation|law|17/001|2017-02-08|CD","…"],"loose_keys":["legislation|*|17/001|2017-02-08|CD","…"],
  "relation":{"relation_type":"amends","direction":"outgoing","phrase":"modifiant et complétant","phrase_span":[30,53]},
  "resolved_work_id":"018775ca-…"}
 ```
 
 `relation_type` uses the platform's Relation Types (`amends`, `repeals`, `based-on`, `partially-repeals`…).
 `direction` is `outgoing` when this text acts on the cited one and `incoming` when the cited text acts on this one.
-With `--index`, `resolved_work_id` is set when exactly one Work matches the numbers and day, after the Work Type
-separates candidates. A citation that fits several Works stays unresolved.
+With `--index`, `resolved_work_id` is set when exactly one Work has one of the citation's keys; when none has, when exactly one has a loose key.
+A citation that fits several Works stays unresolved.
 
 ## Dataset
 
@@ -123,6 +130,12 @@ The binary reads and writes JSONL, so the API can run it as a process for a batc
 printf '%s\n' '{"id":"…","title":"…","jurisdiction":"…","kind":"case-law"}' | lexcite normalize --format jsonl
 ```
 
-`normalize` gives the Identified Work fingerprint and the Work Type key the platform already uses. `cite` gives the
-citations of a source line or a visa with platform Relation Types and directions, which is what
-`InduceWorkRelationsHandler` consumes today from `CitedTextParser`.
+`normalize` gives the identity keys and the Work Type key the platform already uses. `cite` gives the
+citations of a source line or a visa with platform Relation Types and directions.
+
+## `identify`
+
+Writes the identity of numbers typed by hand, such as an Identified Work. It reads `{"id", "work_type", "numbers", "date"}` lines (`work_type` and `date`
+may be null) and writes `{"id", "numbers", "key", "keys", "loose_keys"}`: the numbers in the form a key writes them (in their order, each once), the key when
+the Work Type, a number and a whole day are known, every key that designates the text, and its loose keys. Without a Work Type there is no strict key and
+the loose keys cover every family a normative act can have. It is the one place that writes the keys of numbers that were typed.

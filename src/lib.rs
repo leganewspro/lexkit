@@ -7,7 +7,7 @@
 //!   parties, flags, identity sufficiency), every value with its `[start, end)`
 //!   offset in code points;
 //! - [`normalize`] reduces a record to what identifies its act: a family-specific
-//!   key, the platform's Identified Work fingerprint and a canonical title;
+//!   key, every key that designates it and a canonical title;
 //! - [`scan`] finds the acts a free text cites and what it says about them, and
 //!   [`WorkIndex`] tells which known Work each citation names.
 //!
@@ -16,7 +16,10 @@
 //! let rec = parse_title("Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017", &Options::default());
 //! assert_eq!(rec.acts[0].references[0].canonical.as_deref(), Some("26/017"));
 //! assert_eq!(rec.acts[1].spec_relations(), vec!["amends"]);
-//! assert_eq!(normalize(&rec).fingerprint.as_deref(), Some("26/017|2026-06-30"));
+//! assert_eq!(
+//!     normalize(&rec).key.as_deref(),
+//!     Some("legislation|law|26/017|2026-06-30|CD")
+//! );
 //! ```
 
 pub mod citation;
@@ -29,7 +32,9 @@ pub mod text;
 pub mod title;
 
 pub use citation::{scan, Citation, Statement};
-pub use identity::{fingerprint_numbers, normalize, platform_fingerprint, Normalized};
+pub use identity::{
+    citation_keys, citation_loose_keys, identify, key_numbers, normalize, Identified, Normalized,
+};
 pub use index::{CitationResolution, WorkIndex};
 pub use title::{parse_title, Options};
 
@@ -40,4 +45,4 @@ pub const SPEC_VERSION: &str = "1.2.0";
 /// as `schema_version`. It changes when a field is removed, renamed or given another
 /// meaning; a field that is added does not change it. A reader refuses a version it
 /// does not know.
-pub const OUTPUT_SCHEMA_VERSION: u32 = 2;
+pub const OUTPUT_SCHEMA_VERSION: u32 = 3;

@@ -14,7 +14,7 @@ parse: build      ## Annotate every corpus title (out/records.jsonl)
 	@mkdir -p $(OUT)
 	$(BIN) parse -i $(WORKS) --stats > $(OUT)/records.jsonl
 
-normalize: build  ## Identity key, fingerprint and canonical title of every title (out/normalized.jsonl)
+normalize: build  ## Identity keys and canonical title of every title (out/normalized.jsonl)
 	@mkdir -p $(OUT)
 	$(BIN) normalize -i $(WORKS) > $(OUT)/normalized.jsonl
 

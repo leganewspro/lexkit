@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0 - 2026-11-12
+
+### Changed
+
+- The identity key is the identity of a text, and the fingerprint is gone (output schema 3). The key writes its numbers in one form (no spaces, lower case, `/` for a
+  `-` between two digits, sorted), so `18-034` and `18/034` give one key; before, the key kept them apart and only the fingerprint joined them. A key exists for
+  5,151 of the 5,306 corpus titles where a fingerprint existed for 4,290, since a decision is identified by its case number and an agreement by its parties.
+- `normalize` gives `keys` (the key and, for a joint act, the key of each number) and `loose_keys` (the same with `*` for the Work Type). `cite` gives each
+  citation `keys` (its numbers and day with every Work Type the cited type can designate, in each legal order) and `loose_keys`, and `fingerprint` is removed from
+  both. The platform finds a Work with one indexed query on these keys and needs no copy of the Work Type tree. `WorkIndex` resolves by keys, then by loose keys
+  when exactly one Work has one: 179 of the 641 cited acts resolve (178 before), and a decision cited in a law no longer matches by number and day (2 citations).
+- `lexcite identify` replaces `fingerprint`: it writes `{id, numbers, key, keys, loose_keys}` for numbers typed by hand and a Work Type.
+
+### Added
+
+- JSON Schemas of the output lines in `schema/output/` (`normalize.v3`, `cite.v3`, `identify.v3`), and a test that checks every line the binary writes against them.
+
 ## 0.8.0 - 2026-11-12
 
 ### Added
