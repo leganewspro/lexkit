@@ -103,7 +103,7 @@ impl WorkIndex {
             let found = self.works.iter().find(|w| w.id.eq_ignore_ascii_case(id));
             return (CitationResolution::Resolved, found);
         }
-        if c.keys.is_empty() {
+        if c.keys.is_empty() && c.loose_keys.is_empty() {
             return (CitationResolution::NotIdentifiable, None);
         }
         let found = |keys: &[String]| -> Vec<usize> {

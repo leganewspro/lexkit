@@ -86,7 +86,7 @@ pub struct Citation {
 impl Citation {
     /// Whether the citation carries enough to find its act: a number and a day, or a link.
     pub fn is_identifiable(&self) -> bool {
-        !self.keys.is_empty() || self.linked_work_id.is_some()
+        !self.keys.is_empty() || !self.loose_keys.is_empty() || self.linked_work_id.is_some()
     }
 }
 

@@ -102,7 +102,13 @@ pub fn normalize(rec: &Record) -> Normalized {
     let loose_keys = if keys.is_empty() {
         Vec::new()
     } else {
-        title_loose_keys(rec.family, &numbers, date.as_deref(), rec.legal_order.value)
+        title_loose_keys(
+            rec.family,
+            &numbers,
+            &case_numbers,
+            date.as_deref(),
+            rec.legal_order.value,
+        )
     };
 
     let canonical_title = canonical_title(rec);
@@ -277,6 +283,35 @@ mod tests {
         );
         assert!(stored.keys.iter().any(|k| cited.contains(k)));
         assert!(!loose.is_empty());
+    }
+
+    #[test]
+    fn a_decision_is_found_by_its_number_and_day_without_its_court() {
+        let title = crate::title::parse_title(
+            "Arrêt N° 034/2021 du 25 février 2021 - Société X c/ Y",
+            &crate::title::Options {
+                jurisdiction: Some("Cour Commune de Justice et d'Arbitrage".into()),
+                work_kind: Some("case-law".into()),
+                ..Default::default()
+            },
+        );
+        let stored = normalize(&title);
+        let loose = citation_loose_keys(
+            Some("court-ruling"),
+            &numbers(&["034/2021"]),
+            Some("2021-02-25"),
+        );
+        // The strict key names the court, which a citation does not; the loose key does not.
+        assert!(citation_keys(
+            Some("court-ruling"),
+            &numbers(&["034/2021"]),
+            Some("2021-02-25")
+        )
+        .is_empty());
+        assert!(stored.loose_keys.iter().any(|k| loose.contains(k)));
+        // A normative act of the same number and day is another family.
+        let law = citation_loose_keys(Some("law"), &numbers(&["034/2021"]), Some("2021-02-25"));
+        assert!(!stored.loose_keys.iter().any(|k| law.contains(k)));
     }
 
     #[test]

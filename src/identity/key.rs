@@ -205,13 +205,32 @@ pub fn citation_loose_keys(
     let (Some(work_type), Some(date)) = (work_type, date.filter(|d| d.len() == 10)) else {
         return Vec::new();
     };
-    let Some(family) = family_of_work_type(work_type).filter(|f| *f != Family::Judicial) else {
+    let Some(family) = family_of_work_type(work_type) else {
         return Vec::new();
     };
     if key_numbers(numbers).is_empty() {
         return Vec::new();
     }
+    if family == Family::Judicial {
+        return vec![judicial_loose_key(numbers, date)];
+    }
     loose_keys(&[family], numbers, date)
+}
+
+/// The loose key of a decision: its number and day, whatever the Jurisdiction. A citation of a decision
+/// rarely names the court, so this is the only key it can have; a match is accepted only when one
+/// decision has it.
+fn judicial_loose_key(numbers: &[String], date: &str) -> String {
+    identity_key(
+        Family::Judicial,
+        None,
+        numbers,
+        &[],
+        Some(date),
+        Some(ANY_TYPE),
+        &[],
+        None,
+    )
 }
 
 /// The loose keys of a text: a key per family, number list and legal order with `ANY_TYPE` for the type.
@@ -236,18 +255,31 @@ fn loose_keys(families: &[Family], numbers: &[String], date: &str) -> Vec<String
     keys
 }
 
-/// The loose keys of a title: its family, numbers and day, with `ANY_TYPE` for the type. Judicial
-/// titles have none, since their key names no type.
+/// The loose keys of a title: its family, numbers and day, with `ANY_TYPE` for the type. A decision's
+/// loose key has `ANY_TYPE` for the Jurisdiction, and its case number when it has no number.
 pub(crate) fn title_loose_keys(
     family: Family,
     numbers: &[String],
+    case_numbers: &[String],
     date: Option<&str>,
     legal_order: Option<&str>,
 ) -> Vec<String> {
     let Some(date) = date.filter(|d| d.len() == 10) else {
         return Vec::new();
     };
-    if matches!(family, Family::Judicial) || key_numbers(numbers).is_empty() {
+    if matches!(family, Family::Judicial) {
+        let number = if numbers.is_empty() {
+            case_numbers
+        } else {
+            numbers
+        };
+        return if key_numbers(number).is_empty() {
+            Vec::new()
+        } else {
+            vec![judicial_loose_key(number, date)]
+        };
+    }
+    if key_numbers(numbers).is_empty() {
         return Vec::new();
     }
     identity_keys(
