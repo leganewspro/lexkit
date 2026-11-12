@@ -1175,3 +1175,14 @@ fn the_subject_keeps_its_introducer_and_belongs_to_the_primary_act_only() {
         None
     );
 }
+
+#[test]
+fn a_title_says_which_fields_it_lacks_to_be_sufficient() {
+    let missing = |title: &str| normalize(&parse(title)).missing;
+
+    assert!(missing("Loi n° 16-009 du 15 juillet 2016").is_empty());
+    assert_eq!(missing("Loi n° 16-009"), vec!["date"]);
+    assert_eq!(missing("Loi du 15 juillet 2016"), vec!["number"]);
+    assert_eq!(missing("n° 16-009 du 15 juillet 2016"), vec!["type"]);
+    assert_eq!(missing("Loi"), vec!["number", "date"]);
+}

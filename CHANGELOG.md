@@ -15,6 +15,7 @@
   decision and every normative act that 0.8.0 resolved still resolves, except 20 « ordonnance n° …/PMK » citations that 0.8.0 matched to commercial court orders by number
   and day; 51 joint acts and 2 decisions are gained.
 - `normalize` also gives `subject`, the clause that describes the act (« portant … »), or null. It is a description and no part of the identity, so a caller keeps it apart from the title.
+- `normalize` also gives `missing`, the fields the title lacks to be sufficient (`type`, `number`, `date`, `court`, `parties`), so a form can say what to add; it is empty for a sufficient title.
 - `lexcite identify` replaces `fingerprint`: it writes `{id, numbers, key, keys, loose_keys}` for numbers typed by hand and a Work Type.
 
 ### Added

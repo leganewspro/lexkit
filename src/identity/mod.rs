@@ -20,7 +20,7 @@ mod key;
 mod sufficiency;
 
 pub use key::{citation_keys, citation_loose_keys, fold_name, key_numbers};
-pub use sufficiency::{assess, Evidence};
+pub use sufficiency::{assess, missing, Evidence};
 
 /// A title reduced to what identifies its act.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -58,6 +58,9 @@ pub struct Normalized {
     /// The subject clause as written (« portant … »), when the title has one for the primary act. It is a description,
     /// never part of the identity, so a caller keeps it apart from the title.
     pub subject: Option<String>,
+    /// The fields the title lacks to be sufficient, in the names of `identity.basis` (`type`, `number`, `date`, `court`, `parties`); empty when it is sufficient. A hint for
+    /// the person who types the title.
+    pub missing: Vec<&'static str>,
 }
 
 /// What the title says its primary act is about, with its introducer as written (« portant sur l'énergie »): the title from where the identification
@@ -72,6 +75,14 @@ fn subject_of(rec: &Record) -> Option<String> {
     let subject = subject.trim().trim_start_matches([',', ';']).trim();
 
     (!subject.is_empty()).then(|| subject.to_owned())
+}
+
+fn missing_fields(rec: &Record) -> Vec<&'static str> {
+    let document_type = rec
+        .primary()
+        .and_then(|primary| primary.document_type.value);
+
+    missing(rec.family, document_type, &rec.identity.basis)
 }
 
 /// Reduce a parsed record to its identity.
@@ -148,6 +159,7 @@ pub fn normalize(rec: &Record) -> Normalized {
         loose_keys,
         canonical_title,
         subject: subject_of(rec),
+        missing: missing_fields(rec),
     }
 }
 

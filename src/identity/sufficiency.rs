@@ -65,3 +65,40 @@ pub fn assess(evidence: &Evidence) -> Identity {
     };
     Identity { basis, sufficiency }
 }
+
+/// The fields a title lacks to be sufficient, in the names of `identity.basis`: what an editor must add. A title that is already sufficient lacks none. The fields are those
+/// the rule of `assess` asks for each family: a type, a number and a day for a normative act; the court, a number and a day for a decision; a type, the parties and a day
+/// for an agreement; a day for a constitution. A title with no primary act lacks the type, the number and the day.
+pub fn missing(
+    family: Family,
+    document_type: Option<&str>,
+    basis: &[IdentityField],
+) -> Vec<&'static str> {
+    let wanted: &[(IdentityField, &'static str)] = match family {
+        Family::Judicial => &[
+            (IdentityField::Jurisdiction, "court"),
+            (IdentityField::Number, "number"),
+            (IdentityField::Date, "date"),
+        ],
+        Family::Unnumbered if document_type == Some("constitution") => {
+            &[(IdentityField::Date, "date")]
+        }
+        Family::Unnumbered => &[],
+        Family::Agreement => &[
+            (IdentityField::Type, "type"),
+            (IdentityField::Parties, "parties"),
+            (IdentityField::Date, "date"),
+        ],
+        _ => &[
+            (IdentityField::Type, "type"),
+            (IdentityField::Number, "number"),
+            (IdentityField::Date, "date"),
+        ],
+    };
+
+    wanted
+        .iter()
+        .filter(|(field, _)| !basis.contains(field))
+        .map(|(_, name)| *name)
+        .collect()
+}

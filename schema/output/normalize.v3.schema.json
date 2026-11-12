@@ -5,7 +5,7 @@
   "description": "What a title reduces to. `key` is the identity key of the title, `keys` every key that designates it (the key, and for a joint act the key of each number), `loose_keys` the same without the Work Type.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "id", "title", "family", "document_type", "work_type", "numbers", "case_numbers", "date", "jurisdiction", "jurisdiction_name", "legal_order", "parties", "sufficiency", "key", "keys", "loose_keys", "canonical_title", "subject"],
+  "required": ["schema_version", "id", "title", "family", "document_type", "work_type", "numbers", "case_numbers", "date", "jurisdiction", "jurisdiction_name", "legal_order", "parties", "sufficiency", "key", "keys", "loose_keys", "canonical_title", "subject", "missing"],
   "properties": {
     "schema_version": { "const": 3 },
     "id": { "type": "string" },
@@ -25,6 +25,7 @@
     "keys": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "loose_keys": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "canonical_title": { "type": "string" },
-    "subject": { "type": ["string", "null"] }
+    "subject": { "type": ["string", "null"] },
+    "missing": { "type": "array", "items": { "enum": ["type", "number", "date", "court", "parties"] }, "uniqueItems": true }
   }
 }
