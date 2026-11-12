@@ -27,16 +27,18 @@ impl<T, E: std::fmt::Display> Context<T> for std::result::Result<T, E> {
 }
 
 use std::fs::File;
-use std::io::{self, BufWriter, Write};
+use std::io::{self, BufRead, BufWriter, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use input::{options, read_items, Input};
-use lexcite::{normalize, parse_title, scan, Statement, WorkIndex};
+use lexcite::{
+    fingerprint_numbers, normalize, parse_title, platform_fingerprint, scan, Statement, WorkIndex,
+};
 use stats::Stats;
 
 #[derive(Parser)]
@@ -65,6 +67,13 @@ enum Command {
         #[command(flatten)]
         input: Input,
     },
+    /// Write numbers and a day in the form a fingerprint uses, and give the fingerprint.
+    ///
+    /// Reads one JSON object per line from standard input, `{"id": "1", "numbers": ["11-002"],
+    /// "date": "2011-01-20"}`, and writes `{"id", "numbers", "fingerprint"}` with the numbers in
+    /// the fingerprint form, in their order, each once. The fingerprint is null without a number
+    /// or a day. It is the one place that writes the fingerprint of numbers that were typed.
+    Fingerprint,
     /// Find the acts each text cites and the relation it states to them.
     Cite {
         #[command(flatten)]
@@ -76,6 +85,14 @@ enum Command {
         #[arg(long)]
         index: Option<PathBuf>,
     },
+}
+
+/// One line of input for `fingerprint`.
+#[derive(Deserialize)]
+struct FingerprintItem {
+    id: String,
+    numbers: Vec<String>,
+    date: Option<String>,
 }
 
 /// Write one value as one line of JSON.
@@ -113,6 +130,25 @@ fn run(cli: Cli) -> Result<()> {
                 v["title"] = json!(item.title);
                 v["schema_version"] = json!(lexcite::OUTPUT_SCHEMA_VERSION);
                 emit(&mut out, &v)?;
+            }
+        }
+        Command::Fingerprint => {
+            for line in io::stdin().lock().lines() {
+                let line = line?;
+                if line.trim().is_empty() {
+                    continue;
+                }
+                let item: FingerprintItem = serde_json::from_str(&line)
+                    .with_context(|| "a line is not {\"id\", \"numbers\", \"date\"}".to_string())?;
+                emit(
+                    &mut out,
+                    &json!({
+                        "schema_version": lexcite::OUTPUT_SCHEMA_VERSION,
+                        "id": item.id,
+                        "numbers": fingerprint_numbers(&item.numbers),
+                        "fingerprint": platform_fingerprint(&item.numbers, item.date.as_deref()),
+                    }),
+                )?;
             }
         }
         Command::Cite {

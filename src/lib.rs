@@ -29,7 +29,7 @@ pub mod text;
 pub mod title;
 
 pub use citation::{scan, Citation, Statement};
-pub use identity::{normalize, Normalized};
+pub use identity::{fingerprint_numbers, normalize, platform_fingerprint, Normalized};
 pub use index::{CitationResolution, WorkIndex};
 pub use title::{parse_title, Options};
 

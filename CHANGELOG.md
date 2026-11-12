@@ -4,6 +4,8 @@
 
 ### Added
 
+- `lexcite fingerprint` reads `{"id", "numbers", "date"}` lines and writes the numbers in the fingerprint form (in their order, each once) and the fingerprint, so a
+  caller that holds typed numbers, such as a platform migration, no longer re-implements the rule. The output schema stays 2: the command is new and no existing line changes.
 - A CI workflow (`.github/workflows/ci.yml`) that runs `cargo fmt --check`, clippy with warnings as errors and the tests on every push to `main` and every pull request.
 - A release workflow (`.github/workflows/release.yml`) that builds static Linux binaries for x86_64 and aarch64 on a `vX.Y.Z` tag and publishes
   them with their SHA-256, and `docs/release.md` with the steps. It has not run yet: the first tag will be its first test.

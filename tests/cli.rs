@@ -1,4 +1,4 @@
-//! The command line: what `normalize` and `cite` write, which the platform reads.
+//! The command line: what `normalize`, `fingerprint` and `cite` write, which the platform reads.
 
 use std::io::Write;
 use std::process::{Command, Stdio};
@@ -36,6 +36,29 @@ fn normalize_lines_carry_the_schema_version_and_the_fingerprint() {
     assert_eq!(lines[0]["schema_version"], lexcite::OUTPUT_SCHEMA_VERSION);
     assert_eq!(lines[0]["id"], "a");
     assert_eq!(lines[0]["fingerprint"], "17/001|2017-02-08");
+}
+
+#[test]
+fn fingerprint_writes_typed_numbers_in_the_fingerprint_form() {
+    let lines = run(
+        &["fingerprint"],
+        concat!(
+            r#"{"id":"1","numbers":["11-002"," 11/002 ","10 - 5","A.E."],"date":"2011-01-20"}"#,
+            "\n",
+            r#"{"id":"2","numbers":[],"date":"2011-01-20"}"#,
+            "\n",
+            r#"{"id":"3","numbers":["7"],"date":null}"#,
+        ),
+    );
+    assert_eq!(lines.len(), 3);
+    assert_eq!(lines[0]["schema_version"], lexcite::OUTPUT_SCHEMA_VERSION);
+    assert_eq!(
+        lines[0]["numbers"],
+        serde_json::json!(["11/002", "10/5", "a.e."])
+    );
+    assert_eq!(lines[0]["fingerprint"], "10/5+11/002+a.e.|2011-01-20");
+    assert!(lines[1]["fingerprint"].is_null());
+    assert!(lines[2]["fingerprint"].is_null());
 }
 
 #[test]

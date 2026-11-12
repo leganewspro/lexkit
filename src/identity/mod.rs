@@ -17,7 +17,7 @@ mod canonical;
 mod key;
 mod sufficiency;
 
-pub use key::{fold_name, platform_fingerprint};
+pub use key::{fingerprint_numbers, fold_name, platform_fingerprint};
 pub use sufficiency::{assess, Evidence};
 
 /// A title reduced to what identifies its act.

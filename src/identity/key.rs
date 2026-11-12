@@ -40,6 +40,19 @@ fn fingerprint_number(number: &str) -> String {
         .collect()
 }
 
+/// The numbers of a text in the form a fingerprint writes them: each in the form of
+/// `fingerprint_number`, empty ones dropped, repeated ones kept once, in the order they came.
+pub fn fingerprint_numbers<S: AsRef<str>>(numbers: &[S]) -> Vec<String> {
+    let mut seen = Vec::new();
+    for number in numbers {
+        let number = fingerprint_number(number.as_ref());
+        if !number.is_empty() && !seen.contains(&number) {
+            seen.push(number);
+        }
+    }
+    seen
+}
+
 /// The fingerprint `IdentifiedWork::fingerprintOf` computes: numbers in the form of
 /// `fingerprint_number`, deduplicated and sorted as text, joined by `+`, then `|` and the day.
 pub fn platform_fingerprint<S: AsRef<str>>(numbers: &[S], day: Option<&str>) -> Option<String> {
