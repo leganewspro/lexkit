@@ -11,7 +11,8 @@ use crate::identity::key::{
     identity_key, identity_keys, title_loose_keys, typed_keys, typed_loose_keys,
 };
 use crate::lexicon::Family;
-use crate::record::{Record, ReferenceKind, Sufficiency};
+use crate::record::{AppliesTo, Record, ReferenceKind, Sufficiency};
+use crate::text::Text;
 use serde::Serialize;
 
 mod canonical;
@@ -54,6 +55,23 @@ pub struct Normalized {
     pub loose_keys: Vec<String>,
     /// The title rewritten in one form: type label, `n°`, French date, then the rest as written.
     pub canonical_title: String,
+    /// The subject clause as written (« portant … »), when the title has one for the primary act. It is a description,
+    /// never part of the identity, so a caller keeps it apart from the title.
+    pub subject: Option<String>,
+}
+
+/// What the title says its primary act is about, with its introducer as written (« portant sur l'énergie »): the title from where the identification
+/// ends to where the subject ends. A subject that describes a cited act, and a title with no subject, give none.
+fn subject_of(rec: &Record) -> Option<String> {
+    let clause = rec.subject_clause.as_ref()?;
+    let (_, end) = clause.m.span?;
+    if clause.applies_to != AppliesTo::Primary || end <= rec.head_end {
+        return None;
+    }
+    let subject = Text::new(&rec.title).slice(rec.head_end, end);
+    let subject = subject.trim().trim_start_matches([',', ';']).trim();
+
+    (!subject.is_empty()).then(|| subject.to_owned())
 }
 
 /// Reduce a parsed record to its identity.
@@ -129,6 +147,7 @@ pub fn normalize(rec: &Record) -> Normalized {
         keys,
         loose_keys,
         canonical_title,
+        subject: subject_of(rec),
     }
 }
 

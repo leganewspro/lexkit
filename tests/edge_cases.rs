@@ -1153,3 +1153,25 @@ fn a_roll_after_n_is_written_as_a_roll() {
         "Arrêt n° RP 1083 du 26 juin 1990 - X contre Y"
     );
 }
+
+#[test]
+fn the_subject_keeps_its_introducer_and_belongs_to_the_primary_act_only() {
+    let subject = |title: &str| normalize(&parse(title)).subject;
+
+    assert_eq!(
+        subject("Loi n° 16-009 du 15 juillet 2016 portant sur l'énergie").as_deref(),
+        Some("portant sur l'énergie")
+    );
+    assert_eq!(
+        subject("Décret n° 18/027 du 14 juillet 2018 fixant l'organisation des services publics")
+            .as_deref(),
+        Some("fixant l'organisation des services publics")
+    );
+    assert_eq!(subject("Loi n° 16-009 du 15 juillet 2016"), None);
+    assert_eq!(
+        subject(
+            "Loi modifiant la loi n° 11/002 du 20 janvier 2011 portant revision de la constitution"
+        ),
+        None
+    );
+}

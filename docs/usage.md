@@ -55,7 +55,8 @@ each line:
  "key":"administrative|ministerial-order|cab-m/rhe/asm/257/2026|2026-09-16|CD",
  "keys":["administrative|ministerial-order|cab-m/rhe/asm/257/2026|2026-09-16|CD"],
  "loose_keys":["administrative|*|cab-m/rhe/asm/257/2026|2026-09-16|CD"],
- "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC"}
+ "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC",
+ "subject":"portant cartographie des sites hydroelectriques en RDC"}
 ```
 
 - `jurisdiction` is the key of the platform Jurisdiction of a decision (`jurisdictions.taxonomy`), read from the
