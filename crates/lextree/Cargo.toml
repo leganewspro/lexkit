@@ -1,0 +1,26 @@
+[package]
+name = "lextree"
+description = "Cleanup and structure reading for DRC legal texts: a Working Text of paragraphs, lists and tables"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "lextree"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lextree"
+path = "src/bin/lextree/main.rs"
+
+[dependencies]
+clap.workspace = true
+fancy-regex.workspace = true
+lexkit.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+unicode-normalization.workspace = true
