@@ -148,8 +148,8 @@ included.
 
 ## Known gaps from the platform's labelled sample (LEX-07)
 
-The platform drew 200 citation findings from 5,306 stored texts and labelled 100 as drafts (typed relation 22 of 40 correct, partial relation 12 of 24, visa 15 of 15,
-plain citation 18 of 19). The citations were nearly always right; the relation was wrong in three patterns, which the gold set does not cover yet:
+The platform drew 200 citation findings from 5,306 stored texts and an editor labelled them (typed relation 25 of 40 correct, partial relation 14 of 25, visa 49 of 54,
+plain citation 72 of 78). The citations were nearly always right; the relation was wrong in three patterns, which the gold set does not cover yet:
 
 1. **A describing clause on a cited act.** « Vu la Constitution, modifiée par la Loi n° 11/002 », « l'Ordonnance-loi X, ratifiée par la Loi Y »,
    « le Code des douanes, modifié par l'article 18 de la loi de finances 17-005 »: the phrase says what happened to the cited act, not to the text being read, and
@@ -160,4 +160,4 @@ plain citation 18 of 19). The citations were nearly always right; the relation w
 3. **The wrong effect on a list of articles.** « modifie et complète les articles 6, 8, 14… de l'ordonnance-loi 10-001 » gives `partially-repeals` through « est supprimé »
    in the next sentence, where `partially-amends` is right.
 
-Each of the 40 wrong relations is a candidate gold record once an editor confirms the label (`docs/shared/citation-labels.draft.csv` in the platform).
+Each of the 25 wrong relations is a candidate gold record, with the editor's note where one was written (`docs/shared/citation-labels.csv` in the platform).
