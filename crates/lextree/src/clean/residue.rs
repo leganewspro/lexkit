@@ -35,7 +35,7 @@ pattern!(
 );
 pattern!(
     HTML_TAGS,
-    r"(?i)</?(?:p|div|span|b|i|u|em|strong|sup|sub|font|table|tr|td)(?-u:\b)[^<>]*>"
+    r"(?i)</?(?:p|div|span|b|i|u|em|strong|sup|sub|font|table|tr|td)(?![A-Za-z0-9_])[^<>]*>"
 );
 pattern!(HEADING_MARKS, r"(?m)^#{1,6}[\t\n\x0B\x0C\r ]");
 pattern!(QUOTE_MARKS, r"(?m)^>");

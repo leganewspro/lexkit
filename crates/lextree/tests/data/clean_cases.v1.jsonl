@@ -1,0 +1,77 @@
+{"group":"characters","name":"crlf and lone carriage returns","source":"a\r\nb\rc\u000bd\fe","expected":"a\nb\nc\nd\ne"}
+{"group":"characters","name":"control characters are removed","source":"a\u0001bcd","expected":"abcd"}
+{"group":"characters","name":"STX between letters is a typed hyphen","source":"vice\u0002président et dommages\u0002intérêts","expected":"vice-président et dommages-intérêts"}
+{"group":"characters","name":"entities are decoded","source":"SCP SARR &amp; Associés, J&amp;GS, &#233;t&eacute;, &lt;3","expected":"SCP SARR & Associés, J&GS, été, <3"}
+{"group":"characters","name":"a double encoded entity is decoded to the end","source":"a &amp;amp; b","expected":"a & b"}
+{"group":"characters","name":"an unknown entity stays","source":"AT&T; et &4;","expected":"AT&T; et &4;"}
+{"group":"characters","name":"a soft hyphen inside a word goes","source":"inter­national","expected":"international"}
+{"group":"characters","name":"a soft hyphen in a code is a hyphen","source":"MIN­ECO et n°6­009","expected":"MIN-ECO et n°6-009"}
+{"group":"characters","name":"zero width characters go","source":"a​b‍c﻿d","expected":"abcd"}
+{"group":"characters","name":"decomposed accents are normalized","source":"été","expected":"été"}
+{"group":"characters","name":"unusual spaces become spaces","source":"a b　c","expected":"a b c"}
+{"group":"characters","name":"the no-break space stays between words","source":"Article 1er : texte","expected":"Article 1er : texte"}
+{"group":"characters","name":"a no-break space at the end of a line goes","source":"fin \nsuite","expected":"fin\nsuite"}
+{"group":"characters","name":"a mix of spaces and no-break spaces is one space","source":"Madame   Esher","expected":"Madame Esher"}
+{"group":"characters","name":"curly quotes stay","source":"l’arrêt de « la Cour »","expected":"l’arrêt de « la Cour »"}
+{"group":"characters","name":"the replacement character stays","source":"a � l’ordre","expected":"a � l’ordre"}
+{"group":"whitespace","name":"trailing and leading spaces","source":"  Le Président   \n\tLe Greffier\t\n","expected":"Le Président\nLe Greffier"}
+{"group":"whitespace","name":"runs of spaces","source":"Juge            Rapporteur  et   Greffier","expected":"Juge Rapporteur et Greffier"}
+{"group":"whitespace","name":"tabs inside a line","source":"Date\t: 3 mai","expected":"Date : 3 mai"}
+{"group":"whitespace","name":"lines of spaces and tabs are blank","source":"a\n \t \n\t\t\nb","expected":"a\n\nb"}
+{"group":"whitespace","name":"stacks of blank lines","source":"a\n\n\n\n\n\nb","expected":"a\n\nb"}
+{"group":"whitespace","name":"blank lines at both ends","source":"\n\n  \nTexte\n\n\n","expected":"Texte"}
+{"group":"whitespace","name":"one blank line stays","source":"a\n\nb","expected":"a\n\nb"}
+{"group":"whitespace","name":"the lines of a paragraph stay lines","source":"Madame\nEsher Ngo","expected":"Madame\nEsher Ngo"}
+{"group":"inlineMarkup","name":"bold","source":"Sur le **pourvoi** formé","expected":"Sur le pourvoi formé"}
+{"group":"inlineMarkup","name":"italic","source":"Sur *l’arrêt* rendu","expected":"Sur l’arrêt rendu"}
+{"group":"inlineMarkup","name":"bold italic","source":"Un ***texte*** clair","expected":"Un texte clair"}
+{"group":"inlineMarkup","name":"underscores","source":"Un __texte__ et _clair_","expected":"Un texte et clair"}
+{"group":"inlineMarkup","name":"a word with underscores is no emphasis","source":"le fichier mon_fichier_final.txt","expected":"le fichier mon_fichier_final.txt"}
+{"group":"inlineMarkup","name":"code and strikethrough","source":"`code` et ~~biffé~~","expected":"code et biffé"}
+{"group":"inlineMarkup","name":"underline and other tags","source":"<u>souligné</u> et 1<sup>er</sup> <b>gras</b>","expected":"souligné et 1er gras"}
+{"group":"inlineMarkup","name":"a break tag ends the line","source":"Un<br>Deux<br/>Trois","expected":"Un\nDeux\nTrois"}
+{"group":"inlineMarkup","name":"a lone asterisk after a footnote number stays","source":"article 3* et 3 * 4","expected":"article 3* et 3 * 4"}
+{"group":"inlineMarkup","name":"an unpaired run against a word goes","source":"TITRE Ier : **Dispositions et Prevention** fin","expected":"TITRE Ier : Dispositions et Prevention fin"}
+{"group":"inlineMarkup","name":"an unpaired run set apart by spaces is a footnote mark and stays","source":"** Modifié par la loi et a ** b","expected":"** Modifié par la loi et a ** b"}
+{"group":"inlineMarkup","name":"a line wrapped in sloppy bold","source":"**TITRE V : Prevention **\n**Article. 81.***","expected":"TITRE V : Prevention\nArticle. 81."}
+{"group":"inlineMarkup","name":"four asterisks between two words are a lost cell border","source":"**N°****Libellés**","expected":"N° Libellés"}
+{"group":"inlineMarkup","name":"escapes are removed","source":"\\[Modifié\\] par la loi n° 17\\-03 \\(bis\\)","expected":"[Modifié] par la loi n° 17-03 (bis)"}
+{"group":"inlineMarkup","name":"an escaped asterisk at the start of a line is a footnote mark","source":"\\* Modifié par la loi\n\\*\\* Complété par","expected":"\\* Modifié par la loi\n\\*\\* Complété par"}
+{"group":"inlineMarkup","name":"a less-than sign is no tag","source":"si a < b et <https://leganews.pro>","expected":"si a < b et <https://leganews.pro>"}
+{"group":"inlineMarkup","name":"a fence is dropped","source":"```\ntexte\n```","expected":"texte"}
+{"group":"inlineMarkup","name":"a heading mark is dropped","source":"## ARRÊTE :\n### **Article 1**","expected":"ARRÊTE :\nArticle 1"}
+{"group":"inlineMarkup","name":"a heading glued after a heading mark is not cut","source":"### **Article 1**","expected":"Article 1"}
+{"group":"inlineMarkup","name":"a quote mark is dropped","source":"> Attendu que\n> la Cour","expected":"Attendu que\nla Cour"}
+{"group":"linksAndImages","name":"a javascript link keeps its label","source":"l’article [8](javascript:LinkLoader%20(57292)) de","expected":"l’article 8 de"}
+{"group":"linksAndImages","name":"a link with a space in its target","source":"voir [ordonnance-loi 13-001](javascript:LinkLoader (57214)) fixant","expected":"voir ordonnance-loi 13-001 fixant"}
+{"group":"linksAndImages","name":"a link to another Work","source":"la [loi](https://leganews.pro/articles/0192a1f8-0000-7000-8000-000000000001) du","expected":"la loi du"}
+{"group":"linksAndImages","name":"a relative link","source":"voir [ici](/works/123) et [là](#note)","expected":"voir ici et là"}
+{"group":"linksAndImages","name":"a bracket followed by a parenthesis is not a link","source":"le montant [sic](voir article 5) est","expected":"le montant [sic](voir article 5) est"}
+{"group":"linksAndImages","name":"a footnote reference stays","source":"article 12 [1] Modifié par","expected":"article 12 [1] Modifié par"}
+{"group":"linksAndImages","name":"an image goes","source":"avant ![logo](/uploads/logo.png) après","expected":"avant après"}
+{"group":"linksAndImages","name":"an autolink and a bare url stay","source":"<https://a.test> et https://b.test/x","expected":"<https://a.test> et https://b.test/x"}
+{"group":"blocks","name":"rules are removed","source":"avant\n\n---\n\naprès\n***\n_____\n+----+----+","expected":"avant\n\naprès"}
+{"group":"blocks","name":"bullets are written with a dash","source":"Textes :\n* un\n+ deux\n• trois\n– quatre","expected":"Textes :\n\n- un\n- deux\n- trois\n- quatre"}
+{"group":"blocks","name":"a list is separated from the paragraphs around it","source":"avant\n- un\n- deux\naprès","expected":"avant\n\n- un\n- deux\n\naprès"}
+{"group":"blocks","name":"a loose list is written tight","source":"- un\n\n- deux\n\n- trois","expected":"- un\n- deux\n- trois"}
+{"group":"blocks","name":"an escaped dash is a list item","source":"\\- la vérification\n\n\\- la délibération","expected":"- la vérification\n- la délibération"}
+{"group":"blocks","name":"a bold numbered item is an item","source":"**1. ville de Kipushi:**\n- au nord","expected":"1. ville de Kipushi:\n\n- au nord"}
+{"group":"blocks","name":"nested items follow their parent","source":"- un\n    - sous un\n    - sous deux\n- deux","expected":"- un\n  - sous un\n  - sous deux\n- deux"}
+{"group":"blocks","name":"a continuation line joins its item","source":"- un\n    suite\n- deux","expected":"- un suite\n- deux"}
+{"group":"blocks","name":"a numbered list that counts one by one stays","source":"1. un\n2. deux\n3. trois","expected":"1. un\n2. deux\n3. trois"}
+{"group":"blocks","name":"an escaped number is a numbered item","source":"1\\. un\n2\\. deux","expected":"1. un\n2. deux"}
+{"group":"blocks","name":"a run that does not start at 1 is text","source":"36. Dépôts\n37. Acceptations","expected":"36. Dépôts\n37. Acceptations"}
+{"group":"blocks","name":"a numbered run with a gap keeps the first part only","source":"1. un\n2. deux\n4. quatre","expected":"1. un\n2. deux\n\n4. quatre"}
+{"group":"blocks","name":"one item numbered one is a list","source":"1. Les parties","expected":"1. Les parties"}
+{"group":"blocks","name":"a parenthesis is the numbering of the law","source":"1) l'indication\n2) la date","expected":"1) l'indication\n2) la date"}
+{"group":"blocks","name":"a page number and the page chrome are removed","source":"texte\n- 12 -\nHaut de la page\n[Haut de la page](#top)\nsuite","expected":"texte\nsuite"}
+{"group":"blocks","name":"a source line is kept","source":"Source : J.O RDC, numéro 9\n\nTexte","expected":"Source : J.O RDC, numéro 9\n\nTexte"}
+{"group":"tables","name":"a table is written with a divider row","source":"avant\n|Rang|Taux|\n|:--|--:|\n|1er|12 %|\n|2e|10 %|\naprès","expected":"avant\n\n| Rang | Taux |\n| --- | --- |\n| 1er | 12 % |\n| 2e | 10 % |\n\naprès"}
+{"group":"tables","name":"a table without a divider gets one","source":"| a | b |\n| c | d |","expected":"| a | b |\n| --- | --- |\n| c | d |"}
+{"group":"tables","name":"short rows are padded","source":"| a | b | c |\n|---|---|---|\n| 1 |","expected":"| a | b | c |\n| --- | --- | --- |\n| 1 | | |"}
+{"group":"tables","name":"emphasis inside cells goes","source":"| **Rang** | *Taux* |\n|---|---|\n| 1 | 2 |","expected":"| Rang | Taux |\n| --- | --- |\n| 1 | 2 |"}
+{"group":"tables","name":"a grid table loses its borders","source":"+---+---+\n| a | b |\n+---+---+\n| c | d |\n+---+---+","expected":"| a | b |\n| --- | --- |\n| c | d |"}
+{"group":"tables","name":"a break inside a cell stays","source":"| a<br>suite | b |\n|---|---|\n| c | d |","expected":"| a<br>suite | b |\n| --- | --- |\n| c | d |"}
+{"group":"tables","name":"a lone pipe line loses its pipes","source":"**| Juridiction :** CCJA **| Date :** 2021","expected":"Juridiction : CCJA | Date : 2021"}
+{"group":"tables","name":"a lone line with a double pipe loses both","source":"| | Le texte | continue |","expected":"Le texte | continue"}
+{"group":"tables","name":"a quote with a leading pipe loses it","source":"| Attendu qu’au sens de l’article 28","expected":"Attendu qu’au sens de l’article 28"}

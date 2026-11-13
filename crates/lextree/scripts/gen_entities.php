@@ -1,31 +1,47 @@
 <?php
-// Asks PHP how html_entity_decode(ENT_QUOTES | ENT_HTML5) reads each named entity of the WHATWG list and each numeric entity.
-$names = array_keys(json_decode(file_get_contents($argv[1]), true));
+// Writes src/clean/entities.rs: the named character references PHP's html_entity_decode reads with ENT_QUOTES | ENT_HTML5.
+//
+//   curl -sfL https://html.spec.whatwg.org/entities.json -o /tmp/entities.json
+//   php scripts/gen_entities.php /tmp/entities.json > src/clean/entities.rs && cargo fmt
+//
+// Each name of the WHATWG list that ends with a semicolon is kept with the text this PHP decodes it to, so lextree
+// decodes an entity exactly as the platform's cleanup did. The numeric rules are in character.rs (`decodes`).
+declare(strict_types=1);
+
 $named = [];
-foreach ($names as $n) {
-    $name = ltrim($n, '&');
-    if (! str_ends_with($name, ';')) continue;
-    if (! preg_match('/^[A-Za-z][A-Za-z0-9]{1,31};$/', $name)) continue;
-    $d = html_entity_decode('&'.$name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    if ($d !== '&'.$name && $d !== '') $named[substr($name, 0, -1)] = $d;
+foreach (array_keys(json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR)) as $entity) {
+    if (preg_match('/^&([A-Za-z][A-Za-z0-9]{1,31});$/', $entity, $m) !== 1) {
+        continue;
+    }
+    $decoded = html_entity_decode($entity, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    if ($decoded !== $entity && $decoded !== '') {
+        $named[$m[1]] = $decoded;
+    }
 }
 ksort($named, SORT_STRING);
-file_put_contents($argv[2], json_encode($named, JSON_UNESCAPED_UNICODE));
-// Numeric: list the code points PHP leaves encoded, and any it maps to another character.
-$kept = []; $mapped = [];
-for ($cp = 0; $cp <= 0x10FFFF; $cp++) {
-    $e = '&#'.$cp.';';
-    $d = html_entity_decode($e, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    if ($d === $e) { $kept[] = $cp; continue; }
-    if (mb_ord($d, 'UTF-8') !== $cp || mb_strlen($d) !== 1) $mapped[$cp] = $d;
+
+$rust = static function (string $text): string {
+    $out = '';
+    foreach (mb_str_split($text, 1, 'UTF-8') as $c) {
+        $cp = mb_ord($c, 'UTF-8');
+        $visible = $cp > 0x20 && $cp !== 0x7F && ! ($cp >= 0x80 && $cp <= 0xA0) && preg_match('/^[\p{L}\p{N}\p{P}\p{S}]$/u', $c) === 1;
+        $out .= match (true) {
+            $c === '"', $c === '\\' => '\\'.$c,
+            $visible => $c,
+            default => sprintf('\u{%x}', $cp),
+        };
+    }
+
+    return $out;
+};
+
+echo "//! The named character references PHP's `html_entity_decode` reads with `ENT_QUOTES | ENT_HTML5`, generated.\n";
+echo "//!\n";
+echo "//! The names are those of the WHATWG list (<https://html.spec.whatwg.org/entities.json>) that end with a semicolon, each\n";
+echo "//! kept with the text PHP decodes it to, so lextree decodes an entity exactly as the platform's cleanup did. Sorted\n";
+echo "//! by name in byte order for a binary search. Regenerate it with `scripts/gen_entities.php`.\n\n";
+echo "pub(super) static NAMED: &[(&str, &str)] = &[\n";
+foreach ($named as $name => $text) {
+    echo '    ("', $name, '", "', $rust($text), "\"),\n";
 }
-$ranges = [];
-foreach ($kept as $cp) {
-    $l = count($ranges) - 1;
-    if ($l >= 0 && $ranges[$l][1] === $cp - 1) { $ranges[$l][1] = $cp; } else { $ranges[] = [$cp, $cp]; }
-}
-echo json_encode(['kept' => $ranges, 'mapped' => $mapped], JSON_UNESCAPED_UNICODE), "\n";
-// Spot checks of the forms the pattern allows.
-foreach (['&#x41;', '&#X41;', '&#0065;', '&#00000065;', '&#x0041;', '&#1114112;', '&amp', '&AMP;', '&Amp;'] as $e) {
-    echo $e, ' => ', json_encode(html_entity_decode($e, ENT_QUOTES | ENT_HTML5, 'UTF-8')), "\n";
-}
+echo "];\n";
