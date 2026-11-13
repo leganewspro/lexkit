@@ -1,5 +1,6 @@
-# Checks every push to main and every pull request: formatting, lints and the tests (unit, edge cases, gold records and the CLI).
-# The benchmark gate, which compares the corpus numbers with benchmarks/baseline.json, runs locally with `make benchmark`.
+# Checks every push to main and every pull request: formatting, lints and the tests of every crate of the workspace.
+# A change to the shared lexkit crate can break both tools, so every crate is tested whatever the change touches.
+# The benchmark gates (`make lexcite.benchmark`) and the cleanup parity check (`crates/lextree/scripts/parity.sh`) run locally.
 name: CI
 
 on:
@@ -25,6 +26,6 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace

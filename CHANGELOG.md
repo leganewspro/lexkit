@@ -1,5 +1,31 @@
 # Changelog
 
+Every crate of the workspace has one version, and one release publishes every tool (see [docs/release.md](docs/release.md)).
+
+## 0.10.0 - unreleased
+
+### Workspace
+
+- The repository is the lexkit workspace: lexcite moved to `crates/lexcite` with its history, beside a shared `lexkit` crate and the new `lextree`.
+  The version, edition and dependency versions live in the root `Cargo.toml`. Run a tool's tasks as `make <tool>.<task>` from the root.
+- A release tag `vX.Y.Z` publishes `lexcite-vX.Y.Z-<target>.tar.gz` and `lextree-vX.Y.Z-<target>.tar.gz` with their SHA-256 on one release. lexcite's
+  asset names do not change, so the platform's installer reads them as before. CI checks and tests every crate.
+- `lexkit` holds `Text` (code points with a folded copy of the same length), folding and tokens, and `lexkit::io` (JSON lines reading and writing,
+  the error type of a command).
+
+### lexcite
+
+- No change in behaviour: the parse, normalize and cite output on the 5,306 corpus titles is identical to 0.9.0, and output schema 3 stays.
+  `lexcite::text` is a re-export of `lexkit::text`.
+
+### lextree
+
+- `lextree clean` reads JSON lines `{id, text}` and writes each text's Working Text with the cleanup report (`counts` by rule code and up to five
+  `samples` per rule), `schema_version` 1 and `rules_version` 1. The rules are the platform's text cleanup (plan 52) moved to Rust: on the 5,327
+  stored texts of the dev database the Working Text, counts and samples are identical to the PHP pipeline's, and the command takes 0.33 s for the
+  corpus against 1.7 s for the PHP cleanup alone.
+- `tests/clean.rs` runs the platform's cleanup test cases and its 35 legacy fixtures; `scripts/parity.sh` repeats the corpus comparison.
+
 ## 0.9.0 - 2026-11-12
 
 ### Changed

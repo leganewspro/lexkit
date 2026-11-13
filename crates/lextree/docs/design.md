@@ -1,0 +1,48 @@
+# Design
+
+lextree turns a legal text into data the Leganews platform can structure. Its first job is the cleanup that comes before
+any structuring: a Working Text with one closed grammar, whatever the source looked like. The structure reading that
+follows (headings, divisions, articles) reads that grammar only.
+
+## Cleanup
+
+`clean::clean` runs seven steps in a fixed order. Each is a pure function of the text and the run's `Recorder`.
+
+| Step | Module | Rules | What it does |
+| --- | --- | --- | --- |
+| Characters | `character` | A1 to A6, B1 | Control and zero-width characters, line breaks, entities, soft hyphens, NFC, unusual spaces |
+| HTML | `html` | C8 | A closed list of tags: block tags and `<br>` end the line, inline tags go |
+| Glued headings | `heading_cut` | C0 | A bold heading stuck to the text before it gets its own line, before the markers go |
+| Hyphen runs | `rule_run` | C4a | Five hyphens or more inside a line end it |
+| Inline markup | `inline` | C1, C7, C9, C10 | Escapes, emphasis, code, links (label kept) and images |
+| Blocks | `block`, `list_runs` | B2, B3, C2 to C6, D1, D2 | Quote and heading marks, rules, page chrome, canonical lists and tables |
+| Whitespace | `whitespace` | B3, B4, B4a, B5 | Space runs, edge spaces, blank-line stacks |
+
+The order matters: entities are decoded before the Markdown is read, a bold heading is cut before its markers go, the
+inline markers go before the blocks are read so a bold-wrapped list item is the list item it is, and the spacing is
+settled last. `residue` reads a text again with detectors that share no code with the rules; on a Working Text every
+count must be zero.
+
+## Parity with the platform
+
+The rules were written and measured in PHP on the platform, which has stored Working Texts made by them. lextree keeps
+their behaviour character for character, and the same `RULES_VERSION`, so a stored Working Text is the one lextree writes
+for the same source.
+
+- Most rules are the platform's regular expressions, compiled with `fancy-regex` because they use lookarounds. A pattern
+  that ran without PHP's `u` flag reads `\s`, `\d` and `\b` as ASCII classes, and is written out that way here.
+- The whitespace rules (B3, B4, B4a) are scans instead of patterns: their lookarounds on fancy-regex's backtracking engine
+  cost seven seconds on the corpus. Each scan gives the matches the pattern gave, and the parity check proves it.
+- The PHP functions whose behaviour a rule depends on (`trim` without a character list, `mb_strimwidth`, `(int)`) are in
+  `clean::php`. The entity table is generated from PHP's own `html_entity_decode` (`scripts/gen_entities.php`).
+- `tests/clean.rs` runs the platform's `TextCleanupPipelineTest` cases (exported to `tests/data/clean_cases.v1.jsonl`) and
+  its 35 legacy fixtures with the Working Text and counts PHP wrote for each. `scripts/parity.sh` compares the command
+  with the PHP pipeline on every stored text of the dev database: 5,327 texts, no difference in text, counts or samples.
+
+A change to a rule from now on is made here, raises `RULES_VERSION`, and updates the expected files with the reason.
+
+## Next
+
+Structure reading: find the headings of a Working Text (`heading` already finds where they start in a line, with the
+platform's rules), number them (`IV`, `premier`, `12 bis`, `unique`), and nest them into a tree of units
+(`unit::UnitKind`) with code-point offsets into the Working Text, the same offset unit lexcite uses.

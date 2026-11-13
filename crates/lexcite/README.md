@@ -35,8 +35,10 @@ accuracy independently. Linking the citations found in titles yields 152 resolve
 
 Requires Rust 1.82 or later. Python 3 runs the benchmark scripts, and Docker is needed only to export the dataset again.
 
+Run the commands from `crates/lexcite`, or from the repository root as `make lexcite.<task>`.
+
 ```bash
-cd lexcite
+cd crates/lexcite
 make build
 make test
 ```
@@ -60,7 +62,7 @@ make parse       # annotation records of every title (out/records.jsonl)
 make normalize   # identity keys and canonical title (out/normalized.jsonl)
 make cite        # citations in every title, linked to known works (out/citations.jsonl)
 
-echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | target/release/lexcite parse
+echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | ../../target/release/lexcite parse
 ```
 
 3. **Benchmark and annotation**
@@ -88,3 +90,4 @@ make clean       # remove build output and generated files
 - [Design](docs/design.md): how the parser is organised and the decisions behind it
 - [Benchmark](docs/benchmark.md): what is measured, how to annotate, results and known gaps
 - [Lexicon](docs/lexicon.md): how to add a kind, an operator or a word, and how the tests check it
+- [Release](../../docs/release.md): how a release of the workspace is cut and how the platform installs it

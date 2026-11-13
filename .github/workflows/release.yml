@@ -1,6 +1,7 @@
-# Builds the static lexcite binaries for Linux and publishes them with their SHA-256 on a GitHub release.
+# Builds the static binaries of every tool (lexcite, lextree) for Linux and publishes them with their SHA-256 on one GitHub
+# release.
 #
-# Push a tag `vX.Y.Z` that matches `version` in Cargo.toml. The platform's images pin the version and the digest of the
+# Push a tag `vX.Y.Z` that matches `version` in `[workspace.package]` of the root Cargo.toml. Every crate shares that version. The platform's images pin the version and the digest of the
 # tarball for their architecture, so a release never changes after it is published.
 name: Release
 
@@ -26,7 +27,7 @@ jobs:
             exit 1
           fi
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --locked
+      - run: cargo test --locked --workspace
 
   build:
     name: Build ${{ matrix.target }}
@@ -50,18 +51,22 @@ jobs:
         run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Package and checksum
         run: |
-          name="lexcite-${GITHUB_REF_NAME}-${{ matrix.target }}"
-          mkdir "${name}"
-          cp "target/${{ matrix.target }}/release/lexcite" README.md "${name}/"
-          tar -czf "${name}.tar.gz" "${name}"
-          sha256sum "${name}.tar.gz" > "${name}.tar.gz.sha256"
-          "${name}/lexcite" --version
+          for tool in lexcite lextree; do
+            name="${tool}-${GITHUB_REF_NAME}-${{ matrix.target }}"
+            mkdir "${name}"
+            cp "target/${{ matrix.target }}/release/${tool}" "crates/${tool}/README.md" "${name}/"
+            tar -czf "${name}.tar.gz" "${name}"
+            sha256sum "${name}.tar.gz" > "${name}.tar.gz.sha256"
+            "${name}/${tool}" --version
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
           path: |
             lexcite-*.tar.gz
             lexcite-*.tar.gz.sha256
+            lextree-*.tar.gz
+            lextree-*.tar.gz.sha256
 
   publish:
     name: Publish the release
@@ -79,4 +84,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat dist/*.sha256
-          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --notes "Static Linux binaries (x86_64 and aarch64, musl) with their SHA-256. The notes of the change are in CHANGELOG.md."
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --notes "Static Linux binaries of lexcite and lextree (x86_64 and aarch64, musl) with their SHA-256. The notes of the change are in CHANGELOG.md."
