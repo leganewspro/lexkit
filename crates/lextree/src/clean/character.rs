@@ -8,7 +8,7 @@
 //! would merge a reference. The no-break space and the narrow no-break space stay, as French typography needs them.
 //! The replacement character is kept and counted, never guessed.
 
-use unicode_normalization::{is_nfc, UnicodeNormalization};
+use unicode_normalization::{is_nfc, is_nfc_quick, IsNormalized, UnicodeNormalization};
 
 use super::entities::NAMED;
 use super::{code_point, group, pattern, replace, Recorder, Rule};
@@ -49,7 +49,20 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
     text
 }
 
+/// Whether the text holds a character of the class: one pass over the text, much cheaper than a pattern that finds
+/// nothing, so each rule only runs its pattern on the texts it can change.
+fn holds(text: &str, class: impl Fn(char) -> bool) -> bool {
+    text.chars().any(class)
+}
+
+fn is_control(c: char) -> bool {
+    matches!(c, '\x00'..='\x08' | '\x0E'..='\x1F' | '\x7F'..='\u{84}' | '\u{86}'..='\u{9F}')
+}
+
 fn control_characters(text: &str, rec: &mut Recorder) -> String {
+    if !holds(text, |c| is_control(c) || c == '\x1E') {
+        return text.to_string();
+    }
     let text = replace(&TYPED_HYPHEN, text, |c| {
         rec.edit(
             Rule::ControlCharacters,
@@ -66,6 +79,14 @@ fn control_characters(text: &str, rec: &mut Recorder) -> String {
 }
 
 fn line_breaks(text: &str, rec: &mut Recorder) -> String {
+    if !holds(text, |c| {
+        matches!(
+            c,
+            '\r' | '\x0B' | '\x0C' | '\u{85}' | '\u{2028}' | '\u{2029}'
+        )
+    }) {
+        return text.to_string();
+    }
     replace(&LINE_BREAK, text, |_| {
         rec.count(Rule::LineBreaks, 1);
         "\n".into()
@@ -151,6 +172,11 @@ fn invisible_characters(text: &str, rec: &mut Recorder) -> String {
         })
         .into_owned();
     }
+    if !holds(&text, |c| {
+        matches!(c, '\u{200B}'..='\u{200D}' | '\u{2060}' | '\u{FEFF}')
+    }) {
+        return text;
+    }
     replace(&ZERO_WIDTH, &text, |c| {
         rec.edit(Rule::InvisibleCharacters, &code_point(group(c, 0)), "");
         String::new()
@@ -159,7 +185,7 @@ fn invisible_characters(text: &str, rec: &mut Recorder) -> String {
 }
 
 fn normalize(text: String, rec: &mut Recorder) -> String {
-    if is_nfc(&text) {
+    if is_nfc_quick(text.chars()) == IsNormalized::Yes || is_nfc(&text) {
         return text;
     }
     let normalized: String = text.nfc().collect();
@@ -172,6 +198,14 @@ fn normalize(text: String, rec: &mut Recorder) -> String {
 }
 
 fn space_separators(text: &str, rec: &mut Recorder) -> String {
+    if !holds(text, |c| {
+        matches!(
+            c,
+            '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{205F}' | '\u{3000}'
+        )
+    }) {
+        return text.to_string();
+    }
     replace(&SPACE_SEPARATOR, text, |c| {
         rec.edit(Rule::SpaceSeparators, &code_point(group(c, 0)), " ");
         " ".into()
