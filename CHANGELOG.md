@@ -2,7 +2,7 @@
 
 Every crate of the workspace has one version, and one release publishes every tool (see [docs/release.md](docs/release.md)).
 
-## 0.10.0 - unreleased
+## 0.10.0 - 2026-11-13
 
 ### Workspace
 
