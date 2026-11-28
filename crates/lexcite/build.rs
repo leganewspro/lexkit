@@ -7,10 +7,14 @@ use std::path::PathBuf;
 use lexkit::text::{fold_char, is_combining, Text};
 use serde::Deserialize;
 
+#[path = "build/inflection.rs"]
+mod inflection;
+
 const ALIASES: &str = "data/lexicon/aliases.toml";
 const WORK_TYPES: &str = "data/catalogues/work_types.toml";
 const JURISDICTIONS: &str = "data/catalogues/jurisdictions.toml";
 const RELATION_TYPES: &str = "data/catalogues/relation_types.toml";
+const WORDS: &str = "data/lexicon/words.toml";
 
 #[derive(Deserialize)]
 struct AliasTable {
@@ -65,6 +69,82 @@ fn main() {
     )
     .expect("write document patterns");
     fs::write(destination.join("catalogues.rs"), catalogues()).expect("write catalogues");
+    fs::write(destination.join("words.toml"), words()).expect("write word lists");
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WordsFile {
+    vocabulary: WordsSection,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WordsSection {
+    words: WordLists,
+}
+
+/// The word lists of `words.toml`. Every list but `common_noun_types`, which
+/// holds Work Type keys, may name lemmas.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WordLists {
+    introducers: Vec<inflection::Entry>,
+    determiners: Vec<inflection::Entry>,
+    name_stops: Vec<inflection::Entry>,
+    name_describers: Vec<inflection::Entry>,
+    making: Vec<inflection::Entry>,
+    common_noun_types: Vec<String>,
+    scope: Vec<inflection::Entry>,
+}
+
+/// `words.toml` with every lemma expanded into its forms, as the bundle embeds it.
+fn words() -> String {
+    let file: WordsFile = read(WORDS);
+    let lists = file.vocabulary.words;
+    let mut output = String::from("\n[vocabulary.words]\n");
+    for (name, entries) in [
+        ("introducers", &lists.introducers),
+        ("determiners", &lists.determiners),
+        ("name_stops", &lists.name_stops),
+        ("name_describers", &lists.name_describers),
+        ("making", &lists.making),
+        ("scope", &lists.scope),
+    ] {
+        let mut forms: Vec<String> = Vec::new();
+        for entry in entries {
+            let generated =
+                inflection::forms(entry).unwrap_or_else(|e| panic!("{WORDS}: {name}: {e}"));
+            for form in generated {
+                if !forms.contains(&form) {
+                    forms.push(form);
+                }
+            }
+        }
+        write_list(&mut output, name, &forms);
+    }
+    write_list(&mut output, "common_noun_types", &lists.common_noun_types);
+    output
+}
+
+fn write_list(output: &mut String, name: &str, forms: &[String]) {
+    let quoted: Vec<_> = forms.iter().map(|form| toml_string(form)).collect();
+    writeln!(output, "{name} = [{}]", quoted.join(", ")).unwrap();
+}
+
+/// A TOML basic string.
+fn toml_string(value: &str) -> String {
+    let mut quoted = String::from("\"");
+    for c in value.chars() {
+        match c {
+            '"' => quoted.push_str("\\\""),
+            '\\' => quoted.push_str("\\\\"),
+            c if c.is_control() => write!(quoted, "\\u{:04X}", c as u32).unwrap(),
+            c => quoted.push(c),
+        }
+    }
+    quoted.push('"');
+    quoted
 }
 
 fn document_patterns() -> String {

@@ -28,9 +28,11 @@ sha2 = "0.10"
 toml.workspace = true
 
 [build-dependencies]
+ablaut.workspace = true
 lexkit.workspace = true
 serde.workspace = true
 toml.workspace = true
 
 [dev-dependencies]
+ablaut.workspace = true
 jsonschema.workspace = true

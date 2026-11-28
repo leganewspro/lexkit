@@ -10,12 +10,13 @@ use super::types::{AliasEntry, CatalogueType};
 use super::{Jurisdiction, WorkKind, WorkType, RELATION_TYPES};
 use crate::text::Text;
 
-/// The bundled vocabulary as a single TOML document.
+/// The bundled vocabulary as a single TOML document. The word lists come
+/// from `words.toml` with their lemmas expanded by the build.
 pub const DEFAULT_LEXICON: &str = concat!(
     include_str!("../../data/lexicon/bundle.toml"),
     include_str!("../../data/lexicon/types.toml"),
     include_str!("../../data/lexicon/aliases.toml"),
-    include_str!("../../data/lexicon/words.toml"),
+    include_str!(concat!(env!("OUT_DIR"), "/words.toml")),
     include_str!("../../data/lexicon/calendar.toml"),
     include_str!("../../data/lexicon/jurisdiction.toml"),
     include_str!("../../data/lexicon/reference_prefixes.toml"),

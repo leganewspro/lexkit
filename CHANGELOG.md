@@ -22,6 +22,16 @@ Every crate of the workspace has one version, and one release publishes every to
   build generates `lexicon::WORK_TYPES`, `lexicon::JURISDICTIONS`, and `lexicon::RELATION_TYPES` from them. The
   `PLATFORM_*` constants, the generators that read platform exports, and the `work_types.csv` and `jurisdictions.csv`
   snapshots are gone. `dataset/` keeps the corpus snapshot for tests and benchmarks only. Keys and output are unchanged.
+- Add `lexkit::inflect`, a deterministic French inflector: the feminine and plural of adjectives and past
+  participles, and the plural and singular of nouns, with their exceptions (`beau` → `belle`, `public` → `publique`,
+  `travail` → `travaux`, `sous-section` → `sous-sections`). A word with two accepted forms (`idéal`, `ciel`) or an
+  undecidable compound (`décret-loi`) returns an error naming the candidates. Against the LanguageTool French
+  dictionary and DELA, it gets 99.0% of common adjectives, 99.9% of common noun plurals, and 98.9% of common noun
+  singulars right.
+- Let Lexcite word lists name a lemma. The build conjugates `{ verb = …, form = … }` entries with `ablaut` and
+  inflects `{ adjective = … }` and `{ noun = … }` entries with `lexkit::inflect`. An entry can state a form to settle
+  an ambiguous word or override the rules. The word lists shrink from 197 hand-typed forms to 131 entries and read
+  the same words. `ablaut` is a build and test dependency only.
 - Describe Lexcite and Lextree in their own terms in code comments instead of naming platform classes and plans.
 - Remove the unused `[[vocabulary.citation_phrases]]` table. `cite` reads relation phrases only from its built-in patterns.
 - Speed up Lexcite type and title operator matching by reusing folded words and checking only phrases with a matching first word.

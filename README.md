@@ -10,7 +10,8 @@ value points back to the characters it came from, and a wrong reading can be tra
 
 Both read and write JSON lines with a `schema_version`, so the Leganews platform runs them as short-lived processes and
 pins their output, not their version. The shared [lexkit](crates/lexkit/src/lib.rs) crate holds what both use: text as
-code points with a folded copy of the same length, and JSON lines input and output. It holds no domain record.
+code points with a folded copy of the same length, JSON lines input and output, and French inflection. It holds no
+domain record.
 
 ## Layout
 

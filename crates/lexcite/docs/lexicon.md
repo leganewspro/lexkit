@@ -41,6 +41,22 @@ The vocabulary tables control title boundaries, title operators, scope terms, mo
 and aliases, reference prefixes, and party markers. Lexcite validates them when it first loads the bundle, and
 `cargo test` fails on a duplicate word, an unknown catalogue key, or a title operator `spec` the annotation schema rejects.
 
+A word list in `words.toml` can name a lemma instead of its forms. The build expands it before embedding the bundle:
+
+| Entry | Forms |
+| --- | --- |
+| `{ verb = "porter", form = "present_participle" }` | `portant` |
+| `{ verb = "adopter", form = "past_participle" }` | `adopté`, `adoptée`, `adoptés`, `adoptées` |
+| `{ adjective = "relatif" }` | `relatif`, `relative`, `relatifs`, `relatives` |
+| `{ noun = "article" }` | `article`, `articles` |
+
+The build conjugates verbs with [`ablaut`](https://crates.io/crates/ablaut), a build-time dependency only, and fails
+on a verb it does not know. Adjectives, past participles, and nouns go through `lexkit::inflect`, which knows the
+ending rules and their exceptions (`public` → `publique`, `général` → `généraux`, `travail` → `travaux`). A word with
+two accepted forms (`idéal`, `ciel`) or an undecidable compound (`décret-loi`) fails the build until the entry states
+the form: `{ adjective = "idéal", plural = "idéaux" }`, `{ noun = "décret-loi", plural = "décrets-lois" }`. A stated
+form also overrides the rules. Write lemmas with their accents.
+
 To add a new table file, list it in `DEFAULT_LEXICON` in `src/lexicon/vocabulary.rs`. The relation phrases of `cite`
 are regular expressions in `src/citation/phrases.rs`. They describe verb endings and voice, so they stay in Rust.
 
