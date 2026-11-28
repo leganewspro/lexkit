@@ -160,4 +160,4 @@ plain citation 72 of 78). The citations were nearly always right; the relation w
 3. **The wrong effect on a list of articles.** « modifie et complète les articles 6, 8, 14… de l'ordonnance-loi 10-001 » gives `partially-repeals` through « est supprimé »
    in the next sentence, where `partially-amends` is right.
 
-Each of the 25 wrong relations is a candidate gold record, with the editor's note where one was written (`docs/shared/citation-labels.csv` in the platform).
+Each of the 25 wrong relations is a candidate gold record, with the editor's note where one was written (the platform's labelled sample `docs/shared/citation-labels.csv`, kept in the platform's git history).
