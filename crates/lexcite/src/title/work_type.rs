@@ -10,7 +10,7 @@
 //! Acte de Notification ») is a procedural act, except a requête, which opens
 //! the case on its roll (« Rôle Constitutionnel 878 - Requête en appréciation »).
 
-use crate::lexicon::{roll_work_type, split_case_number, Family};
+use crate::lexicon::{roll_work_type, split_case_number, IdentityFamily};
 use crate::reading::document_type::{match_type, TypeContext};
 use crate::reading::reference::case_number_after_qualifier;
 use crate::record::{Act, Mention};
@@ -20,13 +20,13 @@ const PROCEDURAL_ACT: &str = "acte-de-procedure";
 
 pub(crate) fn filed_work_type(
     t: &Text,
-    family: Family,
+    family: IdentityFamily,
     primary: &Act,
     jurisdiction: Option<&Mention>,
     jurisdiction_key: Option<&str>,
 ) -> Option<&'static str> {
-    let read = primary.document_type.work_type;
-    if family != Family::Judicial {
+    let read = primary.document_type.reading.work_type;
+    if family != IdentityFamily::Judicial {
         return read;
     }
     let Some((start, end)) = leading_roll(t, jurisdiction) else {
@@ -69,5 +69,5 @@ fn procedural_act_after(t: &Text, end: usize) -> bool {
     p = t.skip_ws(p + 1);
     t.word_is(p, "requete").is_none()
         && match_type(t, p, TypeContext::Judicial)
-            .is_some_and(|d| d.work_type == Some(PROCEDURAL_ACT))
+            .is_some_and(|d| d.reading.work_type == Some(PROCEDURAL_ACT))
 }

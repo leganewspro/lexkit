@@ -23,7 +23,7 @@ mod tail;
 mod work_type;
 
 use crate::identity::{assess, Evidence};
-use crate::lexicon::Family;
+use crate::lexicon::IdentityFamily;
 use crate::record::{ActIds, Annotation, Flag, LegalOrder, Origin, Provenance, Record, Status};
 use crate::text::Text;
 use flags::Flags;
@@ -75,15 +75,15 @@ pub fn parse_title(title: &str, opts: &Options) -> Record {
     let mut parties = head.parties;
 
     let family = if head.judicial {
-        Family::Judicial
+        IdentityFamily::Judicial
     } else {
         head.primary_type
             .as_ref()
-            .map_or(Family::Unknown, |d| d.family)
+            .map_or(IdentityFamily::Unknown, |d| d.reading.family)
     };
 
     // Agreements: `entre A et B` names the parties, not a subject.
-    if family == Family::Agreement {
+    if family == IdentityFamily::Agreement {
         if let Some(ps) = subject.as_ref().and_then(|s| agreement::parties(&t, s)) {
             parties = ps;
             subject = None;

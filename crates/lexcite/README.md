@@ -89,5 +89,5 @@ make clean       # remove build output and generated files
 - [Usage](docs/usage.md): commands, input formats and what each output contains
 - [Design](docs/design.md): how the parser is organised and the decisions behind it
 - [Benchmark](docs/benchmark.md): what is measured, how to annotate, results and known gaps
-- [Lexicon](docs/lexicon.md): how to add a kind, an operator or a word, and how the tests check it
+- [Lexicon](docs/lexicon.md): how to add a Work Type, an operator or a word, and how the tests check it
 - [Release](../../docs/release.md): how a release of the workspace is cut and how the platform installs it

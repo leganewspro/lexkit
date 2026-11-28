@@ -5,447 +5,447 @@
 key = "constitution"
 label = "Constitution"
 definition = "Forme désignée par « Constitution »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "loi"
 label = "Loi"
 definition = "Catégorie générique des lois."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "ordonnance"
 label = "Ordonnance"
 definition = "Ordonnance relevant de la branche normative."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "ordonnance-loi"
 label = "Ordonnance-loi"
 definition = "Acte désigné comme ordonnance-loi."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "decret"
 label = "Décret"
 definition = "Forme désignée par « Décret »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "decret-loi"
 label = "Décret-loi"
 definition = "Forme désignée par « Décret-loi »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "arrete"
 label = "Arrêté"
 definition = "Catégorie générique des arrêtés."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "edit"
 label = "Édit"
 definition = "Forme désignée par « Édit »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "reglement"
 label = "Règlement"
 definition = "Forme désignée par « Règlement »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "acte-uniforme"
 label = "Acte uniforme"
 definition = "Forme désignée par « Acte uniforme »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "directive"
 label = "Directive"
 definition = "Forme désignée par « Directive »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "instruction"
 label = "Instruction"
 definition = "Forme désignée par « Instruction »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "circulaire"
 label = "Circulaire"
 definition = "Forme désignée par « Circulaire »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "decision"
 label = "Décision"
 definition = "Forme désignée par « Décision »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "code"
 label = "Code"
 definition = "Forme désignée par « Code »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "traite"
 label = "Traité"
 definition = "Forme désignée par « Traité »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "accord"
 label = "Accord"
 definition = "Forme désignée par « Accord »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "convention"
 label = "Convention"
 definition = "Forme désignée par « Convention »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "protocole"
 label = "Protocole"
 definition = "Forme désignée par « Protocole »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "contrat"
 label = "Contrat"
 definition = "Forme désignée par « Contrat »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "avenant"
 label = "Avenant"
 definition = "Forme désignée par « Avenant »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "charte"
 label = "Charte"
 definition = "Forme désignée par « Charte »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "pacte"
 label = "Pacte"
 definition = "Forme désignée par « Pacte »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "arrangement"
 label = "Arrangement"
 definition = "Forme désignée par « Arrangement »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "statuts"
 label = "Statuts"
 definition = "Forme désignée par « Statuts »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "arret"
 label = "Arrêt"
 definition = "Forme désignée par « Arrêt »."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "jugement"
 label = "Jugement"
 definition = "Forme désignée par « Jugement »."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "ordonnance-juridictionnelle"
 label = "Ordonnance juridictionnelle"
 definition = "Catégorie générique des ordonnances rendues par une juridiction."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "decision-judiciaire"
 label = "Décision judiciaire"
 definition = "Forme désignée par « Décision judiciaire »."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "sentence-arbitrale"
 label = "Sentence arbitrale"
 definition = "Forme désignée par « Sentence arbitrale »."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "acte-de-procedure"
 label = "Acte de procédure"
 definition = "Forme désignée par « Acte de procédure »."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "communique"
 label = "Communiqué"
 definition = "Forme désignée par « Communiqué »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "avis"
 label = "Avis"
 definition = "Forme désignée par « Avis »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "resolution"
 label = "Résolution"
 definition = "Forme désignée par « Résolution »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "recommandation"
 label = "Recommandation"
 definition = "Forme désignée par « Recommandation »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "motion"
 label = "Motion"
 definition = "Forme désignée par « Motion »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "deliberation"
 label = "Délibération"
 definition = "Forme désignée par « Délibération »."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "note"
 label = "Note"
 definition = "Forme désignée par « Note »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "compte-rendu"
 label = "Compte rendu"
 definition = "Forme désignée par « Compte rendu »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "lettre"
 label = "Lettre"
 definition = "Forme désignée par « Lettre »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "formulaire"
 label = "Formulaire"
 definition = "Forme désignée par « Formulaire »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "declaration"
 label = "Déclaration"
 definition = "Forme désignée par « Déclaration »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "ordre-de-service"
 label = "Ordre de service"
 definition = "Forme désignée par « Ordre de service »."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "loi-organique"
 label = "Loi organique"
 definition = "Forme désignée par « Loi organique »."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "loi-constitutionnelle"
 label = "Loi constitutionnelle"
 definition = "Forme désignée par « Loi constitutionnelle »."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "ordonnance-presidentielle"
 label = "Ordonnance présidentielle"
 definition = "Ordonnance prise par le Président de la République."
-category = "normatif"
+kind = "normative-act"
 parent = "ordonnance"
 
 [[types]]
 key = "ordonnance-souveraine"
 label = "Ordonnance souveraine"
 definition = "Forme désignée par « Ordonnance souveraine »."
-category = "normatif"
+kind = "normative-act"
 parent = "ordonnance"
 
 [[types]]
 key = "decret-presidentiel"
 label = "Décret présidentiel"
 definition = "Forme désignée par « Décret présidentiel »."
-category = "normatif"
+kind = "normative-act"
 parent = "decret"
 
 [[types]]
 key = "decret-du-premier-ministre"
 label = "Décret du Premier ministre"
 definition = "Forme désignée par « Décret du Premier ministre »."
-category = "normatif"
+kind = "normative-act"
 parent = "decret"
 
 [[types]]
 key = "decret-en-conseil-d-etat"
 label = "Décret en Conseil d’État"
 definition = "Forme désignée par « Décret en Conseil d’État »."
-category = "normatif"
+kind = "normative-act"
 parent = "decret"
 
 [[types]]
 key = "decret-executif"
 label = "Décret exécutif"
 definition = "Forme désignée par « Décret exécutif »."
-category = "normatif"
+kind = "normative-act"
 parent = "decret"
 
 [[types]]
 key = "arrete-ministeriel"
 label = "Arrêté ministériel"
 definition = "Arrêté pris par un ministre."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-interministeriel"
 label = "Arrêté interministériel"
 definition = "Arrêté pris conjointement par plusieurs ministres."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-provincial"
 label = "Arrêté provincial"
 definition = "Forme désignée par « Arrêté provincial »."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-departemental"
 label = "Arrêté départemental"
 definition = "Forme désignée par « Arrêté départemental »."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-prefectoral"
 label = "Arrêté préfectoral"
 definition = "Forme désignée par « Arrêté préfectoral »."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-municipal"
 label = "Arrêté municipal"
 definition = "Forme désignée par « Arrêté municipal »."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-communal"
 label = "Arrêté communal"
 definition = "Forme désignée par « Arrêté communal »."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "decision-presidentielle"
 label = "Décision présidentielle"
 definition = "Forme désignée par « Décision présidentielle »."
-category = "normatif"
+kind = "normative-act"
 parent = "decision"
 
 [[types]]
 key = "decision-ministerielle"
 label = "Décision ministérielle"
 definition = "Forme désignée par « Décision ministérielle »."
-category = "normatif"
+kind = "normative-act"
 parent = "decision"
 
 [[types]]
 key = "reglement-interieur"
 label = "Règlement intérieur"
 definition = "Forme désignée par « Règlement intérieur »."
-category = "normatif"
+kind = "normative-act"
 parent = "reglement"
 
 [[types]]
 key = "circulaire-ministerielle"
 label = "Circulaire ministérielle"
 definition = "Forme désignée par « Circulaire ministérielle »."
-category = "normatif"
+kind = "normative-act"
 parent = "circulaire"
 
 [[types]]
 key = "circulaire-interministerielle"
 label = "Circulaire interministérielle"
 definition = "Forme désignée par « Circulaire interministérielle »."
-category = "normatif"
+kind = "normative-act"
 parent = "circulaire"
 
 [[types]]
 key = "note-circulaire"
 label = "Note circulaire"
 definition = "Forme désignée par « Note circulaire »."
-category = "normatif"
+kind = "normative-act"
 parent = "circulaire"
 
 [[types]]
 key = "code-de-conduite"
 label = "Code de conduite"
 definition = "Forme désignée par « Code de conduite »."
-category = "normatif"
+kind = "normative-act"
 parent = "code"
 
 [[types]]
 key = "protocole-additionnel"
 label = "Protocole additionnel"
 definition = "Forme désignée par « Protocole additionnel »."
-category = "normatif"
+kind = "normative-act"
 parent = "protocole"
 
 [[types]]
 key = "protocole-d-accord"
 label = "Protocole d’accord"
 definition = "Forme désignée par « Protocole d’accord »."
-category = "normatif"
+kind = "normative-act"
 parent = "protocole"
 
 [[types]]
 key = "convention-collective"
 label = "Convention collective"
 definition = "Forme désignée par « Convention collective »."
-category = "normatif"
+kind = "normative-act"
 parent = "convention"
 
 [[types]]
 key = "ordonnance-de-refere"
 label = "Ordonnance de référé"
 definition = "Ordonnance rendue en référé."
-category = "judiciaire"
+kind = "case-law"
 parent = "ordonnance-juridictionnelle"
 
 [[types]]
 key = "avis-consultatif"
 label = "Avis consultatif"
 definition = "Forme désignée par « Avis consultatif »."
-category = "judiciaire"
+kind = "case-law"
 
 # Formes ajoutées : actes parlementaires, belges, suisses, communautaires,
 # fonciers, juridictionnels et de procédure.
@@ -454,372 +454,372 @@ category = "judiciaire"
 key = "senatus-consulte"
 label = "Sénatus-consulte"
 definition = "Acte historique du Sénat à valeur constitutionnelle ou législative."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "arrete-loi"
 label = "Arrêté-loi"
 definition = "Arrêté pris par l’exécutif avec force de loi, notamment en droit belge."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "concordat"
 label = "Concordat"
 definition = "Accord conclu entre États ou entre cantons."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "projet-de-loi"
 label = "Projet de loi"
 definition = "Texte de loi déposé par le gouvernement devant le Parlement."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "proposition-de-loi"
 label = "Proposition de loi"
 definition = "Texte de loi déposé par un ou plusieurs parlementaires."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "proposition-de-resolution"
 label = "Proposition de résolution"
 definition = "Texte soumis au vote d’une assemblée en vue d’adopter une résolution."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "amendement"
 label = "Amendement"
 definition = "Modification proposée à un texte en discussion devant une assemblée."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "question-parlementaire"
 label = "Question parlementaire"
 definition = "Question posée par un parlementaire au gouvernement."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "interpellation"
 label = "Interpellation"
 definition = "Demande par laquelle un parlementaire invite le gouvernement à s’expliquer."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "rapport"
 label = "Rapport"
 definition = "Document qui rend compte d’une étude, d’une mission ou d’un examen."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "acte-additionnel"
 label = "Acte additionnel"
 definition = "Acte des chefs d’État d’une organisation d’intégration, comme l’UEMOA ou la CEMAC, qui complète son traité."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "livre-blanc"
 label = "Livre blanc"
 definition = "Document d’orientation qui présente des propositions d’action."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "livre-vert"
 label = "Livre vert"
 definition = "Document de consultation qui ouvre un débat public sur un sujet."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "communication"
 label = "Communication"
 definition = "Document par lequel une institution, notamment la Commission européenne, expose sa position."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "corrigendum"
 label = "Corrigendum"
 definition = "Rectificatif qui corrige une erreur matérielle d’un texte publié."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "memorandum"
 label = "Mémorandum"
 definition = "Note diplomatique ou administrative qui expose une position."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "certificat-d-enregistrement"
 label = "Certificat d’enregistrement"
 definition = "Titre de propriété foncière ou immobilière délivré par le conservateur des titres immobiliers."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "loi-ordinaire"
 label = "Loi ordinaire"
 definition = "Loi adoptée selon la procédure législative ordinaire."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "loi-cadre"
 label = "Loi-cadre"
 definition = "Loi qui fixe les principes d’une matière et renvoie leur mise en œuvre à d’autres textes."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "loi-d-habilitation"
 label = "Loi d’habilitation"
 definition = "Loi qui autorise le gouvernement à prendre des mesures relevant du domaine de la loi."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "loi-speciale"
 label = "Loi spéciale"
 definition = "Loi adoptée à une majorité spéciale, notamment en droit belge."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "loi-federale"
 label = "Loi fédérale"
 definition = "Loi de l’État fédéral, notamment en droit suisse."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "proposition-de-loi-constitutionnelle"
 label = "Proposition de loi constitutionnelle"
 definition = "Proposition de loi qui tend à réviser la Constitution."
-category = "normatif"
+kind = "normative-act"
 parent = "proposition-de-loi"
 
 [[types]]
 key = "sous-amendement"
 label = "Sous-amendement"
 definition = "Amendement qui modifie un autre amendement."
-category = "normatif"
+kind = "normative-act"
 parent = "amendement"
 
 [[types]]
 key = "question-ecrite"
 label = "Question écrite"
 definition = "Question parlementaire posée par écrit et publiée avec sa réponse."
-category = "normatif"
+kind = "normative-act"
 parent = "question-parlementaire"
 
 [[types]]
 key = "question-orale"
 label = "Question orale"
 definition = "Question parlementaire posée en séance."
-category = "normatif"
+kind = "normative-act"
 parent = "question-parlementaire"
 
 [[types]]
 key = "rapport-parlementaire"
 label = "Rapport parlementaire"
 definition = "Rapport d’une commission ou d’un membre d’une assemblée."
-category = "normatif"
+kind = "normative-act"
 parent = "rapport"
 
 [[types]]
 key = "rapport-au-president-de-la-republique"
 label = "Rapport au Président de la République"
 definition = "Rapport qui présente une ordonnance ou un décret au chef de l’État."
-category = "normatif"
+kind = "normative-act"
 parent = "rapport"
 
 [[types]]
 key = "arrete-royal"
 label = "Arrêté royal"
 definition = "Arrêté pris par le Roi, en droit belge."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-du-gouvernement"
 label = "Arrêté du Gouvernement"
 definition = "Arrêté d’un gouvernement de région ou de communauté."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-federal"
 label = "Arrêté fédéral"
 definition = "Acte de l’Assemblée fédérale, en droit suisse."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "arrete-du-conseil-federal"
 label = "Arrêté du Conseil fédéral"
 definition = "Arrêté pris par le Conseil fédéral, en droit suisse."
-category = "normatif"
+kind = "normative-act"
 parent = "arrete"
 
 [[types]]
 key = "reglement-delegue"
 label = "Règlement délégué"
 definition = "Règlement qui complète ou modifie un acte législatif sur délégation, notamment en droit de l’Union européenne."
-category = "normatif"
+kind = "normative-act"
 parent = "reglement"
 
 [[types]]
 key = "reglement-d-execution"
 label = "Règlement d’exécution"
 definition = "Règlement qui fixe les conditions d’application d’un autre acte."
-category = "normatif"
+kind = "normative-act"
 parent = "reglement"
 
 [[types]]
 key = "note-de-service"
 label = "Note de service"
 definition = "Note interne qui donne des instructions aux agents d’un service."
-category = "normatif"
+kind = "normative-act"
 parent = "note"
 
 [[types]]
 key = "note-d-orientation"
 label = "Note d’orientation"
 definition = "Note qui fixe les orientations d’une politique ou d’une action."
-category = "normatif"
+kind = "normative-act"
 parent = "note"
 
 [[types]]
 key = "note-d-information"
 label = "Note d’information"
 definition = "Note qui porte une information à la connaissance de ses destinataires."
-category = "normatif"
+kind = "normative-act"
 parent = "note"
 
 [[types]]
 key = "communique-final"
 label = "Communiqué final"
 definition = "Communiqué publié à l’issue d’une réunion, notamment d’un sommet de chefs d’État."
-category = "normatif"
+kind = "normative-act"
 parent = "communique"
 
 [[types]]
 key = "contrat-de-concession"
 label = "Contrat de concession"
 definition = "Contrat par lequel l’État ou une collectivité accorde un droit de jouissance ou d’exploitation."
-category = "normatif"
+kind = "normative-act"
 parent = "contrat"
 
 [[types]]
 key = "contrat-de-location"
 label = "Contrat de location"
 definition = "Contrat par lequel un bien, notamment foncier, est donné en location."
-category = "normatif"
+kind = "normative-act"
 parent = "contrat"
 
 [[types]]
 key = "debet"
 label = "Débet"
 definition = "Décision de la Cour des comptes qui constitue un comptable débiteur des sommes manquantes."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "decharge"
 label = "Décharge"
 definition = "Décision de la Cour des comptes qui libère un comptable de sa responsabilité."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "titre-executoire"
 label = "Titre exécutoire"
 definition = "Acte qui permet de poursuivre l’exécution forcée d’une obligation."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "exequatur"
 label = "Exequatur"
 definition = "Décision qui rend exécutoire un jugement ou une sentence rendus à l’étranger."
-category = "judiciaire"
+kind = "case-law"
 parent = "decision-judiciaire"
 
 [[types]]
 key = "ordonnance-d-injonction-de-payer"
 label = "Ordonnance d’injonction de payer"
 definition = "Ordonnance qui enjoint au débiteur de payer une créance."
-category = "judiciaire"
+kind = "case-law"
 parent = "ordonnance-juridictionnelle"
 
 [[types]]
 key = "exploit"
 label = "Exploit"
 definition = "Acte dressé et signifié par un huissier de justice."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "assignation"
 label = "Assignation"
 definition = "Acte par lequel le demandeur cite son adversaire à comparaître devant une juridiction."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "citation"
 label = "Citation"
 definition = "Acte qui appelle une partie ou un témoin à comparaître."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "sommation"
 label = "Sommation"
 definition = "Acte d’huissier qui enjoint de faire ou de déclarer quelque chose."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "commandement"
 label = "Commandement"
 definition = "Acte d’huissier qui enjoint au débiteur de payer avant une saisie."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "proces-verbal"
 label = "Procès-verbal"
 definition = "Acte qui constate des faits, des déclarations ou des opérations."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "requete"
 label = "Requête"
 definition = "Demande écrite adressée à une juridiction ou à un juge."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "mise-en-demeure"
 label = "Mise en demeure"
 definition = "Acte qui somme un débiteur d’exécuter son obligation."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "requisitoire"
 label = "Réquisitoire"
 definition = "Acte par lequel le ministère public présente ses réquisitions."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "commission-rogatoire"
 label = "Commission rogatoire"
 definition = "Acte par lequel un juge délègue un acte d’instruction à une autre autorité."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 [[types]]
 key = "mandat-d-arret"
 label = "Mandat d’arrêt"
 definition = "Ordre d’arrêter une personne et de la conduire devant l’autorité judiciaire."
-category = "judiciaire"
+kind = "case-law"
 parent = "acte-de-procedure"
 
 # Types de la plateforme que le catalogue ne nommait pas encore : décisions par juridiction,
@@ -829,216 +829,216 @@ parent = "acte-de-procedure"
 key = "reglement-communautaire"
 label = "Règlement communautaire"
 definition = "Règlement d’une organisation d’intégration régionale."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "decision-communautaire"
 label = "Décision communautaire"
 definition = "Décision d’une organisation d’intégration régionale."
-category = "normatif"
+kind = "normative-act"
 
 [[types]]
 key = "compte-rendu-du-conseil-des-ministres"
 label = "Compte rendu du Conseil des ministres"
 definition = "Compte rendu des décisions d’une réunion du Conseil des ministres."
-category = "normatif"
+kind = "normative-act"
 parent = "compte-rendu"
 
 [[types]]
 key = "role-constitutionnel"
 label = "Rôle Constitutionnel"
 definition = "Décision rendue sur une affaire inscrite au rôle constitutionnel."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-civil"
 label = "Rôle Civil"
 definition = "Décision rendue sur une affaire inscrite au rôle civil."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-penal"
 label = "Rôle Pénal"
 definition = "Décision rendue sur une affaire inscrite au rôle pénal."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-des-conflits-d-attribution"
 label = "Rôle des Conflits d’Attribution"
 definition = "Décision rendue sur une affaire inscrite au rôle des conflits d’attribution."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-du-contentieux-referendaire"
 label = "Rôle du Contentieux Référendaire"
 definition = "Décision rendue sur une affaire inscrite au rôle du contentieux référendaire."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-des-ordonnances-en-refere"
 label = "Rôle des Ordonnances en Référé"
 definition = "Décision rendue sur une affaire inscrite au rôle des ordonnances en référé."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-des-ordonnances-en-refere-en-appel"
 label = "Rôle des Ordonnances en Référé en Appel"
 definition = "Décision rendue sur une affaire inscrite au rôle des ordonnances en référé en appel."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-en-revision"
 label = "Rôle en Révision"
 definition = "Décision rendue sur une affaire inscrite au rôle en révision."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-d-interpretation-des-textes"
 label = "Rôle d’Interprétation des Textes"
 definition = "Décision rendue sur une affaire inscrite au rôle d’interprétation des textes."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "recours-en-annulation"
 label = "Recours en Annulation"
 definition = "Recours qui demande l’annulation d’un acte, inscrit au rôle d’une juridiction."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "role-administratif"
 label = "Rôle Administratif"
 definition = "Décision rendue sur une affaire inscrite au rôle administratif."
-category = "judiciaire"
+kind = "case-law"
 
 [[types]]
 key = "acte-constitutionnel"
 label = "Acte constitutionnel"
 definition = "Acte de valeur constitutionnelle qui organise les pouvoirs publics, notamment pendant une transition."
-category = "normatif"
+kind = "normative-act"
 parent = "constitution"
 
 [[types]]
 key = "loi-de-finances"
 label = "Loi de finances"
 definition = "Loi qui détermine les ressources et les charges de l’État pour un exercice."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "loi-de-finances-rectificative"
 label = "Loi de finances rectificative"
 definition = "Loi de finances qui modifie la loi de finances de l’exercice en cours."
-category = "normatif"
+kind = "normative-act"
 parent = "loi-de-finances"
 
 [[types]]
 key = "loi-d-orientation"
 label = "Loi d’orientation"
 definition = "Loi qui fixe les objectifs et les orientations d’une politique publique."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "loi-de-ratification"
 label = "Loi de ratification"
 definition = "Loi qui autorise la ratification d’un traité ou ratifie une ordonnance."
-category = "normatif"
+kind = "normative-act"
 parent = "loi"
 
 [[types]]
 key = "edit-provincial"
 label = "Édit provincial"
 definition = "Édit adopté par une assemblée provinciale."
-category = "normatif"
+kind = "normative-act"
 parent = "edit"
 
 [[types]]
 key = "decision-cadre"
 label = "Décision-cadre"
 definition = "Décision qui fixe le cadre de décisions ultérieures."
-category = "normatif"
+kind = "normative-act"
 parent = "decision"
 
 [[types]]
 key = "directive-communautaire"
 label = "Directive communautaire"
 definition = "Directive d’une organisation d’intégration régionale."
-category = "normatif"
+kind = "normative-act"
 parent = "directive"
 
 [[types]]
 key = "instruction-generale"
 label = "Instruction générale"
 definition = "Instruction qui s’applique à l’ensemble d’un service ou d’une matière."
-category = "normatif"
+kind = "normative-act"
 parent = "instruction"
 
 [[types]]
 key = "arret-de-la-cour-constitutionnelle"
 label = "Arrêt de la Cour constitutionnelle"
 definition = "Arrêt rendu par la Cour constitutionnelle."
-category = "judiciaire"
+kind = "case-law"
 parent = "arret"
 
 [[types]]
 key = "arret-de-la-cour-de-cassation"
 label = "Arrêt de la Cour de cassation"
 definition = "Arrêt rendu par la Cour de cassation."
-category = "judiciaire"
+kind = "case-law"
 parent = "arret"
 
 [[types]]
 key = "arret-du-conseil-d-etat"
 label = "Arrêt du Conseil d’État"
 definition = "Arrêt rendu par le Conseil d’État."
-category = "judiciaire"
+kind = "case-law"
 parent = "arret"
 
 [[types]]
 key = "arret-de-la-cour-d-appel"
 label = "Arrêt de la Cour d’appel"
 definition = "Arrêt rendu par une cour d’appel."
-category = "judiciaire"
+kind = "case-law"
 parent = "arret"
 
 [[types]]
 key = "jugement-du-tribunal"
 label = "Jugement du tribunal"
 definition = "Jugement rendu par un tribunal."
-category = "judiciaire"
+kind = "case-law"
 parent = "jugement"
 
 [[types]]
 key = "ordonnance-du-juge"
 label = "Ordonnance du juge"
 definition = "Ordonnance rendue par un juge."
-category = "judiciaire"
+kind = "case-law"
 parent = "ordonnance-juridictionnelle"
 
 [[types]]
 key = "decision-du-conseil-constitutionnel"
 label = "Décision du Conseil constitutionnel"
 definition = "Décision rendue par le Conseil constitutionnel."
-category = "judiciaire"
+kind = "case-law"
 parent = "decision-judiciaire"
 
 [[types]]
 key = "accord-cadre"
 label = "Accord-cadre"
 definition = "Accord qui fixe le cadre de futurs accords d’application."
-category = "normatif"
+kind = "normative-act"
 parent = "accord"
 
 [[types]]
 key = "accord-de-cooperation"
 label = "Accord de coopération"
 definition = "Accord par lequel des parties organisent leur coopération."
-category = "normatif"
+kind = "normative-act"
 parent = "accord"
 
 [[types]]
 key = "convention-cadre"
 label = "Convention-cadre"
 definition = "Convention qui fixe les principes que d’autres conventions mettent en œuvre."
-category = "normatif"
+kind = "normative-act"
 parent = "convention"

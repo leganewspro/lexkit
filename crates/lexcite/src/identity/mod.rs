@@ -10,12 +10,13 @@ use crate::identity::canonical::canonical_title;
 use crate::identity::key::{
     identity_key, identity_keys, title_loose_keys, typed_keys, typed_loose_keys,
 };
-use crate::lexicon::Family;
 use crate::record::{AppliesTo, Record, ReferenceKind, Sufficiency};
 use crate::text::Text;
+pub use family::IdentityFamily;
 use serde::Serialize;
 
 mod canonical;
+mod family;
 mod key;
 mod sufficiency;
 
@@ -25,7 +26,7 @@ pub use sufficiency::{assess, missing, Evidence};
 /// A title reduced to what identifies its act.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Normalized {
-    pub family: Family,
+    pub family: IdentityFamily,
     /// The specification's `document_type` value.
     pub document_type: Option<&'static str>,
     /// The Work Type key.
@@ -44,7 +45,7 @@ pub struct Normalized {
     pub legal_order: Option<&'static str>,
     pub parties: Vec<String>,
     pub sufficiency: Sufficiency,
-    /// Family-specific identity key (section 2); `None` when the title does not suffice. Numbers are
+    /// IdentityFamily-specific identity key (section 2); `None` when the title does not suffice. Numbers are
     /// written in the form of `key_numbers` and sorted, so `11-002` and `11/002` give one key.
     pub key: Option<String>,
     /// Every key that designates the text: `key`, and for a joint act the key of each number, so a
@@ -80,7 +81,7 @@ fn subject_of(rec: &Record) -> Option<String> {
 fn missing_fields(rec: &Record) -> Vec<&'static str> {
     let document_type = rec
         .primary()
-        .and_then(|primary| primary.document_type.value);
+        .and_then(|primary| primary.document_type.reading.value);
 
     missing(rec.family, document_type, &rec.identity.basis)
 }
@@ -144,7 +145,7 @@ pub fn normalize(rec: &Record) -> Normalized {
 
     Normalized {
         family: rec.family,
-        document_type: primary.and_then(|a| a.document_type.value),
+        document_type: primary.and_then(|a| a.document_type.reading.value),
         work_type,
         numbers,
         case_numbers,
@@ -187,7 +188,7 @@ pub fn identify(work_type: Option<&str>, numbers: &[String], date: Option<&str>)
         .filter(|_| !normalized.is_empty())
         .map(|(t, d)| {
             identity_key(
-                crate::lexicon::family_of_work_type(t).unwrap_or(Family::Other),
+                crate::lexicon::identity_family_of_work_type(t).unwrap_or(IdentityFamily::Other),
                 Some(t),
                 &normalized,
                 &[],

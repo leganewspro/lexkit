@@ -10,12 +10,12 @@
 //! Jurisdiction may also arrive as a hint beside the title.
 
 use crate::reading::document_type::{match_type, TypeContext};
-use crate::record::{DocumentTypeMention, Mention, Party, PartyRole, Span};
+use crate::record::{Mention, Party, PartyRole, Span, TypeMention};
 use crate::text::Text;
 
 /// The decision type that follows the parties: a judicial document type after a
 /// separator (`-ARRET`, `, Arrêt`, `– Jugement`), or written in capitals.
-pub fn decision_after_parties(t: &Text, from: usize) -> Option<DocumentTypeMention> {
+pub fn decision_after_parties(t: &Text, from: usize) -> Option<TypeMention> {
     let mut i = from;
     while i < t.len() {
         if t.word_end(i).is_some() {
@@ -30,8 +30,8 @@ pub fn decision_after_parties(t: &Text, from: usize) -> Option<DocumentTypeMenti
                 let e = dt.m.end().unwrap_or(i);
                 let capitals = t.chars[i..e].iter().all(|c| !c.is_lowercase());
                 // `X C/ Y Arrêt N° 332/2020`: a capitalised ruling or judgment, with no dash.
-                let named =
-                    t.chars[i].is_uppercase() && matches!(dt.value, Some("arret" | "jugement"));
+                let named = t.chars[i].is_uppercase()
+                    && matches!(dt.reading.value, Some("arret" | "jugement"));
                 // Followed by its number, its date or a roll. « du » must open a date:
                 // in « Requête du président … » it does not.
                 let numbered = {
@@ -130,7 +130,7 @@ mod tests {
             "KINDO MOUMOUNI C/ Jean Claude MIANET -Arrêt N° 292/2020 du 1er octobre 2020",
         );
         let dt = decision_after_parties(&t, 0).unwrap();
-        assert_eq!(dt.value, Some("arret"));
+        assert_eq!(dt.reading.value, Some("arret"));
         let ps = parties_in(&t, 0, dt.m.start().unwrap());
         assert_eq!(ps[0].m.raw.as_deref(), Some("KINDO MOUMOUNI"));
         assert_eq!(ps[1].m.raw.as_deref(), Some("Jean Claude MIANET"));

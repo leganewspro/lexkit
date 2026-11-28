@@ -4,10 +4,10 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::lexicon::{
-    DocumentType, Family, ABBREVIATED_TYPES, BARE_ORDER, COMPOUND_TYPES, JUDICIAL_TYPES,
+    IdentityFamily, TypePattern, ABBREVIATED_TYPES, BARE_ORDER, COMPOUND_TYPES, JUDICIAL_TYPES,
     NORMATIVE_TYPES,
 };
-use crate::record::{DocumentTypeMention, Mention, Status};
+use crate::record::{Mention, Status, TypeAnnotation, TypeMention};
 use crate::text::{Text, Word};
 
 /// Which list of document types applies: in a judicial title `Ordonnance` is an order of a court.
@@ -17,13 +17,15 @@ pub enum TypeContext {
     Judicial,
 }
 
-fn doc_type(t: &Text, s: usize, e: usize, k: &DocumentType) -> DocumentTypeMention {
-    DocumentTypeMention {
+fn doc_type(t: &Text, s: usize, e: usize, k: &TypePattern) -> TypeMention {
+    TypeMention {
         m: Mention::clear(t, s, e),
-        value: Some(k.spec),
-        work_type: Some(k.work_type),
-        family: k.family,
-        plural: !k.words.is_empty() && t.match_phrase(s, k.words) != Some(e),
+        reading: TypeAnnotation {
+            value: Some(k.spec),
+            work_type: Some(k.work_type),
+            family: k.family,
+            plural: !k.words.is_empty() && t.match_phrase(s, k.words) != Some(e),
+        },
     }
 }
 
@@ -35,7 +37,7 @@ fn match_type_words(ws: &[Word], words: &[&str]) -> Option<usize> {
         .then(|| ws[words.len() - 1].end)
 }
 
-fn hyphenated_type(t: &Text, first: &Word) -> Option<(usize, &'static DocumentType)> {
+fn hyphenated_type(t: &Text, first: &Word) -> Option<(usize, &'static TypePattern)> {
     let mut candidates = COMPOUND_TYPES
         .iter()
         .filter(|kind| kind.words[0] == first.folded)
@@ -61,9 +63,9 @@ fn hyphenated_type(t: &Text, first: &Word) -> Option<(usize, &'static DocumentTy
     Some((end, kind))
 }
 
-type TypePatterns = HashMap<&'static str, Vec<(usize, &'static DocumentType)>>;
+type TypePatterns = HashMap<&'static str, Vec<(usize, &'static TypePattern)>>;
 
-fn index_patterns(kinds: impl Iterator<Item = &'static DocumentType>) -> TypePatterns {
+fn index_patterns(kinds: impl Iterator<Item = &'static TypePattern>) -> TypePatterns {
     let mut index = TypePatterns::new();
     for (order, kind) in kinds.enumerate() {
         if let Some(&first) = kind.words.first() {
@@ -83,7 +85,7 @@ fn type_patterns(context: TypeContext) -> &'static TypePatterns {
             index_patterns(
                 NORMATIVE_TYPES
                     .iter()
-                    .filter(|kind| kind.family == Family::Judicial)
+                    .filter(|kind| kind.family == IdentityFamily::Judicial)
                     .chain(JUDICIAL_TYPES),
             )
         }),
@@ -94,7 +96,7 @@ fn longest_type(
     first: Word,
     remaining: impl Iterator<Item = Word>,
     context: TypeContext,
-) -> Option<(usize, &'static DocumentType)> {
+) -> Option<(usize, &'static TypePattern)> {
     let index = type_patterns(context);
     let singular = first
         .folded
@@ -119,7 +121,7 @@ fn longest_type(
 }
 
 /// The document type of the act named at `p`, if any.
-pub fn match_type(t: &Text, p: usize, ctx: TypeContext) -> Option<DocumentTypeMention> {
+pub fn match_type(t: &Text, p: usize, ctx: TypeContext) -> Option<TypeMention> {
     let p = t.skip_ws(p);
     if p > 0 && t.chars[p - 1].is_alphanumeric() {
         return None;
@@ -129,7 +131,7 @@ pub fn match_type(t: &Text, p: usize, ctx: TypeContext) -> Option<DocumentTypeMe
         if ctx == TypeContext::Normative {
             if let Some((end, kind)) = hyphenated_type(t, &first) {
                 let mut mention = doc_type(t, p, end, kind);
-                mention.plural = false;
+                mention.reading.plural = false;
                 return Some(mention);
             }
         }

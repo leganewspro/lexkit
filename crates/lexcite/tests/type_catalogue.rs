@@ -1,9 +1,10 @@
-use lexcite::lexicon::types::{Category, Lexicon};
+use lexcite::lexicon::types::TypeCatalogue;
+use lexcite::lexicon::WorkKind;
 use lexcite::lexicon::DEFAULT_LEXICON;
 
 #[test]
 fn reads_the_longest_title_phrase_and_keeps_the_original_span() {
-    let lexicon = Lexicon::load(DEFAULT_LEXICON).unwrap();
+    let lexicon = TypeCatalogue::load(DEFAULT_LEXICON).unwrap();
     for (title, raw, key) in [
         (
             "Arrêté interministériel n° 012/CAB/MIN-ETAT/UH/AGM/2026 du 19 août 2026",
@@ -39,46 +40,46 @@ fn reads_the_longest_title_phrase_and_keeps_the_original_span() {
         ("Arre\u{302}te\u{301}", "Arre\u{302}te\u{301}", "arrete"),
     ] {
         let mention = lexicon.title(title, None).unwrap();
-        assert_eq!(mention.raw, raw);
-        assert_eq!(mention.span, [0, raw.chars().count()]);
-        assert_eq!(mention.candidates, [key]);
+        assert_eq!(mention.m.raw, raw);
+        assert_eq!(mention.m.span, [0, raw.chars().count()]);
+        assert_eq!(mention.reading.candidates, [key]);
     }
 }
 
 #[test]
 fn compound_aliases_and_abbreviations_are_read_in_prose() {
-    let lexicon = Lexicon::load(DEFAULT_LEXICON).unwrap();
+    let lexicon = TypeCatalogue::load(DEFAULT_LEXICON).unwrap();
     for compound in ["Ordonnance-loi", "Ordonnance - loi", "Ordonnance‑loi"] {
         let text = format!("Vu l’{compound} n°011/2012 et l’A.M. n°037/CAB");
         let mentions = lexicon.mentions(&text, None);
         assert_eq!(mentions.len(), 2, "{text}");
-        assert_eq!(mentions[0].candidates, ["ordonnance-loi"]);
-        assert_eq!(mentions[0].span, [5, 5 + compound.chars().count()]);
-        assert_eq!(mentions[0].raw, compound);
-        assert_eq!(mentions[1].candidates, ["arrete-ministeriel"]);
-        assert_eq!(mentions[1].raw, "A.M.");
+        assert_eq!(mentions[0].reading.candidates, ["ordonnance-loi"]);
+        assert_eq!(mentions[0].m.span, [5, 5 + compound.chars().count()]);
+        assert_eq!(mentions[0].m.raw, compound);
+        assert_eq!(mentions[1].reading.candidates, ["arrete-ministeriel"]);
+        assert_eq!(mentions[1].m.raw, "A.M.");
     }
 
-    let mentions = lexicon.mentions("Ordonnance, loi", Some(Category::Normatif));
+    let mentions = lexicon.mentions("Ordonnance, loi", Some(WorkKind::NormativeAct));
     assert_eq!(mentions.len(), 2);
-    assert_eq!(mentions[0].candidates, ["ordonnance"]);
-    assert_eq!(mentions[1].candidates, ["loi"]);
+    assert_eq!(mentions[0].reading.candidates, ["ordonnance"]);
+    assert_eq!(mentions[1].reading.candidates, ["loi"]);
 }
 
 #[test]
 fn context_selects_a_reading_and_the_catalogue_supplies_ancestry() {
-    let lexicon = Lexicon::load(DEFAULT_LEXICON).unwrap();
+    let lexicon = TypeCatalogue::load(DEFAULT_LEXICON).unwrap();
     let generic = lexicon.title("Ordonnance n° 1", None).unwrap();
     assert_eq!(
-        generic.candidates,
+        generic.reading.candidates,
         ["ordonnance", "ordonnance-juridictionnelle"]
     );
     let judicial = lexicon
-        .title("Ordonnance n° 1", Some(Category::Judiciaire))
+        .title("Ordonnance n° 1", Some(WorkKind::CaseLaw))
         .unwrap();
-    assert_eq!(judicial.candidates, ["ordonnance-juridictionnelle"]);
+    assert_eq!(judicial.reading.candidates, ["ordonnance-juridictionnelle"]);
     assert!(lexicon
-        .title("Ordonnance de référé", Some(Category::Normatif))
+        .title("Ordonnance de référé", Some(WorkKind::NormativeAct))
         .is_none());
     assert_eq!(
         lexicon.ancestors("convention-collective").unwrap(),
@@ -104,13 +105,17 @@ fn a_configured_condition_uses_the_reference_rule() {
     let configured = format!(
         "{DEFAULT_LEXICON}\n[[aliases]]\ntype_key = \"loi\"\nforms = [\"L.\"]\nrequires_reference = true\n"
     );
-    let lexicon = Lexicon::load(&configured).unwrap();
+    let lexicon = TypeCatalogue::load(&configured).unwrap();
     assert_ne!(
         lexicon.revision(),
-        Lexicon::load(DEFAULT_LEXICON).unwrap().revision()
+        TypeCatalogue::load(DEFAULT_LEXICON).unwrap().revision()
     );
     assert_eq!(
-        lexicon.title("L. n° 11/002", None).unwrap().candidates,
+        lexicon
+            .title("L. n° 11/002", None)
+            .unwrap()
+            .reading
+            .candidates,
         ["loi"]
     );
     for title in ["L. porte sur", "L. n°", "L. n° absent", "L.\nn° 11/002"] {
@@ -142,11 +147,11 @@ fn an_invalid_bundle_fails_during_loading() {
             "unknown type",
         ),
         (
-            DEFAULT_LEXICON.replace("schema_version = 1", "schema_version = 2"),
+            DEFAULT_LEXICON.replace("schema_version = 2", "schema_version = 1"),
             "unsupported lexicon schema",
         ),
     ] {
-        let error = Lexicon::load(&source)
+        let error = TypeCatalogue::load(&source)
             .err()
             .unwrap_or_else(|| panic!("expected lexicon rejection for {message}"));
         assert!(error.to_string().contains(message), "{error}");
@@ -155,7 +160,7 @@ fn an_invalid_bundle_fails_during_loading() {
 
 #[test]
 fn reads_parliamentary_foreign_community_and_procedural_forms() {
-    let lexicon = Lexicon::load(DEFAULT_LEXICON).unwrap();
+    let lexicon = TypeCatalogue::load(DEFAULT_LEXICON).unwrap();
     for (title, raw, key) in [
         (
             "Arrêté royal du 12 mars 1999",
@@ -214,14 +219,14 @@ fn reads_parliamentary_foreign_community_and_procedural_forms() {
         ),
     ] {
         let mention = lexicon.title(title, None).unwrap();
-        assert_eq!(mention.raw, raw);
-        assert_eq!(mention.candidates, [key]);
+        assert_eq!(mention.m.raw, raw);
+        assert_eq!(mention.reading.candidates, [key]);
     }
 }
 
 #[test]
 fn a_common_word_names_an_act_only_before_a_number() {
-    let lexicon = Lexicon::load(DEFAULT_LEXICON).unwrap();
+    let lexicon = TypeCatalogue::load(DEFAULT_LEXICON).unwrap();
     for prose in [
         "Décret sur le concordat préventif à la faillite",
         "inconstitutionnalité de l'interpellation du requérant",
@@ -231,7 +236,7 @@ fn a_common_word_names_an_act_only_before_a_number() {
         let found: Vec<_> = lexicon
             .mentions(prose, None)
             .into_iter()
-            .flat_map(|m| m.candidates)
+            .flat_map(|m| m.reading.candidates)
             .collect();
         for key in ["concordat", "interpellation", "rapport", "decharge"] {
             assert!(!found.contains(&key), "{prose:?} reads {key}");
@@ -240,5 +245,5 @@ fn a_common_word_names_an_act_only_before_a_number() {
     let mention = lexicon
         .title("Rapport n° 3 de la commission", None)
         .unwrap();
-    assert_eq!(mention.candidates, ["rapport"]);
+    assert_eq!(mention.reading.candidates, ["rapport"]);
 }

@@ -5,7 +5,7 @@
 //! identity-bearing fields of each. EC09-EC20 use the fragments quoted in the
 //! spec, completed only where needed to form a title.
 
-use lexcite::lexicon::Family;
+use lexcite::lexicon::IdentityFamily;
 use lexcite::record::{
     AppliesTo, Flag, IdentityField, PartyRole, Record, ReferenceKind, Role, Scheme, Status,
     Sufficiency,
@@ -93,8 +93,8 @@ fn gold_records_match() {
 #[test]
 fn ec01_baseline_ordinance() {
     let r = parse("Ordonnance n° 26/136 du 11 septembre 2026 portant institution, organisation et fonctionnement du comité d'organisation du dialogue national pour la paix, la cohésion et la refondation de la République démocratique du Congo");
-    assert_eq!(r.family, Family::Legislation);
-    assert_eq!(r.acts[0].document_type.value, Some("ordonnance"));
+    assert_eq!(r.family, IdentityFamily::Legislation);
+    assert_eq!(r.acts[0].document_type.reading.value, Some("ordonnance"));
     assert_eq!(r.acts[0].references[0].m.span, Some((14, 20)));
     assert_eq!(r.acts[0].references[0].scheme, Scheme::Legislative);
     assert_eq!(iso(&r, 0).as_deref(), Some("2026-09-11"));
@@ -106,7 +106,10 @@ fn ec01_baseline_ordinance() {
 #[test]
 fn ec02_number_starting_with_letters() {
     let r = parse("Arrêté ministériel N° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroélectriques en République démocratique du Congo");
-    assert_eq!(r.acts[0].document_type.value, Some("arrete_ministeriel"));
+    assert_eq!(
+        r.acts[0].document_type.reading.value,
+        Some("arrete_ministeriel")
+    );
     assert_eq!(raws(&r, 0), vec!["CAB-M/RHE/ASM/257/2026"]);
     assert_eq!(r.acts[0].references[0].scheme, Scheme::Administrative);
     assert_eq!(iso(&r, 0).as_deref(), Some("2026-09-16"));
@@ -195,7 +198,10 @@ fn ec07_withdrawing_act() {
     assert_eq!(raws(&r, 0), vec!["040/CAB/MIN/EDD-NEC/MNN/PJ/dld/02/2026"]);
     assert_eq!(r.acts[1].spec_relations(), vec!["withdraws"]);
     assert_eq!(r.acts[1].relations[0].relation_type, "repeals");
-    assert_eq!(r.acts[1].document_type.value, Some("arrete_ministeriel"));
+    assert_eq!(
+        r.acts[1].document_type.reading.value,
+        Some("arrete_ministeriel")
+    );
     assert_eq!(iso(&r, 1).as_deref(), Some("2026-04-16"));
     let (s, applies) = subject(&r);
     assert!(s.starts_with("mise en œuvre") && s.ends_with("du PGDEEEP"));
@@ -303,7 +309,7 @@ fn ec13_to_ec15_ocr_suspects_are_not_repaired() {
 #[test]
 fn ec16_ccja_decision_after_parties() {
     let r = parse("CCJA : Société X c/ Société Y, Arrêt n°046/2023 du 09 mars 2023");
-    assert_eq!(r.family, Family::Judicial);
+    assert_eq!(r.family, IdentityFamily::Judicial);
     assert_eq!(r.legal_order.value, Some("OHADA"));
     assert_eq!(
         r.jurisdiction.as_ref().unwrap().raw.as_deref(),
@@ -339,7 +345,7 @@ fn ec17_case_number_only_is_partial() {
 fn ec18_avenant_and_parent_contract() {
     let r = parse("Avenant n°1 au contrat de partage de production n°010/11");
     assert_eq!(r.acts[0].references[0].kind, ReferenceKind::SequenceNumber);
-    assert_eq!(r.acts[1].document_type.value, Some("contrat"));
+    assert_eq!(r.acts[1].document_type.reading.value, Some("contrat"));
     assert_eq!(raws(&r, 1), vec!["010/11"]);
     assert_eq!(r.acts[1].spec_relations(), vec!["amends"]);
     assert!(r.identity.basis.contains(&IdentityField::ParentContract));
@@ -351,7 +357,10 @@ fn ec18_avenant_and_parent_contract() {
 #[test]
 fn ec19_protocol_parties() {
     let r = parse("Protocole d'accord entre la RDC et Jin Cheng Mining Limited");
-    assert_eq!(r.acts[0].document_type.value, Some("protocole_accord"));
+    assert_eq!(
+        r.acts[0].document_type.reading.value,
+        Some("protocole_accord")
+    );
     let names: Vec<_> = r.parties.iter().map(|p| p.m.raw.clone().unwrap()).collect();
     assert_eq!(names, vec!["la RDC", "Jin Cheng Mining Limited"]);
     assert!(r.subject_clause.is_none());
@@ -362,7 +371,7 @@ fn ec19_protocol_parties() {
 #[test]
 fn ec20_constitution() {
     let r = parse("Constitution du 18 février 2006");
-    assert_eq!(r.family, Family::Unnumbered);
+    assert_eq!(r.family, IdentityFamily::Unnumbered);
     assert_eq!(iso(&r, 0).as_deref(), Some("2006-02-18"));
     assert!(r.has_flag(Flag::NoNumber));
     assert_eq!(r.identity.sufficiency, Sufficiency::Sufficient);
@@ -418,7 +427,7 @@ fn platform_rewritten_judicial_titles() {
         "KINDO MOUMOUNI C/ Jean Claude MIANET -Arrêt N° 292/2020 du 1er octobre 2020",
         &opts,
     );
-    assert_eq!(r.family, Family::Judicial);
+    assert_eq!(r.family, IdentityFamily::Judicial);
     assert_eq!(r.legal_order.value, Some("OHADA"));
     assert_eq!(r.jurisdiction.as_ref().unwrap().status, Status::Inferred);
     assert_eq!(raws(&r, 0), vec!["292/2020"]);
@@ -576,42 +585,42 @@ fn the_longest_kind_phrase_wins() {
             "Loi de finances rectificative n° 24/001 du 3 mars 2024 pour l'exercice 2024",
             "loi_de_finances",
             "loi-de-finances-rectificative",
-            Family::Legislation,
+            IdentityFamily::Legislation,
         ),
         (
             "Loi de finances n° 23/055 du 27 décembre 2023 pour l'exercice 2024",
             "loi_de_finances",
             "loi-de-finances",
-            Family::Legislation,
+            IdentityFamily::Legislation,
         ),
         (
             "Loi constitutionnelle n° 11/002 du 20 janvier 2011 portant révision",
             "loi_constitutionnelle",
             "loi-constitutionnelle",
-            Family::Legislation,
+            IdentityFamily::Legislation,
         ),
         (
             "Édit provincial n° 001/2023 du 3 mars 2023 portant budget",
             "edit",
             "edit-provincial",
-            Family::Legislation,
+            IdentityFamily::Legislation,
         ),
         (
             "Arrêté municipal n° 12/2024 du 3 mars 2024 portant voirie",
             "arrete_municipal",
             "arrete-municipal",
-            Family::Administrative,
+            IdentityFamily::Administrative,
         ),
         (
             "Décret présidentiel n° 24/07 du 3 mars 2024 portant nomination",
             "decret_presidentiel",
             "decret-presidentiel",
-            Family::Administrative,
+            IdentityFamily::Administrative,
         ),
     ] {
         let r = parse(title);
         let n = normalize(&r);
-        assert_eq!(r.acts[0].document_type.value, Some(spec), "{title}");
+        assert_eq!(r.acts[0].document_type.reading.value, Some(spec), "{title}");
         assert_eq!(n.work_type, Some(work_type), "{title}");
         assert_eq!(r.family, family, "{title}");
         assert!(
@@ -621,7 +630,7 @@ fn the_longest_kind_phrase_wins() {
         );
     }
     let r = parse("Ordonnance de référé n° 12/2024 du 3 mars 2024");
-    assert_eq!(r.family, Family::Judicial);
+    assert_eq!(r.family, IdentityFamily::Judicial);
     assert_eq!(normalize(&r).work_type, Some("ordonnance-de-refere"));
 }
 
@@ -856,13 +865,16 @@ fn procedural_notices_and_rolls_followed_by_a_description() {
 
     let r = case_law("Ordonnance de référé n° 12/2024 du 3 mars 2024");
     assert_eq!(normalize(&r).work_type, Some("ordonnance-de-refere"));
-    assert_eq!(r.acts[0].document_type.value, Some("other"));
+    assert_eq!(r.acts[0].document_type.reading.value, Some("other"));
 }
 
 #[test]
 fn a_possessive_introduces_a_second_cited_act() {
     let r = parse("Loi n° 24/022 du 30 décembre 2024 autorisant la ratification de l’accord de coopération et de son avenant portant sur l’exploitation des hydrocarbures");
-    let kinds: Vec<_> = r.acts[1..].iter().map(|a| a.document_type.value).collect();
+    let kinds: Vec<_> = r.acts[1..]
+        .iter()
+        .map(|a| a.document_type.reading.value)
+        .collect();
     assert_eq!(kinds, vec![Some("accord"), Some("avenant")]);
 }
 

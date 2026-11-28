@@ -19,7 +19,7 @@ pub(crate) fn parent_contract(t: &Text, zone_end: usize, ids: &mut ActIds) -> Op
         .or_else(|| t.word_is(p, "a").map(|e| skip_determiners(t, e)))?;
     let dt = match_type(t, q, TypeContext::Normative).filter(|d| {
         matches!(
-            d.value,
+            d.reading.value,
             Some("contrat" | "convention" | "accord" | "protocole_accord")
         )
     })?;

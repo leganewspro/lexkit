@@ -25,7 +25,7 @@ impl Tail {
     /// turns the primary act's own number into a sequence number.
     pub(crate) fn read(t: &Text, head: &Head, primary: &mut Act, ids: &mut ActIds) -> Tail {
         let zone_end = head.zone.end;
-        if primary.document_type.value == Some("avenant") {
+        if primary.document_type.reading.value == Some("avenant") {
             avenant(t, zone_end, primary, ids)
         } else if head.judicial {
             Tail {

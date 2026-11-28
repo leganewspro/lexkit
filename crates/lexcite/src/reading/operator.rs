@@ -3,7 +3,7 @@
 use super::document_type::{match_type, TypeContext};
 use super::zone::{assemble, parse_zone, Zone};
 use crate::lexicon::vocabulary::{active, relation_key};
-use crate::record::{Act, ActIds, DocumentTypeMention, ReferenceKind, Relation, Role, Span};
+use crate::record::{Act, ActIds, ReferenceKind, Relation, Role, Span, TypeMention};
 use crate::text::{is_apostrophe, Text};
 
 fn match_op(t: &Text, p: usize) -> Option<(Relation, usize)> {
@@ -101,7 +101,7 @@ pub fn skip_determiners(t: &Text, mut p: usize) -> usize {
 }
 
 /// An act named at `p` (after determiners): its type and zone, or nothing.
-pub fn read_named_act(t: &Text, p: usize) -> Option<(Option<DocumentTypeMention>, Zone)> {
+pub fn read_named_act(t: &Text, p: usize) -> Option<(Option<TypeMention>, Zone)> {
     let p = skip_determiners(t, p);
     let dt = match_type(t, p, TypeContext::Normative);
     let type_end = dt.as_ref().and_then(|d| d.m.end()).unwrap_or(p);
@@ -109,9 +109,10 @@ pub fn read_named_act(t: &Text, p: usize) -> Option<(Option<DocumentTypeMention>
     // A plural document type with no number or date is a common noun (« portant
     // approbation des décisions de l'assemblée générale »), not an act; so is
     // a type whose word is a common noun (« du formulaire unique »).
-    let common_noun = |d: &DocumentTypeMention| {
-        d.plural
-            || d.work_type
+    let common_noun = |d: &TypeMention| {
+        d.reading.plural
+            || d.reading
+                .work_type
                 .is_some_and(|w| active().words.common_noun_types.iter().any(|key| key == w))
     };
     let dt = dt.filter(|d| !(common_noun(d) && zone.refs.is_empty() && zone.dates.is_empty()));
@@ -138,7 +139,7 @@ pub fn parse_related(
             role: Role::Related,
             relations: rels.clone(),
             relation_span: Some(op_span),
-            document_type: dt.unwrap_or_else(DocumentTypeMention::unknown),
+            document_type: dt.unwrap_or_else(TypeMention::unknown),
             references: a.references,
             date: a.date,
         });

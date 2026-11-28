@@ -4,6 +4,13 @@ Every crate of the workspace has one version, and one release publishes every to
 
 ## Unreleased
 
+- Use Work Kind throughout the French catalogue. Bundle schema 2 uses `kind` in `types.toml` and accepts
+  `normative-act` or `case-law` for alias contexts and `lexcite types --context`. The `types` JSONL records carry
+  the new bundle revision. Their field layout remains schema 1.
+- Use `TypeCatalogue` to read the catalogue, `WorkType` for its rows, `TypePattern` for annotation aliases and
+  `TypeMention` for their readings. Rust callers use `IdentityFamily` and `roll_key`. The platform's three
+  Lexcite commands continue to emit schema 4.
+
 - Lexcite emits French Work Type keys, output schema 4. `work_type`, the type segment of `key` and `keys`, and the
   `work_type` of each citation now read `loi`, `arrete-ministeriel`, `arret`, `role-constitutionnel`… in place of `law`,
   `ministerial-order`, `court-ruling`, `constitutional-roll`. The French catalogue of `types.toml` is now the one list of
@@ -19,7 +26,7 @@ Every crate of the workspace has one version, and one release publishes every to
   bundle at build time. The Rust catalogue API lives under `lexcite::lexicon::types`.
 - Generate the annotation reader's document type patterns from `aliases.toml`, which also supplies the French taxonomy aliases.
 - Give rôles and types of appeal French taxonomy keys in `rolls.toml` and `appeals.toml`. Expose the keys through
-  `lexcite::lexicon::procedure_key`.
+  `lexcite::lexicon::roll_key`.
 - Make the TOML files the only source of Lexcite's parser vocabulary. Remove the Rust copies of the word lists, month
   names, jurisdiction openings and aliases, title operators, reference prefixes, party markers, and rôle Work Types,
   along with the fallback code that read them. Each rôle and appeal entry now declares its schema 3 `work_type`. The

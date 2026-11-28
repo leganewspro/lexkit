@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-use super::types::{AliasEntry, CatalogueType};
+use super::types::AliasEntry;
 use super::{Jurisdiction, WorkKind, WorkType, RELATION_TYPES};
 use crate::text::Text;
 
@@ -30,7 +30,7 @@ pub const DEFAULT_LEXICON: &str = concat!(
 #[serde(deny_unknown_fields)]
 pub(super) struct Bundle {
     pub(super) schema_version: u32,
-    pub(super) types: Vec<CatalogueType>,
+    pub(super) types: Vec<WorkType<String>>,
     pub(super) aliases: Vec<AliasEntry>,
     pub(super) vocabulary: Vocabulary,
 }
@@ -53,8 +53,8 @@ pub(crate) struct Vocabulary {
     pub(crate) calendar: Calendar,
     pub(crate) jurisdiction: JurisdictionWords,
     pub(crate) title_operators: Vec<TitleOperator>,
-    pub(crate) rolls: Vec<ProcedureEntry>,
-    pub(crate) appeals: Vec<ProcedureEntry>,
+    pub(crate) rolls: Vec<Roll>,
+    pub(crate) appeals: Vec<Roll>,
     pub(crate) reference_prefixes: Vec<ReferencePrefix>,
     pub(crate) party_markers: Vec<PartyMarker>,
 }
@@ -95,11 +95,11 @@ pub(crate) struct TitleOperator {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct ProcedureEntry {
+pub(crate) struct Roll {
     pub(crate) key: String,
     pub(crate) label: String,
     pub(crate) codes: Vec<String>,
-    /// The Work Type key that the output emits for this procedure.
+    /// The Work Type key that the output emits for this roll.
     pub(crate) work_type: String,
     pub(crate) jurisdiction: Option<String>,
 }
@@ -125,7 +125,7 @@ pub(crate) fn relation_key(value: &str) -> Option<&'static str> {
 }
 
 impl Vocabulary {
-    pub(crate) fn procedures(&self) -> impl Iterator<Item = &ProcedureEntry> + Clone {
+    pub(crate) fn rolls(&self) -> impl Iterator<Item = &Roll> + Clone {
         self.rolls.iter().chain(&self.appeals)
     }
 
@@ -205,15 +205,15 @@ impl Vocabulary {
             }
         }
 
-        let mut procedure_keys = BTreeSet::new();
-        let mut procedure_labels = BTreeSet::new();
-        let mut procedure_codes = BTreeSet::new();
-        for entry in self.procedures() {
+        let mut roll_keys = BTreeSet::new();
+        let mut roll_labels = BTreeSet::new();
+        let mut roll_codes = BTreeSet::new();
+        for entry in self.rolls() {
             let label = folded(&entry.label);
             if !is_taxonomy_key(&entry.key)
-                || !procedure_keys.insert(&entry.key)
+                || !roll_keys.insert(&entry.key)
                 || label.is_empty()
-                || !procedure_labels.insert(label)
+                || !roll_labels.insert(label)
                 || entry.codes.is_empty()
                 || WorkType::by_key(&entry.work_type).map(|t| t.kind) != Some(WorkKind::CaseLaw)
                 || entry
@@ -223,10 +223,10 @@ impl Vocabulary {
                 || entry.codes.iter().any(|code| {
                     code.is_empty()
                         || !code.bytes().all(|b| b.is_ascii_uppercase())
-                        || !procedure_codes.insert((code, &entry.jurisdiction))
+                        || !roll_codes.insert((code, &entry.jurisdiction))
                 })
             {
-                return Err(invalid(format!("invalid procedure entry {:?}", entry.key)));
+                return Err(invalid(format!("invalid roll {:?}", entry.key)));
             }
         }
 

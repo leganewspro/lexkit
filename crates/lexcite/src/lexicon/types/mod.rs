@@ -10,35 +10,18 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::vocabulary::{invalid, is_taxonomy_key, Bundle, Vocabulary};
+use super::{WorkKind, WorkType};
 use crate::reading::reference::{prefix_with_vocabulary, read_reference};
+use crate::record::TypeMention;
 use crate::text::Text;
 use tokens::{Token, Tokens};
-
-/// The category of the document being named.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
-#[serde(rename_all = "lowercase")]
-pub enum Category {
-    Normatif,
-    Judiciaire,
-}
-
-/// A legal category in the shared catalogue.
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct CatalogueType {
-    key: String,
-    label: String,
-    definition: String,
-    category: Category,
-    parent: Option<String>,
-}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct AliasEntry {
     type_key: Option<String>,
     forms: Vec<String>,
-    context: Option<Category>,
+    context: Option<WorkKind>,
     #[serde(default)]
     requires_reference: bool,
     #[serde(default)]
@@ -48,31 +31,36 @@ pub(super) struct AliasEntry {
 struct Alias {
     tokens: Vec<String>,
     type_key: String,
-    context: Category,
+    context: WorkKind,
     requires_reference: bool,
 }
 
 /// Validated catalogue and phrase lookup for one revision of the bundle.
-pub struct Lexicon {
-    types: BTreeMap<String, CatalogueType>,
+pub struct TypeCatalogue {
+    types: BTreeMap<String, WorkType<String>>,
     aliases: BTreeMap<String, Vec<Alias>>,
     revision: String,
     vocabulary: Vocabulary,
 }
 
-/// An exact source span and its possible types. Multiple keys record an ambiguous reading.
-#[derive(Debug, Serialize)]
-pub struct TypeMention<'a> {
+/// An exact source span in code points and its text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TypeSpan {
     pub span: [usize; 2],
     pub raw: String,
+}
+
+/// The catalogue keys supported by the phrase. Multiple keys record an ambiguous reading.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TypeCandidates<'a> {
     pub candidates: Vec<&'a str>,
 }
 
-impl Lexicon {
+impl TypeCatalogue {
     /// Parse and validate a versioned TOML bundle.
     pub fn load(source: &str) -> Result<Self, Error> {
         let mut bundle: Bundle = toml::from_str(source).map_err(invalid)?;
-        if bundle.schema_version != 1 {
+        if bundle.schema_version != 2 {
             return Err(invalid(format!(
                 "unsupported lexicon schema {}",
                 bundle.schema_version
@@ -112,7 +100,11 @@ impl Lexicon {
     }
 
     /// Read a type at the head of a title.
-    pub fn title(&self, source: &str, context: Option<Category>) -> Option<TypeMention<'_>> {
+    pub fn title(
+        &self,
+        source: &str,
+        context: Option<WorkKind>,
+    ) -> Option<TypeMention<TypeSpan, TypeCandidates<'_>>> {
         let text = Text::new(source);
         let head = text.skip_ws(0);
         let tokens = Tokens::new(&text);
@@ -125,7 +117,11 @@ impl Lexicon {
     }
 
     /// Find type phrases in prose, keeping the longest match at each position.
-    pub fn mentions(&self, source: &str, context: Option<Category>) -> Vec<TypeMention<'_>> {
+    pub fn mentions(
+        &self,
+        source: &str,
+        context: Option<WorkKind>,
+    ) -> Vec<TypeMention<TypeSpan, TypeCandidates<'_>>> {
         let text = Text::new(source);
         let tokens: Vec<_> = Tokens::new(&text).iter().collect();
         let mut mentions = Vec::new();
@@ -146,8 +142,8 @@ impl Lexicon {
         &self,
         text: &Text,
         tokens: &[Token],
-        context: Option<Category>,
-    ) -> Option<(TypeMention<'_>, usize)> {
+        context: Option<WorkKind>,
+    ) -> Option<(TypeMention<TypeSpan, TypeCandidates<'_>>, usize)> {
         let start = tokens.first()?;
         let aliases = self.aliases.get(&start.value)?;
         let valid = aliases.iter().filter(|alias| {
@@ -175,9 +171,11 @@ impl Lexicon {
 
         Some((
             TypeMention {
-                span: [start.start, end],
-                raw: text.slice(start.start, end),
-                candidates,
+                m: TypeSpan {
+                    span: [start.start, end],
+                    raw: text.slice(start.start, end),
+                },
+                reading: TypeCandidates { candidates },
             },
             longest,
         ))
@@ -195,12 +193,14 @@ fn has_reference(text: &Text, end: usize, vocabulary: &Vocabulary) -> bool {
         })
 }
 
-fn validate_types(entries: Vec<CatalogueType>) -> Result<BTreeMap<String, CatalogueType>, Error> {
+fn validate_types(
+    entries: Vec<WorkType<String>>,
+) -> Result<BTreeMap<String, WorkType<String>>, Error> {
     let mut types = BTreeMap::new();
     for entry in entries {
         let key = entry.key.clone();
         if !is_taxonomy_key(&key)
-            || entry.label.trim().is_empty()
+            || entry.name.trim().is_empty()
             || entry.definition.trim().is_empty()
         {
             return Err(invalid(format!("invalid type {key:?}")));
@@ -220,9 +220,9 @@ fn validate_types(entries: Vec<CatalogueType>) -> Result<BTreeMap<String, Catalo
             let parent = types
                 .get(key)
                 .ok_or_else(|| invalid(format!("unknown parent {key:?} for {:?}", current.key)))?;
-            if parent.category != current.category {
+            if parent.kind != current.kind {
                 return Err(invalid(format!(
-                    "parent {key:?} has a different category from {:?}",
+                    "parent {key:?} has a different Work Kind from {:?}",
                     current.key
                 )));
             }
@@ -234,7 +234,7 @@ fn validate_types(entries: Vec<CatalogueType>) -> Result<BTreeMap<String, Catalo
 
 fn index_aliases(
     entries: Vec<AliasEntry>,
-    types: &BTreeMap<String, CatalogueType>,
+    types: &BTreeMap<String, WorkType<String>>,
 ) -> Result<BTreeMap<String, Vec<Alias>>, Error> {
     let mut index: BTreeMap<String, Vec<Alias>> = BTreeMap::new();
     let mut seen = BTreeSet::new();
@@ -252,7 +252,7 @@ fn index_aliases(
         let work_type = types
             .get(&type_key)
             .ok_or_else(|| invalid(format!("alias refers to unknown type {type_key:?}")))?;
-        let context = entry.context.unwrap_or(work_type.category);
+        let context = entry.context.unwrap_or(work_type.kind);
         for form in entry.forms {
             let tokens: Vec<_> = Tokens::new(&Text::new(&form))
                 .iter()

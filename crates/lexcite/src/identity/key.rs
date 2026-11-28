@@ -1,6 +1,6 @@
 //! The identity key of section 2 and the Identified Work fingerprint.
 
-use crate::lexicon::{family_of_work_type, related_work_types, Family};
+use crate::lexicon::{identity_family_of_work_type, related_work_types, IdentityFamily};
 use crate::text::{fold_char, is_combining};
 use unicode_normalization::UnicodeNormalization;
 
@@ -63,7 +63,7 @@ fn sorted_key_numbers<S: AsRef<str>>(numbers: &[S]) -> Vec<String> {
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn identity_key(
-    family: Family,
+    family: IdentityFamily,
     work_type: Option<&str>,
     numbers: &[String],
     case_numbers: &[String],
@@ -77,11 +77,11 @@ pub(crate) fn identity_key(
     let order = legal_order.unwrap_or("-");
     match family {
         // Administrative acts: the set of primary numbers, order ignored.
-        Family::Administrative => {
+        IdentityFamily::Administrative => {
             let ns = sorted_key_numbers(numbers);
             format!("administrative|{ty}|{}|{date}|{order}", ns.join("+"))
         }
-        Family::Judicial => {
+        IdentityFamily::Judicial => {
             let number = if numbers.is_empty() {
                 sorted_key_numbers(case_numbers).join("+")
             } else {
@@ -90,7 +90,7 @@ pub(crate) fn identity_key(
             // The catalogued Jurisdiction's key when it has one, else its folded name.
             format!("judicial|{}|{number}|{date}", jurisdiction.unwrap_or("-"))
         }
-        Family::Agreement if numbers.is_empty() => {
+        IdentityFamily::Agreement if numbers.is_empty() => {
             let mut ps = parties.to_vec();
             ps.sort();
             format!("agreement|{ty}|{}|{date}", ps.join("+"))
@@ -115,7 +115,7 @@ const LEGAL_ORDERS: [&str; 2] = ["CD", "OHADA"];
 /// a joint act, the key of each of its numbers, so a text cited by one of its numbers is found.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn identity_keys(
-    family: Family,
+    family: IdentityFamily,
     work_type: Option<&str>,
     numbers: &[String],
     case_numbers: &[String],
@@ -134,7 +134,7 @@ pub(crate) fn identity_keys(
         parties,
         legal_order,
     )];
-    let single = !matches!(family, Family::Judicial) && !numbers.is_empty();
+    let single = !matches!(family, IdentityFamily::Judicial) && !numbers.is_empty();
     if single && key_numbers(numbers).len() > 1 {
         for number in key_numbers(numbers) {
             keys.push(identity_key(
@@ -174,7 +174,9 @@ pub fn citation_keys(
     }
     let mut keys = Vec::new();
     for ty in related_work_types(work_type) {
-        let Some(family) = family_of_work_type(ty).filter(|f| *f != Family::Judicial) else {
+        let Some(family) =
+            identity_family_of_work_type(ty).filter(|f| *f != IdentityFamily::Judicial)
+        else {
             continue;
         };
         for order in LEGAL_ORDERS {
@@ -205,13 +207,13 @@ pub fn citation_loose_keys(
     let (Some(work_type), Some(date)) = (work_type, date.filter(|d| d.len() == 10)) else {
         return Vec::new();
     };
-    let Some(family) = family_of_work_type(work_type) else {
+    let Some(family) = identity_family_of_work_type(work_type) else {
         return Vec::new();
     };
     if key_numbers(numbers).is_empty() {
         return Vec::new();
     }
-    if family == Family::Judicial {
+    if family == IdentityFamily::Judicial {
         return vec![judicial_loose_key(numbers, date)];
     }
     loose_keys(&[family], numbers, date)
@@ -222,7 +224,7 @@ pub fn citation_loose_keys(
 /// decision has it.
 fn judicial_loose_key(numbers: &[String], date: &str) -> String {
     identity_key(
-        Family::Judicial,
+        IdentityFamily::Judicial,
         None,
         numbers,
         &[],
@@ -234,7 +236,7 @@ fn judicial_loose_key(numbers: &[String], date: &str) -> String {
 }
 
 /// The loose keys of a text: a key per family, number list and legal order with `ANY_TYPE` for the type.
-fn loose_keys(families: &[Family], numbers: &[String], date: &str) -> Vec<String> {
+fn loose_keys(families: &[IdentityFamily], numbers: &[String], date: &str) -> Vec<String> {
     let mut keys = Vec::new();
     for family in families {
         for order in LEGAL_ORDERS {
@@ -258,7 +260,7 @@ fn loose_keys(families: &[Family], numbers: &[String], date: &str) -> Vec<String
 /// The loose keys of a title: its family, numbers and day, with `ANY_TYPE` for the type. A decision's
 /// loose key has `ANY_TYPE` for the Jurisdiction, and its case number when it has no number.
 pub(crate) fn title_loose_keys(
-    family: Family,
+    family: IdentityFamily,
     numbers: &[String],
     case_numbers: &[String],
     date: Option<&str>,
@@ -267,7 +269,7 @@ pub(crate) fn title_loose_keys(
     let Some(date) = date.filter(|d| d.len() == 10) else {
         return Vec::new();
     };
-    if matches!(family, Family::Judicial) {
+    if matches!(family, IdentityFamily::Judicial) {
         let number = if numbers.is_empty() {
             case_numbers
         } else {
@@ -304,7 +306,7 @@ pub fn typed_keys(work_type: Option<&str>, numbers: &[String], date: Option<&str
     if numbers.is_empty() {
         return Vec::new();
     }
-    let family = family_of_work_type(work_type).unwrap_or(Family::Other);
+    let family = identity_family_of_work_type(work_type).unwrap_or(IdentityFamily::Other);
     let mut keys = Vec::new();
     for order in LEGAL_ORDERS {
         keys.extend(identity_keys(
@@ -337,13 +339,13 @@ pub fn typed_loose_keys(
     if numbers.is_empty() {
         return Vec::new();
     }
-    let families: Vec<Family> = match work_type {
-        Some(t) => vec![family_of_work_type(t).unwrap_or(Family::Other)],
+    let families: Vec<IdentityFamily> = match work_type {
+        Some(t) => vec![identity_family_of_work_type(t).unwrap_or(IdentityFamily::Other)],
         None => vec![
-            Family::Legislation,
-            Family::Administrative,
-            Family::Agreement,
-            Family::Other,
+            IdentityFamily::Legislation,
+            IdentityFamily::Administrative,
+            IdentityFamily::Agreement,
+            IdentityFamily::Other,
         ],
     };
     loose_keys(&families, &numbers, date)

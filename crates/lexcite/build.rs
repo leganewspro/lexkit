@@ -10,6 +10,14 @@ use serde::Deserialize;
 #[path = "build/inflection.rs"]
 mod inflection;
 
+#[path = "src/identity/family.rs"]
+mod family;
+use family::IdentityFamily;
+
+#[path = "src/lexicon/work_type.rs"]
+mod work_type;
+use work_type::WorkType;
+
 const ALIASES: &str = "data/lexicon/aliases.toml";
 const WORK_TYPES: &str = "data/lexicon/types.toml";
 const JURISDICTIONS: &str = "data/catalogues/jurisdictions.toml";
@@ -33,22 +41,11 @@ struct Alias {
 struct Annotation {
     value: String,
     work_type: String,
-    family: Family,
+    family: IdentityFamily,
     #[serde(default)]
     mode: Mode,
     #[serde(default)]
     allows_spaced_hyphen: bool,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "snake_case")]
-enum Family {
-    Legislation,
-    Administrative,
-    Judicial,
-    Agreement,
-    Unnumbered,
-    Other,
 }
 
 #[derive(Default, Deserialize)]
@@ -173,7 +170,7 @@ fn document_patterns() -> String {
                     words.into_iter().map(|word| word.folded).collect()
                 };
                 let pattern = format!(
-                    "kind(&{words:?}, {:?}, {:?}, Family::{:?})",
+                    "type_pattern(&{words:?}, {:?}, {:?}, IdentityFamily::{:?})",
                     annotation.value, annotation.work_type, annotation.family
                 );
                 if annotation.allows_spaced_hyphen {
@@ -203,10 +200,10 @@ fn document_patterns() -> String {
 
     let mut output = String::new();
     for (name, item, entries) in [
-        ("NORMATIVE_TYPES", "DocumentType", normative),
-        ("JUDICIAL_TYPES", "DocumentType", judicial),
-        ("ABBREVIATED_TYPES", "(&str, DocumentType)", abbreviated),
-        ("COMPOUND_TYPES", "DocumentType", compounds),
+        ("NORMATIVE_TYPES", "TypePattern", normative),
+        ("JUDICIAL_TYPES", "TypePattern", judicial),
+        ("ABBREVIATED_TYPES", "(&str, TypePattern)", abbreviated),
+        ("COMPOUND_TYPES", "TypePattern", compounds),
     ] {
         writeln!(output, "pub const {name}: &[{item}] = &[").unwrap();
         for entry in entries {
@@ -215,7 +212,7 @@ fn document_patterns() -> String {
         writeln!(output, "];\n").unwrap();
     }
     let bare_order = bare_order.expect("missing bare order pattern");
-    writeln!(output, "pub const BARE_ORDER: DocumentType = {bare_order};").unwrap();
+    writeln!(output, "pub const BARE_ORDER: TypePattern = {bare_order};").unwrap();
     output
 }
 
@@ -223,18 +220,7 @@ fn document_patterns() -> String {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct WorkTypeTable {
-    types: Vec<WorkTypeEntry>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct WorkTypeEntry {
-    key: String,
-    label: String,
-    #[allow(dead_code)]
-    definition: String,
-    category: String,
-    parent: Option<String>,
+    types: Vec<WorkType<String>>,
 }
 
 #[derive(Deserialize)]
@@ -299,12 +285,6 @@ fn catalogues() -> String {
     );
     writeln!(output, "pub const WORK_TYPES: &[WorkType] = &[").unwrap();
     for t in &work_types.types {
-        // The reading context of the catalogue is the Work Kind.
-        let kind = match t.category.as_str() {
-            "normatif" => "NormativeAct",
-            "judiciaire" => "CaseLaw",
-            other => panic!("{}: unknown category {other:?}", t.key),
-        };
         if let Some(parent) = &t.parent {
             assert!(
                 keys.contains(parent.as_str()),
@@ -314,8 +294,8 @@ fn catalogues() -> String {
         }
         writeln!(
             output,
-            "    WorkType {{ key: {:?}, name: {:?}, kind: WorkKind::{kind}, parent: {:?} }},",
-            t.key, t.label, t.parent
+            "    WorkType {{ key: {:?}, name: {:?}, definition: {:?}, kind: WorkKind::{:?}, parent: {:?} }},",
+            t.key, t.name, t.definition, t.kind, t.parent
         )
         .unwrap();
     }

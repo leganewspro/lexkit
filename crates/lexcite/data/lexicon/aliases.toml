@@ -815,7 +815,7 @@ annotations = [
 
 [[aliases]]
 type_key = "avis"
-context = "judiciaire"
+context = "case-law"
 forms = ["Avis"]
 annotations = [
   { value = "avis", work_type = "avis-consultatif", family = "judicial", mode = "judicial" },
@@ -1181,7 +1181,7 @@ forms = ["Ordonnances de référé"]
 
 [[aliases]]
 type_key = "avis-consultatif"
-context = "judiciaire"
+context = "case-law"
 forms = ["Avis consultatif"]
 
 # Formes ajoutées au catalogue français, lues par `lexcite types` seulement.

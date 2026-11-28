@@ -21,9 +21,11 @@ schema fixes them; `record.rs` maps them with serde.
 | Term | Meaning in lexcite | Specification record |
 | --- | --- | --- |
 | Work | An act the corpus holds; `WorkIndex` finds the Work a citation names | — |
-| Work Kind | `case-law` or `normative-act`, given beside a title (`Options::work_kind`) | `family` is finer |
-| Work Type | A type of act the platform holds (`lexicon::WorkType`, 111 shared with the platform), with its Work Kind and parent | — |
-| Document type | A way of naming a type of act in a title (`lexicon::DocumentType`), mapped to a Work Type | `document_type.value` |
+| Work Kind | `case-law` or `normative-act`. A Work Type declares its kind and `Options::work_kind` can guide a title reading. | — |
+| Identity Family | Rules for constructing identity keys and assessing sufficiency (`IdentityFamily`) | `family` |
+| Work Type | One row of the shared French catalogue (`lexicon::WorkType`), with its Work Kind and parent | — |
+| Type Pattern | An alias pattern for the annotation reader (`lexicon::TypePattern`). It supplies a specification value, Work Type and Identity Family. | `document_type.value` |
+| Type Mention | A reading of a type phrase with its source text and coordinates (`record::TypeMention`) | `document_type` |
 | Jurisdiction | The court or authority a decision is filed under (`lexicon::Jurisdiction`, 377 held) | `court` |
 | Jurisdiction Branch | Constitutional, judicial, administrative or international (`JurisdictionBranch`) | — |
 | Legal order | `CD` or `OHADA`, taken from the Jurisdiction Branch (`record::LegalOrder`) | `jurisdiction` |

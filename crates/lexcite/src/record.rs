@@ -7,7 +7,7 @@
 
 use serde::{Serialize, Serializer};
 
-use crate::lexicon::Family;
+use crate::lexicon::IdentityFamily;
 use crate::text::Text;
 
 /// `[start, end)` in code points of the title.
@@ -142,29 +142,39 @@ pub struct Reference {
     pub date: Option<DateMention>,
 }
 
+/// A type phrase and the reading made from it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct DocumentTypeMention {
+pub struct TypeMention<M = Mention, R = TypeAnnotation> {
     #[serde(flatten)]
-    pub m: Mention,
+    pub m: M,
+    #[serde(flatten)]
+    pub reading: R,
+}
+
+/// The annotation reader's interpretation of a type phrase.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct TypeAnnotation {
     pub value: Option<&'static str>,
     /// Work Type key, kept for normalisation, not in the record.
     #[serde(skip)]
     pub work_type: Option<&'static str>,
     #[serde(skip)]
-    pub family: Family,
+    pub family: IdentityFamily,
     /// Written in the plural (« les Arrêtés interministériels »).
     #[serde(skip)]
     pub plural: bool,
 }
 
-impl DocumentTypeMention {
+impl TypeMention {
     pub fn unknown() -> Self {
-        DocumentTypeMention {
+        Self {
             m: Mention::missing(Status::Unknown, "No document type recognised"),
-            value: None,
-            work_type: None,
-            family: Family::Unknown,
-            plural: false,
+            reading: TypeAnnotation {
+                value: None,
+                work_type: None,
+                family: IdentityFamily::Unknown,
+                plural: false,
+            },
         }
     }
 }
@@ -201,7 +211,7 @@ pub struct Act {
     pub relations: Vec<Relation>,
     #[serde(serialize_with = "span_json", skip_serializing_if = "Option::is_none")]
     pub relation_span: Option<Span>,
-    pub document_type: DocumentTypeMention,
+    pub document_type: TypeMention,
     pub references: Vec<Reference>,
     pub date: DateMention,
 }
@@ -406,7 +416,7 @@ pub struct Record {
     #[serde(rename = "source")]
     pub provenance: Provenance,
     pub title: String,
-    pub family: Family,
+    pub family: IdentityFamily,
     /// The legal order (`CD`, `OHADA`): the specification's `jurisdiction`.
     #[serde(rename = "jurisdiction")]
     pub legal_order: LegalOrder,

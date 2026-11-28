@@ -1,14 +1,14 @@
 //! The head of a title: its Jurisdiction, the primary act's document type, numbers and dates.
 
 use super::Options;
-use crate::lexicon::Family;
+use crate::lexicon::IdentityFamily;
 use crate::reading::date::parse_dated_by;
 use crate::reading::document_type::{match_type, TypeContext};
 use crate::reading::judicial::{decision_after_parties, parties_in, party_segment};
 use crate::reading::jurisdiction::{jurisdiction_from_hint, jurisdiction_prefix};
 use crate::reading::reference::{build, case_number_after_qualifier, case_number_at};
 use crate::reading::zone::{assemble, parse_zone, Zone};
-use crate::record::{Act, DocumentTypeMention, Mention, Party, ReferenceKind, Role, Scheme, Span};
+use crate::record::{Act, Mention, Party, ReferenceKind, Role, Scheme, Span, TypeMention};
 use crate::text::Text;
 
 /// What the head of the title gave: the Jurisdiction of a decision, the primary
@@ -20,7 +20,7 @@ pub(crate) struct Head {
     pub(crate) jurisdiction_key: Option<&'static str>,
     /// The legal order (`CD`, `OHADA`).
     pub(crate) legal_order: &'static str,
-    pub(crate) primary_type: Option<DocumentTypeMention>,
+    pub(crate) primary_type: Option<TypeMention>,
     pub(crate) zone: Zone,
     pub(crate) case_number: Option<Span>,
     pub(crate) parties: Vec<Party>,
@@ -56,7 +56,7 @@ impl Head {
             document_type: self
                 .primary_type
                 .clone()
-                .unwrap_or_else(DocumentTypeMention::unknown),
+                .unwrap_or_else(TypeMention::unknown),
             references,
             date: assembled.date,
         };
@@ -70,7 +70,7 @@ fn looks_judicial(t: &Text, opts: &Options, start: usize) -> bool {
         || jurisdiction_prefix(t, start).is_some()
         || case_number_at(t, start).is_some()
         || match_type(t, start, TypeContext::Normative)
-            .is_some_and(|d| d.family == Family::Judicial)
+            .is_some_and(|d| d.reading.family == IdentityFamily::Judicial)
         || decision_after_parties(t, start).is_some_and(|d| d.m.start() != Some(start))
 }
 

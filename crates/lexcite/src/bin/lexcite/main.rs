@@ -19,7 +19,8 @@ use serde::Deserialize;
 use serde_json::json;
 
 use input::{options, read_items, Input};
-use lexcite::lexicon::types::{Category, Lexicon};
+use lexcite::lexicon::types::TypeCatalogue;
+use lexcite::lexicon::WorkKind;
 use lexcite::lexicon::DEFAULT_LEXICON;
 use lexcite::{identify, normalize, parse_title, scan, Statement, WorkIndex};
 use stats::Stats;
@@ -41,9 +42,9 @@ enum Command {
     Types {
         #[command(flatten)]
         input: Input,
-        /// The context of the act being named. Omit it to allow both contexts.
+        /// Filter by Work Kind (normative-act or case-law).
         #[arg(long)]
-        context: Option<Category>,
+        context: Option<WorkKind>,
         /// Read all type phrases in the text, including those after its opening.
         #[arg(long)]
         mentions: bool,
@@ -99,13 +100,14 @@ fn run(cli: Cli) -> Result<()> {
             context,
             mentions,
         } => {
-            let lexicon = Lexicon::load(DEFAULT_LEXICON).context("invalid bundled lexicon")?;
+            let catalogue =
+                TypeCatalogue::load(DEFAULT_LEXICON).context("invalid bundled lexicon")?;
             let (items, _) = read_items(&input)?;
             for item in &items {
                 let found: Vec<_> = if mentions {
-                    lexicon.mentions(&item.title, context)
+                    catalogue.mentions(&item.title, context)
                 } else {
-                    lexicon.title(&item.title, context).into_iter().collect()
+                    catalogue.title(&item.title, context).into_iter().collect()
                 };
                 emit(
                     &mut out,
@@ -113,7 +115,7 @@ fn run(cli: Cli) -> Result<()> {
                         "schema_version": 1,
                         "id": item.id,
                         "parser_version": env!("CARGO_PKG_VERSION"),
-                        "lexicon_revision": lexicon.revision(),
+                        "lexicon_revision": catalogue.revision(),
                         "mentions": found,
                     }),
                 )?;

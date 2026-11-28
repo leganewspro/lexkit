@@ -1,11 +1,11 @@
 //! Identity basis and sufficiency of a record (section 2, rule U6).
 
-use crate::lexicon::Family;
+use crate::lexicon::IdentityFamily;
 use crate::record::{Act, Identity, IdentityField, ReferenceKind, Status, Sufficiency};
 
 /// What a parsed title offers to identify its primary act.
 pub struct Evidence<'a> {
-    pub family: Family,
+    pub family: IdentityFamily,
     pub primary: &'a Act,
     /// The title names other acts (for an avenant, its parent contract).
     pub has_related: bool,
@@ -23,8 +23,8 @@ pub fn assess(evidence: &Evidence) -> Identity {
         has_jurisdiction,
         has_parties,
     } = *evidence;
-    let value = primary.document_type.value;
-    let has_type = primary.document_type.value.is_some();
+    let value = primary.document_type.reading.value;
+    let has_type = primary.document_type.reading.value.is_some();
     let has = |k: ReferenceKind| primary.references.iter().any(|r| r.kind == k);
     let has_number = has(ReferenceKind::Number);
     let has_case = has(ReferenceKind::CaseNumber);
@@ -32,7 +32,7 @@ pub fn assess(evidence: &Evidence) -> Identity {
     let has_parent = value == Some("avenant") && has_related;
     let any_date = primary.date.m.status != Status::Absent
         || primary.references.iter().any(|r| r.date.is_some());
-    let judicial = family == Family::Judicial;
+    let judicial = family == IdentityFamily::Judicial;
 
     let mut basis = Vec::new();
     for (present, field) in [
@@ -52,13 +52,19 @@ pub fn assess(evidence: &Evidence) -> Identity {
     basis.push(IdentityField::LegalOrder);
 
     let sufficiency = match family {
-        Family::Judicial if has_jurisdiction && has_number && any_date => Sufficiency::Sufficient,
-        Family::Judicial if has_number || has_case => Sufficiency::Partial,
-        Family::Judicial => Sufficiency::Insufficient,
-        Family::Unnumbered if value == Some("constitution") && any_date => Sufficiency::Sufficient,
-        Family::Agreement if has_type && has_parties && any_date => Sufficiency::Sufficient,
-        Family::Agreement if has_number || (has_type && has_parties) => Sufficiency::Partial,
-        Family::Agreement => Sufficiency::Insufficient,
+        IdentityFamily::Judicial if has_jurisdiction && has_number && any_date => {
+            Sufficiency::Sufficient
+        }
+        IdentityFamily::Judicial if has_number || has_case => Sufficiency::Partial,
+        IdentityFamily::Judicial => Sufficiency::Insufficient,
+        IdentityFamily::Unnumbered if value == Some("constitution") && any_date => {
+            Sufficiency::Sufficient
+        }
+        IdentityFamily::Agreement if has_type && has_parties && any_date => Sufficiency::Sufficient,
+        IdentityFamily::Agreement if has_number || (has_type && has_parties) => {
+            Sufficiency::Partial
+        }
+        IdentityFamily::Agreement => Sufficiency::Insufficient,
         _ if has_type && has_number && any_date => Sufficiency::Sufficient,
         _ if has_number && (has_type || any_date) => Sufficiency::Partial,
         _ if has_type && any_date => Sufficiency::Partial,
@@ -71,21 +77,21 @@ pub fn assess(evidence: &Evidence) -> Identity {
 /// the rule of `assess` asks for each family: a type, a number and a day for a normative act; the court, a number and a day for a decision; a type, the parties and a day
 /// for an agreement; a day for a constitution. A title with no primary act lacks the type, the number and the day.
 pub fn missing(
-    family: Family,
+    family: IdentityFamily,
     document_type: Option<&str>,
     basis: &[IdentityField],
 ) -> Vec<&'static str> {
     let wanted: &[(IdentityField, &'static str)] = match family {
-        Family::Judicial => &[
+        IdentityFamily::Judicial => &[
             (IdentityField::Jurisdiction, "court"),
             (IdentityField::Number, "number"),
             (IdentityField::Date, "date"),
         ],
-        Family::Unnumbered if document_type == Some("constitution") => {
+        IdentityFamily::Unnumbered if document_type == Some("constitution") => {
             &[(IdentityField::Date, "date")]
         }
-        Family::Unnumbered => &[],
-        Family::Agreement => &[
+        IdentityFamily::Unnumbered => &[],
+        IdentityFamily::Agreement => &[
             (IdentityField::Type, "type"),
             (IdentityField::Parties, "parties"),
             (IdentityField::Date, "date"),

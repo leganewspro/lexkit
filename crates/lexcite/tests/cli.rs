@@ -100,7 +100,7 @@ fn cite_lines_carry_the_schema_version_and_the_positions() {
 #[test]
 fn types_reports_the_bundled_lexicon_revision_and_type_mentions() {
     let lines = run(
-        &["types", "--mentions", "--context", "normatif"],
+        &["types", "--mentions", "--context", "normative-act"],
         "Vu l’Ordonnance - loi n°011/2012",
     );
     assert_eq!(lines[0]["schema_version"], 1);

@@ -2,10 +2,10 @@
 //! on, and the Work Type a decision on that roll has.
 //!
 //! The bundled catalogue recognises both the French label and short codes of
-//! a rôle or an appeal. Schema 3 maps the recognised procedure to its Work Type.
+//! a rôle or an appeal and maps it to a Work Type.
 //!
 //! The short code is the canonical form of a roll: it is tied to the case
-//! number (`RC1606`), so indexing and fingerprinting match on it, where
+//! number (`RC1606`), so indexing and identity keys match on it, where
 //! `Rôle Civil 1606` would not. A spelled roll is read as its code, never the
 //! other way round.
 
@@ -13,15 +13,15 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use super::{WorkKind, WORK_TYPES};
-use crate::lexicon::vocabulary::{active, ProcedureEntry};
+use crate::lexicon::vocabulary::{active, Roll};
 use crate::text::{tokens, Text};
 
-fn spelled_procedure(raw: &str) -> Option<&'static ProcedureEntry> {
-    static LABELS: OnceLock<HashMap<Vec<String>, &'static ProcedureEntry>> = OnceLock::new();
+fn spelled_roll(raw: &str) -> Option<&'static Roll> {
+    static LABELS: OnceLock<HashMap<Vec<String>, &'static Roll>> = OnceLock::new();
     LABELS
         .get_or_init(|| {
             let mut labels = HashMap::new();
-            for entry in active().procedures() {
+            for entry in active().rolls() {
                 labels.entry(folded_words(&entry.label)).or_insert(entry);
             }
             labels
@@ -31,25 +31,23 @@ fn spelled_procedure(raw: &str) -> Option<&'static ProcedureEntry> {
 }
 
 /// The rôle or type of appeal named by a case number's prefix.
-fn procedure(prefix: &str, jurisdiction: Option<&str>) -> Option<&'static ProcedureEntry> {
+fn roll_entry(prefix: &str, jurisdiction: Option<&str>) -> Option<&'static Roll> {
     let code = letters(prefix);
-    let entries = active()
-        .procedures()
-        .filter(|entry| entry.codes.contains(&code));
+    let entries = active().rolls().filter(|entry| entry.codes.contains(&code));
     let coded = entries
         .clone()
         .find(|entry| jurisdiction.is_some() && entry.jurisdiction.as_deref() == jurisdiction)
         .or_else(|| entries.clone().find(|entry| entry.jurisdiction.is_none()));
-    coded.or_else(|| spelled_procedure(prefix))
+    coded.or_else(|| spelled_roll(prefix))
 }
 
 /// The French taxonomy key of the rôle or type of appeal named by a case number's prefix.
-pub fn procedure_key(prefix: &str, jurisdiction: Option<&str>) -> Option<&'static str> {
-    procedure(prefix, jurisdiction).map(|entry| entry.key.as_str())
+pub fn roll_key(prefix: &str, jurisdiction: Option<&str>) -> Option<&'static str> {
+    roll_entry(prefix, jurisdiction).map(|entry| entry.key.as_str())
 }
 
 /// The spelled Work Type a roll names (`Rôle Constitutionnel`), if it is one.
-fn spelled_roll(roll: &str) -> Option<&'static str> {
+fn spelled_work_type(roll: &str) -> Option<&'static str> {
     static LABELS: OnceLock<HashMap<Vec<String>, &'static str>> = OnceLock::new();
     LABELS
         .get_or_init(|| {
@@ -85,14 +83,12 @@ fn letters(roll: &str) -> String {
     }
 }
 
-/// Whether a roll names a known procedure or a case-law Work Type.
+/// Whether a roll names a known roll or a case-law Work Type.
 pub fn is_known_roll(roll: &str) -> bool {
     let code = letters(roll);
-    active()
-        .procedures()
-        .any(|entry| entry.codes.contains(&code))
-        || spelled_procedure(roll).is_some()
+    active().rolls().any(|entry| entry.codes.contains(&code))
         || spelled_roll(roll).is_some()
+        || spelled_work_type(roll).is_some()
 }
 
 /// Where the number of a case number starts: the first digit, except a `0`
@@ -125,10 +121,10 @@ pub fn split_case_number(raw: &str) -> Option<(&str, &str)> {
 /// The short code of a roll: `RCONST` for `R.Const.`, `R.const` and
 /// `Rôle Constitutionnel`; `ROR` for `R0R` and `Rôle des Ordonnances en Référé`.
 pub fn roll_code(roll: &str) -> Option<String> {
-    if let Some(entry) = spelled_procedure(roll) {
+    if let Some(entry) = spelled_roll(roll) {
         return entry.codes.first().cloned();
     }
-    if spelled_roll(roll).is_some() {
+    if spelled_work_type(roll).is_some() {
         return None;
     }
     let code = letters(roll);
@@ -179,8 +175,8 @@ fn chained_roll(number: &str) -> Option<(&str, &str)> {
         }
         let roll = split_case_number(next)?.0;
         (letters(roll).starts_with('R')
-            || spelled_procedure(roll).is_some()
-            || spelled_roll(roll).is_some())
+            || spelled_roll(roll).is_some()
+            || spelled_work_type(roll).is_some())
         .then_some((&number[..i], next))
     })
 }
@@ -188,9 +184,9 @@ fn chained_roll(number: &str) -> Option<(&str, &str)> {
 /// The Work Type of the roll a case number opens with (`Rôle Constitutionnel`,
 /// `R.Const.`, `ROR`), given the key of the Jurisdiction when it is known.
 pub fn roll_work_type(roll: &str, jurisdiction: Option<&str>) -> Option<&'static str> {
-    procedure(roll, jurisdiction)
+    roll_entry(roll, jurisdiction)
         .map(|entry| entry.work_type.as_str())
-        .or_else(|| spelled_roll(roll))
+        .or_else(|| spelled_work_type(roll))
 }
 
 fn folded_words(s: &str) -> Vec<String> {
@@ -206,7 +202,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_spelled_roll_is_the_name_of_a_work_type() {
+    fn a_spelled_work_type_is_the_name_of_a_work_type() {
         assert_eq!(
             roll_work_type("Rôle Constitutionnel", None),
             Some("role-constitutionnel")
@@ -239,13 +235,13 @@ mod tests {
     #[test]
     fn some_letters_name_another_roll_at_one_jurisdiction() {
         assert_eq!(roll_work_type("RA", None), Some("role-administratif"));
-        assert_eq!(procedure_key("RA", None), Some("role-administratif"));
+        assert_eq!(roll_key("RA", None), Some("role-administratif"));
         assert_eq!(
             roll_work_type("RA", Some("conseil-d-etat")),
             Some("recours-en-annulation")
         );
         assert_eq!(
-            procedure_key("R.A.", Some("conseil-d-etat")),
+            roll_key("R.A.", Some("conseil-d-etat")),
             Some("recours-en-annulation")
         );
         assert_eq!(roll_work_type("RCA", None), None);
@@ -329,7 +325,7 @@ mod tests {
 
     #[test]
     fn every_roll_names_a_case_law_work_type() {
-        for entry in active().procedures() {
+        for entry in active().rolls() {
             for code in &entry.codes {
                 assert_eq!(
                     roll_work_type(code, entry.jurisdiction.as_deref()),
@@ -338,7 +334,7 @@ mod tests {
             }
             let t = super::super::WorkType::by_key(&entry.work_type);
             assert_eq!(t.map(|t| t.kind), Some(WorkKind::CaseLaw), "{}", entry.key);
-            assert_eq!(procedure_key(&entry.label, None), Some(entry.key.as_str()));
+            assert_eq!(roll_key(&entry.label, None), Some(entry.key.as_str()));
             assert!(
                 roll_work_type(&entry.label, None).is_some(),
                 "{}",

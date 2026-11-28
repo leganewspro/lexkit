@@ -47,9 +47,10 @@ line the binary writes against it, so a consumer can generate its types from the
 ## `types`
 
 Reads the document form at the opening of a title. Use `--mentions` to find type phrases throughout the text and
-`--context normatif` or `--context judiciaire` when the document's category is known. Each schema 1 line includes the
+`--context normative-act` or `--context case-law` to filter by Work Kind. Each schema 1 line includes the
 parser version and bundle revision. Each mention includes the original text, half-open code-point offsets and an array of
-candidate French taxonomy keys. Several candidates indicate an ambiguous reading.
+candidate French taxonomy keys. Several candidates indicate an ambiguous reading. The bundle revision changes when
+the embedded vocabulary changes.
 
 ## `normalize`
 

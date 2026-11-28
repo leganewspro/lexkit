@@ -53,17 +53,21 @@ fn named_acts(t: &Text) -> Vec<Citation> {
         let numbers: Vec<String> = act.numbers().into_iter().map(str::to_string).collect();
         let date = act.day().map(str::to_string);
         // A document type alone (« la loi », « le présent arrêté ») names no act.
-        let is_constitution = act.document_type.value == Some("constitution");
+        let is_constitution = act.document_type.reading.value == Some("constitution");
         if !numbers.is_empty() || date.is_some() || is_constitution {
             out.push(Citation {
                 span: (i, end),
                 raw: t.slice(i, end),
                 role: CitationRole::Cited,
-                document_type: act.document_type.value,
-                work_type: act.document_type.work_type,
-                keys: citation_keys(act.document_type.work_type, &numbers, date.as_deref()),
+                document_type: act.document_type.reading.value,
+                work_type: act.document_type.reading.work_type,
+                keys: citation_keys(
+                    act.document_type.reading.work_type,
+                    &numbers,
+                    date.as_deref(),
+                ),
                 loose_keys: citation_loose_keys(
-                    act.document_type.work_type,
+                    act.document_type.reading.work_type,
                     &numbers,
                     date.as_deref(),
                 ),
@@ -97,8 +101,8 @@ fn linked_acts(text: &str, t: &Text) -> Vec<Citation> {
                 span: (s, e),
                 raw: t.slice(s, e),
                 role: CitationRole::Cited,
-                document_type: dt.as_ref().and_then(|d| d.value),
-                work_type: dt.as_ref().and_then(|d| d.work_type),
+                document_type: dt.as_ref().and_then(|d| d.reading.value),
+                work_type: dt.as_ref().and_then(|d| d.reading.work_type),
                 numbers: vec![],
                 date: None,
                 linked_work_id: Some(c[3].to_lowercase()),

@@ -17,51 +17,41 @@ mod catalogues;
 mod rolls;
 mod scope;
 pub mod types;
+mod work_type;
+
+pub use crate::identity::IdentityFamily;
+pub use work_type::{WorkKind, WorkType};
 pub(crate) mod vocabulary;
 
 pub use catalogues::{JURISDICTIONS, RELATION_TYPES, WORK_TYPES};
 pub use rolls::{
-    canonical_case_number, display_case_number, is_known_roll, procedure_key, roll_code,
-    roll_work_type, split_case_number,
+    canonical_case_number, display_case_number, is_known_roll, roll_code, roll_key, roll_work_type,
+    split_case_number,
 };
 pub use scope::is_scope_adverb;
 pub(crate) use types::patterns::COMPOUND_TYPES;
 pub use types::patterns::{ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES};
 pub use vocabulary::DEFAULT_LEXICON;
 
-/// The coarse family of an act (specification, section 2).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Family {
-    Legislation,
-    Administrative,
-    Judicial,
-    Agreement,
-    Unnumbered,
-    Other,
-    Unknown,
-}
-
 /// One way of naming a type of act: its words, the specification's
 /// `document_type` value, its Work Type and its family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct DocumentType {
+pub struct TypePattern {
     pub words: &'static [&'static str],
     /// Value of the specification's closed `document_type` list.
     pub spec: &'static str,
     /// Work Type key (`data/lexicon/types.toml`).
     pub work_type: &'static str,
-    pub family: Family,
+    pub family: IdentityFamily,
 }
 
-/// Builds a [`DocumentType`]; named `kind` to keep the long lists short.
-const fn kind(
+const fn type_pattern(
     words: &'static [&'static str],
     spec: &'static str,
     work_type: &'static str,
-    family: Family,
-) -> DocumentType {
-    DocumentType {
+    family: IdentityFamily,
+) -> TypePattern {
+    TypePattern {
         words,
         spec,
         work_type,
@@ -110,26 +100,6 @@ impl Jurisdiction {
     }
 }
 
-/// The Work Kind of a Work Type: a norm or a decision of a court.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WorkKind {
-    NormativeAct,
-    CaseLaw,
-}
-
-/// A Work Type (`data/lexicon/types.toml`): the kind of a text, such
-/// as a law or a ruling.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct WorkType {
-    /// The `taxonomy` key (`ministerial-order`).
-    pub key: &'static str,
-    /// The French name as the catalogue writes it (`Arrêté ministériel`).
-    pub name: &'static str,
-    pub kind: WorkKind,
-    /// The key of the type it is a kind of (`order`), if any.
-    pub parent: Option<&'static str>,
-}
-
 impl WorkType {
     /// The catalogued Work Type with this `key`.
     pub fn by_key(key: &str) -> Option<&'static WorkType> {
@@ -169,7 +139,7 @@ pub fn related_work_types(key: &str) -> Vec<&'static str> {
 }
 
 /// The family of the acts a Work Type names, when a document type of the lexicon names it.
-pub fn family_of_work_type(key: &str) -> Option<Family> {
+pub fn identity_family_of_work_type(key: &str) -> Option<IdentityFamily> {
     NORMATIVE_TYPES
         .iter()
         .chain(ABBREVIATED_TYPES.iter().map(|(_, k)| k))
@@ -216,7 +186,7 @@ mod tests {
         for k in all_types() {
             let kind = WorkType::by_key(k.work_type).map(|t| t.kind);
             assert_eq!(
-                k.family == Family::Judicial,
+                k.family == IdentityFamily::Judicial,
                 kind == Some(WorkKind::CaseLaw),
                 "{:?} is {:?} but Work Type {:?} is {:?}",
                 k.words,
@@ -265,7 +235,7 @@ mod tests {
             .collect()
     }
 
-    fn all_types() -> impl Iterator<Item = &'static DocumentType> {
+    fn all_types() -> impl Iterator<Item = &'static TypePattern> {
         NORMATIVE_TYPES
             .iter()
             .chain(JUDICIAL_TYPES)
