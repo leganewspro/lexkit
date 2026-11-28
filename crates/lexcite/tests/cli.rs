@@ -35,10 +35,10 @@ fn normalize_lines_carry_the_schema_version_and_the_keys() {
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["schema_version"], lexcite::OUTPUT_SCHEMA_VERSION);
     assert_eq!(lines[0]["id"], "a");
-    assert_eq!(lines[0]["key"], "legislation|law|17/001|2017-02-08|CD");
+    assert_eq!(lines[0]["key"], "legislation|loi|17/001|2017-02-08|CD");
     assert_eq!(
         lines[0]["keys"],
-        serde_json::json!(["legislation|law|17/001|2017-02-08|CD"])
+        serde_json::json!(["legislation|loi|17/001|2017-02-08|CD"])
     );
     assert!(lines[0].get("fingerprint").is_none());
 }
@@ -48,11 +48,11 @@ fn identify_writes_typed_numbers_and_their_keys() {
     let lines = run(
         &["identify"],
         concat!(
-            r#"{"id":"1","work_type":"law","numbers":["11-002"," 11/002 ","10 - 5","A.E."],"date":"2011-01-20"}"#,
+            r#"{"id":"1","work_type":"loi","numbers":["11-002"," 11/002 ","10 - 5","A.E."],"date":"2011-01-20"}"#,
             "\n",
-            r#"{"id":"2","work_type":"law","numbers":[],"date":"2011-01-20"}"#,
+            r#"{"id":"2","work_type":"loi","numbers":[],"date":"2011-01-20"}"#,
             "\n",
-            r#"{"id":"3","work_type":"law","numbers":["7"],"date":null}"#,
+            r#"{"id":"3","work_type":"loi","numbers":["7"],"date":null}"#,
             "\n",
             r#"{"id":"4","work_type":null,"numbers":["7"],"date":"2011-01-20"}"#,
         ),
@@ -65,7 +65,7 @@ fn identify_writes_typed_numbers_and_their_keys() {
     );
     assert_eq!(
         lines[0]["key"],
-        "legislation|law|10/5+11/002+a.e.|2011-01-20|CD"
+        "legislation|loi|10/5+11/002+a.e.|2011-01-20|CD"
     );
     assert_eq!(lines[1]["keys"], serde_json::json!([]));
     assert_eq!(lines[2]["keys"], serde_json::json!([]));
@@ -93,7 +93,7 @@ fn cite_lines_carry_the_schema_version_and_the_positions() {
     assert_eq!(citation["raw"], quote.as_str());
     assert_eq!(citation["relation"]["relation_type"], "repeals");
     let keys = citation["keys"].as_array().unwrap();
-    assert!(keys.contains(&serde_json::json!("legislation|law|16/009|2016-07-15|CD")));
+    assert!(keys.contains(&serde_json::json!("legislation|loi|16/009|2016-07-15|CD")));
     assert!(citation.get("fingerprint").is_none());
 }
 

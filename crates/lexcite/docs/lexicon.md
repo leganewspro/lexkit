@@ -3,11 +3,12 @@
 Edit the relevant file in [`data/lexicon/`](../data/lexicon/) to change the French catalogue or configure vocabulary.
 Each table or array of tables has its own file. Lexcite joins these files at build time and embeds the result.
 These files are the only copy of the vocabulary. Every vocabulary section is required, and Rust keeps no fallback list.
-Work Types, Jurisdictions, and Relation Types live in [`data/catalogues/`](../data/catalogues/).
+The French catalogue in `types.toml` is also the list of Work Types. Jurisdictions and Relation Types live in
+[`data/catalogues/`](../data/catalogues/).
 
 ## French document types
 
-`lexcite types` reads the [French document catalogue](../data/lexicon/types.toml). It defines 63 level 1 forms and 63 level 2 forms.
+`lexcite types` reads the [French document catalogue](../data/lexicon/types.toml). It defines 159 types: 77 at level 1, 81 at level 2, 1 at level 3.
 They cover constitutional, legislative and parliamentary acts, regulatory acts (including Belgian and Swiss forms such as
 `arrete-royal` and `loi-federale`), international and community acts (`acte-uniforme`, `acte-additionnel`, `reglement-delegue`),
 land titles, court decisions, and procedural acts (`assignation`, `exploit`, `commandement`, `mandat-d-arret`). Civil status
@@ -35,7 +36,7 @@ the longest complete form.
 [`aliases.toml`](../data/lexicon/aliases.toml) holds the phrases for both `lexcite types` and the annotation reader used by
 `parse`, `normalize`, and `cite`. Add a `type_key` for French taxonomy recognition. Add `annotations` to specify the annotation
 `value`, catalogued `work_type`, and `family` for the same forms. Each annotation applies to every form in its entry. Entries
-with only `annotations` preserve readings such as `amending-finance-law`, while `types` reads the generic « Loi » alias.
+with only `annotations` preserve readings such as `loi-de-finances-rectificative`, while `types` reads the generic « Loi » alias.
 
 The build generates the annotation tables from these entries. The annotation reader handles matching and precedence in Rust.
 An annotation can declare `mode` for judicial phrases, abbreviations, and the bare « Arrêté » fallback. For a two-word normative
@@ -70,21 +71,22 @@ are regular expressions in `src/citation/phrases.rs`. They describe verb endings
 
 [`rolls.toml`](../data/lexicon/rolls.toml) gives each rôle a French label and a stable key. `RCONST` and « Rôle constitutionnel »
 both resolve to `role-constitutionnel`. The first code in `codes` is used when the input spells out the label.
-Each entry's `work_type` is the case-law Work Type that the annotation and schema 3 outputs emit.
+Each entry's `work_type` is the case-law Work Type that the annotation and `normalize` outputs emit.
 
 [`appeals.toml`](../data/lexicon/appeals.toml) records « Recours en annulation ». `RA` reads as `recours-en-annulation` at
 the Conseil d'État and as `role-administratif` by default. Use `lexcite::lexicon::procedure_key` for the French key.
 
 ## Catalogues
 
-Lexcite owns three catalogues in [`data/catalogues/`](../data/catalogues/): Work Types, Jurisdictions, and Relation Types.
-The build generates `WORK_TYPES`, `JURISDICTIONS`, and `RELATION_TYPES` from them, and rejects a duplicate key, an unknown
-parent, Work Kind, or branch. A Jurisdiction's folded name words and its abbreviation come from `name` and `short_name`;
+Lexcite owns three catalogues. Work Types are the French catalogue of [`types.toml`](../data/lexicon/types.toml): a
+type's `label` is its name and its `category` its Work Kind (`normatif` is a normative act, `judiciaire` a decision).
+Jurisdictions and Relation Types are in [`data/catalogues/`](../data/catalogues/). The build generates `WORK_TYPES`,
+`JURISDICTIONS`, and `RELATION_TYPES` from them, and rejects a duplicate key, an unknown parent, category, or branch. A Jurisdiction's folded name words and its abbreviation come from `name` and `short_name`;
 an abbreviation two Jurisdictions share is dropped.
 
 Their keys are what `normalize`, `cite`, and `identify` emit. An application that stores these outputs keeps its own
 tables in step with the catalogues. Lexcite reads nothing from it. Use the `annotations` in `aliases.toml` to map
-document types to the annotation and schema 3 outputs.
+document types to the annotation and `normalize` outputs.
 When adding an annotation document type or relation, update the annotation schema and its specification version.
 
 Run `cargo test --workspace` to validate the catalogue and parser. Run `make lexcite.benchmark` to check what changed on the corpus.

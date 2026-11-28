@@ -42,7 +42,7 @@ mixes them in one field.
 
 | Concept | Specification (`Record`) | Catalogues (`Normalized`, `Citation`) |
 | --- | --- | --- |
-| Type of act | `document_type.value`, a closed list of 28 values plus `other` | Work Type key: `ministerial-order`, `edict`, `court-order`… |
+| Type of act | `document_type.value`, a closed list of 28 values plus `other` | Work Type key: `arrete-ministeriel`, `edit`, `ordonnance-juridictionnelle`… |
 | What an act does to another | `relations`: `amends`, `completes`, `withdraws`, `extends`… | Relation Type: `amends`, `repeals`, `partially-repeals`, `based-on`… |
 | Identity of an unregistered act | `identity.basis` and `identity.sufficiency` | `identify`: keys of numbers typed by hand |
 
@@ -58,12 +58,12 @@ accepts them from spec 1.1.0, which records now carry. `creates` has no Relation
 
 Spec 1.2.0 adds seven document types (`loi_constitutionnelle`, `acte_constitutionnel`, `loi_de_finances`, `edit`,
 `decret_presidentiel`, `arrete_prefectoral`, `arrete_municipal`). Every Work Type a document
-type names is in Lexcite's catalogue (`data/catalogues/work_types.toml`). A finer type has a parent
-(`amending-finance-law` → `finance-law` → `law`), so `WorkIndex` still matches a citation of a « Loi de finances »
-against a Work filed as `law` before the finer type existed.
+type names is in Lexcite's French catalogue (`data/lexicon/types.toml`). A finer type has a parent
+(`loi-de-finances-rectificative` → `loi-de-finances` → `loi`), so `WorkIndex` still matches a citation of a « Loi de finances »
+against a Work filed as `loi` before the finer type existed.
 
 The Work Type of a decision is its roll when the title opens with one (« Arrêt R.Const. 1563 »
-is a `constitutional-roll`, « Rôle Administratif 319/95 – Acte de Notification » a `procedural-act`). The record's
+is a `role-constitutionnel`, « Rôle Administratif 319/95 – Acte de Notification » an `acte-de-procedure`). The record's
 document type stays what the title says (`arret`); `normalize` gives the roll's Work Type (`title/work_type.rs`).
 
 Where several kinds or operators match at one position, the longest phrase wins, so list order does not matter. A

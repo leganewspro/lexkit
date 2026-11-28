@@ -63,7 +63,7 @@ enum Command {
     },
     /// Write the identity of numbers typed by hand, such as an Identified Work.
     ///
-    /// Reads one JSON object per line from standard input, `{"id": "1", "work_type": "law",
+    /// Reads one JSON object per line from standard input, `{"id": "1", "work_type": "loi",
     /// "numbers": ["11-002"], "date": "2011-01-20"}` (`work_type` and `date` may be null), and writes
     /// `{"id", "numbers", "key", "keys"}`: the numbers in the form a key writes them, in their order,
     /// each once, the key, and every key that designates the text. It is the one place that writes

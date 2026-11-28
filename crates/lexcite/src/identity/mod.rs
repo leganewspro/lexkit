@@ -215,21 +215,21 @@ mod tests {
 
     #[test]
     fn typed_numbers_are_written_as_a_key_writes_them() {
-        let a = identify(Some("law"), &numbers(&["11-002"]), Some("2011-01-20"));
+        let a = identify(Some("loi"), &numbers(&["11-002"]), Some("2011-01-20"));
         let b = identify(
-            Some("law"),
+            Some("loi"),
             &numbers(&[" 11/002 ", "11-002"]),
             Some("2011-01-20"),
         );
         assert_eq!(a.numbers, ["11/002"]);
         assert_eq!(
             a.key.as_deref(),
-            Some("legislation|law|11/002|2011-01-20|CD")
+            Some("legislation|loi|11/002|2011-01-20|CD")
         );
         // A hyphen between digits is a slash, a hyphen after a letter stays, order and repeats do not matter.
         assert_eq!(a, b);
         let c = identify(
-            Some("ministerial-order"),
+            Some("arrete-ministeriel"),
             &numbers(&["0003/CAB/MIN/AFFET-IR/2017"]),
             Some("2017-10-31"),
         );
@@ -239,41 +239,41 @@ mod tests {
     #[test]
     fn a_joint_act_is_found_by_each_of_its_numbers() {
         let joint = identify(
-            Some("interministerial-order"),
+            Some("arrete-interministeriel"),
             &numbers(&["924/CAB", "002/CAB"]),
             Some("2013-08-05"),
         );
         let cited = citation_keys(
-            Some("interministerial-order"),
+            Some("arrete-interministeriel"),
             &numbers(&["924/CAB"]),
             Some("2013-08-05"),
         );
         assert!(joint.keys.iter().any(|k| cited.contains(k)));
         assert_eq!(
             joint.key.as_deref(),
-            Some("administrative|interministerial-order|002/cab+924/cab|2013-08-05|CD")
+            Some("administrative|arrete-interministeriel|002/cab+924/cab|2013-08-05|CD")
         );
     }
 
     #[test]
     fn a_citation_of_a_coarser_type_still_finds_the_finer_act() {
         let stored = identify(
-            Some("ministerial-order"),
+            Some("arrete-ministeriel"),
             &numbers(&["12/003"]),
             Some("2020-02-02"),
         );
-        let cited = citation_keys(Some("order"), &numbers(&["12/003"]), Some("2020-02-02"));
+        let cited = citation_keys(Some("arrete"), &numbers(&["12/003"]), Some("2020-02-02"));
         assert!(stored.keys.iter().any(|k| cited.contains(k)));
         // Another type with the same number and day is another act.
-        let other = identify(Some("decree"), &numbers(&["12/003"]), Some("2020-02-02"));
+        let other = identify(Some("decret"), &numbers(&["12/003"]), Some("2020-02-02"));
         assert!(!other.keys.iter().any(|k| cited.contains(k)));
     }
 
     #[test]
     fn a_text_without_a_type_is_found_through_loose_keys() {
         let stored = identify(None, &numbers(&["12/003"]), Some("2020-02-02"));
-        let strict = citation_keys(Some("decree"), &numbers(&["12/003"]), Some("2020-02-02"));
-        let loose = citation_loose_keys(Some("decree"), &numbers(&["12/003"]), Some("2020-02-02"));
+        let strict = citation_keys(Some("decret"), &numbers(&["12/003"]), Some("2020-02-02"));
+        let loose = citation_loose_keys(Some("decret"), &numbers(&["12/003"]), Some("2020-02-02"));
         assert_eq!(stored.key, None);
         assert!(stored.keys.is_empty());
         assert!(!stored.loose_keys.iter().any(|k| strict.contains(k)));
@@ -284,31 +284,31 @@ mod tests {
     fn a_citation_of_the_wrong_type_is_found_through_loose_keys_only() {
         // « loi n° 22/008 » cites what the corpus holds as an ordonnance-loi.
         let stored = identify(
-            Some("ordinance-law"),
+            Some("ordonnance-loi"),
             &numbers(&["22/008"]),
             Some("2022-02-25"),
         );
-        let strict = citation_keys(Some("law"), &numbers(&["22/008"]), Some("2022-02-25"));
-        let loose = citation_loose_keys(Some("law"), &numbers(&["22/008"]), Some("2022-02-25"));
+        let strict = citation_keys(Some("loi"), &numbers(&["22/008"]), Some("2022-02-25"));
+        let loose = citation_loose_keys(Some("loi"), &numbers(&["22/008"]), Some("2022-02-25"));
         assert!(!stored.keys.iter().any(|k| strict.contains(k)));
         assert!(stored.loose_keys.iter().any(|k| loose.contains(k)));
     }
 
     #[test]
     fn a_bare_arrete_is_found_by_the_arrete_it_cites() {
-        // « Arrêté n° … » is the plain `order`, which names no finer type.
+        // « Arrêté n° … » is the plain `arrete`, which names no finer type.
         let stored = identify(
-            Some("order"),
+            Some("arrete"),
             &numbers(&["081/CAB/MIN/ENRH/18"]),
             Some("2018-12-27"),
         );
         let cited = citation_keys(
-            Some("order"),
+            Some("arrete"),
             &numbers(&["081/CAB/MIN/ENRH/18"]),
             Some("2018-12-27"),
         );
         let loose = citation_loose_keys(
-            Some("order"),
+            Some("arrete"),
             &numbers(&["081/CAB/MIN/ENRH/18"]),
             Some("2018-12-27"),
         );
@@ -327,33 +327,26 @@ mod tests {
             },
         );
         let stored = normalize(&title);
-        let loose = citation_loose_keys(
-            Some("court-ruling"),
-            &numbers(&["034/2021"]),
-            Some("2021-02-25"),
-        );
+        let loose = citation_loose_keys(Some("arret"), &numbers(&["034/2021"]), Some("2021-02-25"));
         // The strict key names the court, which a citation does not; the loose key does not.
-        assert!(citation_keys(
-            Some("court-ruling"),
-            &numbers(&["034/2021"]),
-            Some("2021-02-25")
-        )
-        .is_empty());
+        assert!(
+            citation_keys(Some("arret"), &numbers(&["034/2021"]), Some("2021-02-25")).is_empty()
+        );
         assert!(stored.loose_keys.iter().any(|k| loose.contains(k)));
         // A normative act of the same number and day is another family.
-        let law = citation_loose_keys(Some("law"), &numbers(&["034/2021"]), Some("2021-02-25"));
+        let law = citation_loose_keys(Some("loi"), &numbers(&["034/2021"]), Some("2021-02-25"));
         assert!(!stored.loose_keys.iter().any(|k| law.contains(k)));
     }
 
     #[test]
     fn nothing_to_match_on_gives_no_key() {
-        assert!(identify(Some("law"), &numbers(&["1"]), None)
+        assert!(identify(Some("loi"), &numbers(&["1"]), None)
             .keys
             .is_empty());
-        assert!(identify(Some("law"), &[], Some("2013-08-05"))
+        assert!(identify(Some("loi"), &[], Some("2013-08-05"))
             .keys
             .is_empty());
-        assert!(citation_keys(Some("law"), &numbers(&["1"]), Some("2013-08")).is_empty());
+        assert!(citation_keys(Some("loi"), &numbers(&["1"]), Some("2013-08")).is_empty());
         assert!(citation_keys(None, &numbers(&["1"]), Some("2013-08-05")).is_empty());
     }
 

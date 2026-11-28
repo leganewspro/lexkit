@@ -13,122 +13,122 @@ annotations = [
 type_key = "loi-constitutionnelle"
 forms = ["Loi constitutionnelle"]
 annotations = [
-  { value = "loi_constitutionnelle", work_type = "constitutional-law", family = "legislation" },
+  { value = "loi_constitutionnelle", work_type = "loi-constitutionnelle", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["acte constitutionnel"]
 annotations = [
-  { value = "acte_constitutionnel", work_type = "constitutional-act", family = "legislation" },
+  { value = "acte_constitutionnel", work_type = "acte-constitutionnel", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "loi-organique"
 forms = ["Loi organique"]
 annotations = [
-  { value = "loi_organique", work_type = "organic-law", family = "legislation" },
+  { value = "loi_organique", work_type = "loi-organique", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "loi-cadre"
 forms = ["loi-cadre", "loi cadre"]
 annotations = [
-  { value = "loi", work_type = "framework-law", family = "legislation" },
+  { value = "loi", work_type = "loi-cadre", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["loi de finances"]
 annotations = [
-  { value = "loi_de_finances", work_type = "finance-law", family = "legislation" },
+  { value = "loi_de_finances", work_type = "loi-de-finances", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["loi de finances rectificative"]
 annotations = [
-  { value = "loi_de_finances", work_type = "amending-finance-law", family = "legislation" },
+  { value = "loi_de_finances", work_type = "loi-de-finances-rectificative", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["loi de financement de la securite sociale"]
 annotations = [
-  { value = "loi", work_type = "social-security-finance-law", family = "legislation" },
+  { value = "loi", work_type = "loi", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["loi d orientation"]
 annotations = [
-  { value = "loi", work_type = "orientation-law", family = "legislation" },
+  { value = "loi", work_type = "loi-d-orientation", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["loi d habilitation"]
 annotations = [
-  { value = "loi", work_type = "enabling-law", family = "legislation" },
+  { value = "loi", work_type = "loi-d-habilitation", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["loi de ratification"]
 annotations = [
-  { value = "loi", work_type = "ratification-law", family = "legislation" },
+  { value = "loi", work_type = "loi-de-ratification", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["loi ordinaire"]
 annotations = [
-  { value = "loi", work_type = "ordinary-law", family = "legislation" },
+  { value = "loi", work_type = "loi-ordinaire", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "loi"
 forms = ["Loi"]
 annotations = [
-  { value = "loi", work_type = "law", family = "legislation" },
+  { value = "loi", work_type = "loi", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "ordonnance-loi"
 forms = ["Ordonnance-loi"]
 annotations = [
-  { value = "ordonnance_loi", work_type = "ordinance-law", family = "legislation" },
+  { value = "ordonnance_loi", work_type = "ordonnance-loi", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["ordonnance loi"]
 annotations = [
-  { value = "ordonnance_loi", work_type = "ordinance-law", family = "legislation", allows_spaced_hyphen = true },
+  { value = "ordonnance_loi", work_type = "ordonnance-loi", family = "legislation", allows_spaced_hyphen = true },
 ]
 
 [[aliases]]
 type_key = "decret-loi"
 forms = ["Décret-loi"]
 annotations = [
-  { value = "decret_loi", work_type = "decree-law", family = "legislation" },
+  { value = "decret_loi", work_type = "decret-loi", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["decret loi"]
 annotations = [
-  { value = "decret_loi", work_type = "decree-law", family = "legislation", allows_spaced_hyphen = true },
+  { value = "decret_loi", work_type = "decret-loi", family = "legislation", allows_spaced_hyphen = true },
 ]
 
 [[aliases]]
 type_key = "acte-uniforme"
 forms = ["Acte uniforme"]
 annotations = [
-  { value = "other", work_type = "uniform-act", family = "legislation" },
+  { value = "other", work_type = "acte-uniforme", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["edit provincial"]
 annotations = [
-  { value = "edit", work_type = "provincial-edict", family = "legislation" },
+  { value = "edit", work_type = "edit-provincial", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "edit"
 forms = ["Édit"]
 annotations = [
-  { value = "other", work_type = "edict", family = "legislation" },
+  { value = "other", work_type = "edit", family = "legislation" },
 ]
 
 [[aliases]]
@@ -141,261 +141,261 @@ annotations = [
 [[aliases]]
 forms = ["code de deontologie", "code de bonne conduite"]
 annotations = [
-  { value = "other", work_type = "code-of-conduct", family = "other" },
+  { value = "other", work_type = "code-de-conduite", family = "other" },
 ]
 
 [[aliases]]
 type_key = "code-de-conduite"
 forms = ["Code de conduite"]
 annotations = [
-  { value = "other", work_type = "code-of-conduct", family = "other" },
+  { value = "other", work_type = "code-de-conduite", family = "other" },
 ]
 
 [[aliases]]
 type_key = "ordonnance-presidentielle"
 forms = ["Ordonnance présidentielle"]
 annotations = [
-  { value = "ordonnance", work_type = "presidential-ordinance", family = "legislation" },
+  { value = "ordonnance", work_type = "ordonnance-presidentielle", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["ordonnance du president de la republique"]
 annotations = [
-  { value = "ordonnance", work_type = "presidential-ordinance", family = "legislation" },
+  { value = "ordonnance", work_type = "ordonnance-presidentielle", family = "legislation" },
 ]
 
 [[aliases]]
 forms = ["ordonnance d organisation judiciaire"]
 annotations = [
-  { value = "ordonnance", work_type = "ordinance", family = "legislation" },
+  { value = "ordonnance", work_type = "ordonnance", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "ordonnance-souveraine"
 forms = ["Ordonnance souveraine"]
 annotations = [
-  { value = "ordonnance", work_type = "sovereign-ordinance", family = "legislation" },
+  { value = "ordonnance", work_type = "ordonnance-souveraine", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "ordonnance"
 forms = ["Ordonnance"]
 annotations = [
-  { value = "ordonnance", work_type = "ordinance", family = "legislation" },
+  { value = "ordonnance", work_type = "ordonnance", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "decret-presidentiel"
 forms = ["Décret présidentiel"]
 annotations = [
-  { value = "decret_presidentiel", work_type = "presidential-decree", family = "administrative" },
+  { value = "decret_presidentiel", work_type = "decret-presidentiel", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["decret du president de la republique"]
 annotations = [
-  { value = "decret_presidentiel", work_type = "presidential-decree", family = "administrative" },
+  { value = "decret_presidentiel", work_type = "decret-presidentiel", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "decret-du-premier-ministre"
 forms = ["Décret du Premier ministre"]
 annotations = [
-  { value = "decret", work_type = "prime-minister-decree", family = "administrative" },
+  { value = "decret", work_type = "decret-du-premier-ministre", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["decret en conseil d etat"]
 annotations = [
-  { value = "decret", work_type = "decree-in-council-of-state", family = "administrative" },
+  { value = "decret", work_type = "decret-en-conseil-d-etat", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["decret d organisation judiciaire"]
 annotations = [
-  { value = "decret", work_type = "decree", family = "legislation" },
+  { value = "decret", work_type = "decret", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "decret-executif"
 forms = ["Décret exécutif"]
 annotations = [
-  { value = "decret", work_type = "executive-decree", family = "administrative" },
+  { value = "decret", work_type = "decret-executif", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "decret"
 forms = ["Décret"]
 annotations = [
-  { value = "decret", work_type = "decree", family = "legislation" },
+  { value = "decret", work_type = "decret", family = "legislation" },
 ]
 
 [[aliases]]
 type_key = "arrete-interministeriel"
 forms = ["Arrêté interministériel"]
 annotations = [
-  { value = "arrete_interministeriel", work_type = "interministerial-order", family = "administrative" },
+  { value = "arrete_interministeriel", work_type = "arrete-interministeriel", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["arrete interministerielle", "arrete inter-ministeriel", "arrete conjoint"]
 annotations = [
-  { value = "arrete_interministeriel", work_type = "interministerial-order", family = "administrative" },
+  { value = "arrete_interministeriel", work_type = "arrete-interministeriel", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["arrete du vice-premier ministre", "arrete du premier ministre", "arrete du ministre"]
 annotations = [
-  { value = "arrete_ministeriel", work_type = "ministerial-order", family = "administrative" },
+  { value = "arrete_ministeriel", work_type = "arrete-ministeriel", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "arrete-ministeriel"
 forms = ["Arrêté ministériel"]
 annotations = [
-  { value = "arrete_ministeriel", work_type = "ministerial-order", family = "administrative" },
+  { value = "arrete_ministeriel", work_type = "arrete-ministeriel", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["arrete ministerielle"]
 annotations = [
-  { value = "arrete_ministeriel", work_type = "ministerial-order", family = "administrative" },
+  { value = "arrete_ministeriel", work_type = "arrete-ministeriel", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "arrete-provincial"
 forms = ["Arrêté provincial"]
 annotations = [
-  { value = "arrete_provincial", work_type = "provincial-order", family = "administrative" },
+  { value = "arrete_provincial", work_type = "arrete-provincial", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["arrete provinciale", "arrete du gouverneur de province", "arrete du gouverneur"]
 annotations = [
-  { value = "arrete_provincial", work_type = "provincial-order", family = "administrative" },
+  { value = "arrete_provincial", work_type = "arrete-provincial", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "arrete-prefectoral"
 forms = ["Arrêté préfectoral"]
 annotations = [
-  { value = "arrete_prefectoral", work_type = "prefectural-order", family = "administrative" },
+  { value = "arrete_prefectoral", work_type = "arrete-prefectoral", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["arrete du prefet"]
 annotations = [
-  { value = "arrete_prefectoral", work_type = "prefectural-order", family = "administrative" },
+  { value = "arrete_prefectoral", work_type = "arrete-prefectoral", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "arrete-municipal"
 forms = ["Arrêté municipal"]
 annotations = [
-  { value = "arrete_municipal", work_type = "municipal-order", family = "administrative" },
+  { value = "arrete_municipal", work_type = "arrete-municipal", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "arrete-communal"
 forms = ["Arrêté communal"]
 annotations = [
-  { value = "arrete_municipal", work_type = "communal-order", family = "administrative" },
+  { value = "arrete_municipal", work_type = "arrete-communal", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["arrete du maire"]
 annotations = [
-  { value = "arrete_municipal", work_type = "municipal-order", family = "administrative" },
+  { value = "arrete_municipal", work_type = "arrete-municipal", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "arrete-departemental"
 forms = ["Arrêté départemental"]
 annotations = [
-  { value = "other", work_type = "departmental-order", family = "administrative" },
+  { value = "other", work_type = "arrete-departemental", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["arrete interdepartemental"]
 annotations = [
-  { value = "other", work_type = "departmental-order", family = "administrative" },
+  { value = "other", work_type = "arrete-departemental", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "decision-presidentielle"
 forms = ["Décision présidentielle"]
 annotations = [
-  { value = "decision", work_type = "presidential-decision", family = "administrative" },
+  { value = "decision", work_type = "decision-presidentielle", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "decision-ministerielle"
 forms = ["Décision ministérielle"]
 annotations = [
-  { value = "decision", work_type = "ministerial-decision", family = "administrative" },
+  { value = "decision", work_type = "decision-ministerielle", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["decision communautaire"]
 annotations = [
-  { value = "other", work_type = "community-decision", family = "administrative" },
+  { value = "other", work_type = "decision-communautaire", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["decision cadre"]
 annotations = [
-  { value = "other", work_type = "framework-decision", family = "administrative" },
+  { value = "other", work_type = "decision-cadre", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "decision"
 forms = ["Décision"]
 annotations = [
-  { value = "decision", work_type = "administrative-decision", family = "administrative" },
+  { value = "decision", work_type = "decision", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "reglement-interieur"
 forms = ["Règlement intérieur"]
 annotations = [
-  { value = "other", work_type = "internal-regulation", family = "administrative" },
+  { value = "other", work_type = "reglement-interieur", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["reglement communautaire"]
 annotations = [
-  { value = "other", work_type = "community-regulation", family = "administrative" },
+  { value = "other", work_type = "reglement-communautaire", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["reglement europeen"]
 annotations = [
-  { value = "other", work_type = "european-regulation", family = "administrative" },
+  { value = "other", work_type = "reglement", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["reglement d execution"]
 annotations = [
-  { value = "other", work_type = "implementing-regulation", family = "administrative" },
+  { value = "other", work_type = "reglement-d-execution", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "reglement"
 forms = ["Règlement"]
 annotations = [
-  { value = "other", work_type = "regulation", family = "administrative" },
+  { value = "other", work_type = "reglement", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["directive europeenne"]
 annotations = [
-  { value = "other", work_type = "european-directive", family = "administrative" },
+  { value = "other", work_type = "directive", family = "administrative" },
 ]
 
 [[aliases]]
 forms = ["directive communautaire"]
 annotations = [
-  { value = "other", work_type = "community-directive", family = "administrative" },
+  { value = "other", work_type = "directive-communautaire", family = "administrative" },
 ]
 
 [[aliases]]
@@ -414,7 +414,7 @@ annotations = [
 [[aliases]]
 forms = ["instruction generale"]
 annotations = [
-  { value = "instruction", work_type = "general-instruction", family = "administrative" },
+  { value = "instruction", work_type = "instruction-generale", family = "administrative" },
 ]
 
 [[aliases]]
@@ -428,28 +428,28 @@ annotations = [
 type_key = "note-circulaire"
 forms = ["Note circulaire"]
 annotations = [
-  { value = "circulaire", work_type = "circular-note", family = "administrative" },
+  { value = "circulaire", work_type = "note-circulaire", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "circulaire-ministerielle"
 forms = ["Circulaire ministérielle"]
 annotations = [
-  { value = "circulaire", work_type = "ministerial-circular", family = "administrative" },
+  { value = "circulaire", work_type = "circulaire-ministerielle", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "circulaire-interministerielle"
 forms = ["Circulaire interministérielle"]
 annotations = [
-  { value = "circulaire", work_type = "interministerial-circular", family = "administrative" },
+  { value = "circulaire", work_type = "circulaire-interministerielle", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "circulaire"
 forms = ["Circulaire"]
 annotations = [
-  { value = "circulaire", work_type = "circular", family = "administrative" },
+  { value = "circulaire", work_type = "circulaire", family = "administrative" },
 ]
 
 [[aliases]]
@@ -484,21 +484,21 @@ annotations = [
 type_key = "lettre"
 forms = ["Lettre"]
 annotations = [
-  { value = "other", work_type = "letter", family = "administrative" },
+  { value = "other", work_type = "lettre", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "ordre-de-service"
 forms = ["Ordre de service"]
 annotations = [
-  { value = "other", work_type = "service-order", family = "administrative" },
+  { value = "other", work_type = "ordre-de-service", family = "administrative" },
 ]
 
 [[aliases]]
 type_key = "formulaire"
 forms = ["Formulaire"]
 annotations = [
-  { value = "other", work_type = "form", family = "administrative" },
+  { value = "other", work_type = "formulaire", family = "administrative" },
 ]
 
 [[aliases]]
@@ -517,7 +517,7 @@ annotations = [
 [[aliases]]
 forms = ["avis au public"]
 annotations = [
-  { value = "other", work_type = "notice", family = "administrative" },
+  { value = "other", work_type = "avis", family = "administrative" },
 ]
 
 [[aliases]]
@@ -530,126 +530,126 @@ annotations = [
 [[aliases]]
 forms = ["arret de la cour constitutionnelle"]
 annotations = [
-  { value = "arret", work_type = "constitutional-court-ruling", family = "judicial" },
-  { value = "arret", work_type = "constitutional-court-ruling", family = "judicial", mode = "judicial" },
+  { value = "arret", work_type = "arret-de-la-cour-constitutionnelle", family = "judicial" },
+  { value = "arret", work_type = "arret-de-la-cour-constitutionnelle", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["arret de la cour de cassation"]
 annotations = [
-  { value = "arret", work_type = "supreme-court-ruling", family = "judicial" },
-  { value = "arret", work_type = "supreme-court-ruling", family = "judicial", mode = "judicial" },
+  { value = "arret", work_type = "arret-de-la-cour-de-cassation", family = "judicial" },
+  { value = "arret", work_type = "arret-de-la-cour-de-cassation", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["arret du conseil d etat"]
 annotations = [
-  { value = "arret", work_type = "council-of-state-ruling", family = "judicial" },
-  { value = "arret", work_type = "council-of-state-ruling", family = "judicial", mode = "judicial" },
+  { value = "arret", work_type = "arret-du-conseil-d-etat", family = "judicial" },
+  { value = "arret", work_type = "arret-du-conseil-d-etat", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["arret de la cour d appel"]
 annotations = [
-  { value = "arret", work_type = "appeals-court-ruling", family = "judicial" },
-  { value = "arret", work_type = "appeals-court-ruling", family = "judicial", mode = "judicial" },
+  { value = "arret", work_type = "arret-de-la-cour-d-appel", family = "judicial" },
+  { value = "arret", work_type = "arret-de-la-cour-d-appel", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "arret"
 forms = ["Arrêt"]
 annotations = [
-  { value = "arret", work_type = "court-ruling", family = "judicial" },
-  { value = "arret", work_type = "court-ruling", family = "judicial", mode = "judicial" },
+  { value = "arret", work_type = "arret", family = "judicial" },
+  { value = "arret", work_type = "arret", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["jugement du tribunal"]
 annotations = [
-  { value = "jugement", work_type = "court-judgment", family = "judicial" },
-  { value = "jugement", work_type = "judgment", family = "judicial", mode = "judicial" },
+  { value = "jugement", work_type = "jugement-du-tribunal", family = "judicial" },
+  { value = "jugement", work_type = "jugement", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "jugement"
 forms = ["Jugement"]
 annotations = [
-  { value = "jugement", work_type = "judgment", family = "judicial" },
-  { value = "jugement", work_type = "judgment", family = "judicial", mode = "judicial" },
+  { value = "jugement", work_type = "jugement", family = "judicial" },
+  { value = "jugement", work_type = "jugement", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "ordonnance-de-refere"
 forms = ["Ordonnance de référé"]
 annotations = [
-  { value = "ordonnance", work_type = "summary-order", family = "judicial" },
-  { value = "other", work_type = "summary-order", family = "judicial", mode = "judicial" },
+  { value = "ordonnance", work_type = "ordonnance-de-refere", family = "judicial" },
+  { value = "other", work_type = "ordonnance-de-refere", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["ordonnance du juge"]
 annotations = [
-  { value = "ordonnance", work_type = "judge-ordinance", family = "judicial" },
+  { value = "ordonnance", work_type = "ordonnance-du-juge", family = "judicial" },
 ]
 
 [[aliases]]
 forms = ["decision du conseil constitutionnel"]
 annotations = [
-  { value = "decision", work_type = "constitutional-council-decision", family = "judicial" },
-  { value = "decision", work_type = "constitutional-decision", family = "judicial", mode = "judicial" },
+  { value = "decision", work_type = "decision-du-conseil-constitutionnel", family = "judicial" },
+  { value = "decision", work_type = "decision-judiciaire", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "protocole-d-accord"
 forms = ["Protocole d’accord"]
 annotations = [
-  { value = "protocole_accord", work_type = "agreement", family = "agreement" },
+  { value = "protocole_accord", work_type = "protocole-d-accord", family = "agreement" },
 ]
 
 [[aliases]]
 type_key = "protocole-additionnel"
 forms = ["Protocole additionnel"]
 annotations = [
-  { value = "other", work_type = "additional-protocol", family = "agreement" },
+  { value = "other", work_type = "protocole-additionnel", family = "agreement" },
 ]
 
 [[aliases]]
 type_key = "protocole"
 forms = ["Protocole"]
 annotations = [
-  { value = "other", work_type = "protocol", family = "agreement" },
+  { value = "other", work_type = "protocole", family = "agreement" },
 ]
 
 [[aliases]]
 forms = ["accord cadre"]
 annotations = [
-  { value = "accord", work_type = "framework-agreement", family = "agreement" },
+  { value = "accord", work_type = "accord-cadre", family = "agreement" },
 ]
 
 [[aliases]]
 forms = ["accord de cooperation"]
 annotations = [
-  { value = "accord", work_type = "cooperation-agreement", family = "agreement" },
+  { value = "accord", work_type = "accord-de-cooperation", family = "agreement" },
 ]
 
 [[aliases]]
 type_key = "accord"
 forms = ["Accord"]
 annotations = [
-  { value = "accord", work_type = "international-agreement", family = "agreement" },
+  { value = "accord", work_type = "accord", family = "agreement" },
 ]
 
 [[aliases]]
 type_key = "convention-collective"
 forms = ["Convention collective"]
 annotations = [
-  { value = "convention", work_type = "collective-agreement", family = "agreement" },
+  { value = "convention", work_type = "convention-collective", family = "agreement" },
 ]
 
 [[aliases]]
 forms = ["convention cadre"]
 annotations = [
-  { value = "convention", work_type = "framework-convention", family = "agreement" },
+  { value = "convention", work_type = "convention-cadre", family = "agreement" },
 ]
 
 [[aliases]]
@@ -662,28 +662,28 @@ annotations = [
 [[aliases]]
 forms = ["traite international"]
 annotations = [
-  { value = "other", work_type = "international-treaty", family = "agreement" },
+  { value = "other", work_type = "traite", family = "agreement" },
 ]
 
 [[aliases]]
 type_key = "traite"
 forms = ["Traité"]
 annotations = [
-  { value = "other", work_type = "treaty", family = "agreement" },
+  { value = "other", work_type = "traite", family = "agreement" },
 ]
 
 [[aliases]]
 type_key = "contrat"
 forms = ["Contrat"]
 annotations = [
-  { value = "contrat", work_type = "contract", family = "agreement" },
+  { value = "contrat", work_type = "contrat", family = "agreement" },
 ]
 
 [[aliases]]
 type_key = "avenant"
 forms = ["Avenant"]
 annotations = [
-  { value = "avenant", work_type = "amendment-agreement", family = "agreement" },
+  { value = "avenant", work_type = "avenant", family = "agreement" },
 ]
 
 [[aliases]]
@@ -697,14 +697,14 @@ annotations = [
 type_key = "charte"
 forms = ["Charte"]
 annotations = [
-  { value = "other", work_type = "charter", family = "other" },
+  { value = "other", work_type = "charte", family = "other" },
 ]
 
 [[aliases]]
 type_key = "statuts"
 forms = ["Statuts"]
 annotations = [
-  { value = "other", work_type = "statutes", family = "other" },
+  { value = "other", work_type = "statuts", family = "other" },
 ]
 
 [[aliases]]
@@ -718,7 +718,7 @@ annotations = [
 type_key = "pacte"
 forms = ["Pacte"]
 annotations = [
-  { value = "other", work_type = "covenant", family = "agreement" },
+  { value = "other", work_type = "pacte", family = "agreement" },
 ]
 
 [[aliases]]
@@ -732,7 +732,7 @@ annotations = [
 type_key = "recommandation"
 forms = ["Recommandation"]
 annotations = [
-  { value = "other", work_type = "recommendation", family = "other" },
+  { value = "other", work_type = "recommandation", family = "other" },
 ]
 
 [[aliases]]
@@ -745,72 +745,72 @@ annotations = [
 [[aliases]]
 forms = ["conseil des ministres"]
 annotations = [
-  { value = "other", work_type = "council-of-ministers-report", family = "other" },
+  { value = "other", work_type = "compte-rendu-du-conseil-des-ministres", family = "other" },
 ]
 
 [[aliases]]
 type_key = "arrete"
 forms = ["Arrêté"]
 annotations = [
-  { value = "other", work_type = "order", family = "administrative", mode = "bare_order" },
+  { value = "other", work_type = "arrete", family = "administrative", mode = "bare_order" },
 ]
 
 [[aliases]]
 forms = ["a.i.m.", "a.i.m"]
 annotations = [
-  { value = "arrete_interministeriel", work_type = "interministerial-order", family = "administrative", mode = "abbreviation" },
+  { value = "arrete_interministeriel", work_type = "arrete-interministeriel", family = "administrative", mode = "abbreviation" },
 ]
 
 [[aliases]]
 type_key = "arrete-ministeriel"
 forms = ["A.M."]
 annotations = [
-  { value = "arrete_ministeriel", work_type = "ministerial-order", family = "administrative", mode = "abbreviation" },
+  { value = "arrete_ministeriel", work_type = "arrete-ministeriel", family = "administrative", mode = "abbreviation" },
 ]
 
 [[aliases]]
 forms = ["decision constitutionnelle"]
 annotations = [
-  { value = "decision", work_type = "constitutional-decision", family = "judicial", mode = "judicial" },
+  { value = "decision", work_type = "decision-judiciaire", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["ordonnance de mise en etat", "ordonnance d injonction", "ordonnance d homologation"]
 annotations = [
-  { value = "other", work_type = "court-order", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "ordonnance-juridictionnelle", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "ordonnance-juridictionnelle"
 forms = ["Ordonnance"]
 annotations = [
-  { value = "other", work_type = "court-order", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "ordonnance-juridictionnelle", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "decision-judiciaire"
 forms = ["Décision"]
 annotations = [
-  { value = "decision", work_type = "judicial-decision", family = "judicial", mode = "judicial" },
+  { value = "decision", work_type = "decision-judiciaire", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "sentence-arbitrale"
 forms = ["Sentence arbitrale"]
 annotations = [
-  { value = "other", work_type = "arbitration-award", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "sentence-arbitrale", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["sentence"]
 annotations = [
-  { value = "other", work_type = "arbitration-award", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "sentence-arbitrale", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["demande d avis", "avis du conseil d etat", "avis de la cour de cassation"]
 annotations = [
-  { value = "avis", work_type = "advisory-opinion", family = "judicial", mode = "judicial" },
+  { value = "avis", work_type = "avis-consultatif", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
@@ -818,14 +818,14 @@ type_key = "avis"
 context = "judiciaire"
 forms = ["Avis"]
 annotations = [
-  { value = "avis", work_type = "advisory-opinion", family = "judicial", mode = "judicial" },
+  { value = "avis", work_type = "avis-consultatif", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "exploit"
 forms = ["acte de signification", "acte d huissier", "exploit d huissier"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
@@ -833,14 +833,14 @@ type_key = "exploit"
 requires_reference = true
 forms = ["exploit"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "exploit"
 forms = ["acte de notification"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
@@ -848,40 +848,40 @@ type_key = "exploit"
 requires_reference = true
 forms = ["signification"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["publication de l extrait"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "commandement"
 forms = ["iteratif commandement"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 forms = ["extrait de jugement", "extrait d arret", "extrait"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "assignation"
 forms = ["assignation en justice", "assignation"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "citation"
 forms = ["citation directe"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
@@ -889,28 +889,28 @@ type_key = "citation"
 requires_reference = true
 forms = ["citation"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "sommation"
 forms = ["sommation de payer", "sommation interpellative", "sommation"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "commandement"
 forms = ["commandement de payer", "commandement"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "proces-verbal"
 forms = ["proces verbal de saisie", "proces verbal", "pv de saisie"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
@@ -918,14 +918,14 @@ type_key = "proces-verbal"
 requires_reference = true
 forms = ["pv"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "requete"
 forms = ["requete aux fins d ordonnance", "requete"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
@@ -933,14 +933,14 @@ type_key = "exploit"
 requires_reference = true
 forms = ["notification"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]
 type_key = "mise-en-demeure"
 forms = ["mise en demeure"]
 annotations = [
-  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+  { value = "other", work_type = "acte-de-procedure", family = "judicial", mode = "judicial" },
 ]
 
 [[aliases]]

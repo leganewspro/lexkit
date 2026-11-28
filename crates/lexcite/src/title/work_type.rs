@@ -16,7 +16,7 @@ use crate::reading::reference::case_number_after_qualifier;
 use crate::record::{Act, Mention};
 use crate::text::Text;
 
-const PROCEDURAL_ACT: &str = "procedural-act";
+const PROCEDURAL_ACT: &str = "acte-de-procedure";
 
 pub(crate) fn filed_work_type(
     t: &Text,

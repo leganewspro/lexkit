@@ -99,7 +99,7 @@ pub(crate) struct ProcedureEntry {
     pub(crate) key: String,
     pub(crate) label: String,
     pub(crate) codes: Vec<String>,
-    /// The Work Type key that schema 3 output emits for this procedure.
+    /// The Work Type key that the output emits for this procedure.
     pub(crate) work_type: String,
     pub(crate) jurisdiction: Option<String>,
 }

@@ -133,7 +133,7 @@ mod tests {
         assert_eq!(c[1].date.as_deref(), Some("2017-02-08"));
         assert!(c[1]
             .keys
-            .contains(&"legislation|law|17/001|2017-02-08|CD".to_string()));
+            .contains(&"legislation|loi|17/001|2017-02-08|CD".to_string()));
         let r = c[1].relation.as_ref().unwrap();
         assert_eq!(
             (r.relation_type, r.direction),
@@ -154,9 +154,9 @@ mod tests {
             assert_eq!(citations.len(), 1, "{spelling}");
             let citation = &citations[0];
             let expected_type = if spelling.starts_with("Décret") {
-                "decree-law"
+                "decret-loi"
             } else {
-                "ordinance-law"
+                "ordonnance-loi"
             };
             assert_eq!(citation.work_type, Some(expected_type), "{spelling}");
             assert!(citation.raw.starts_with(spelling), "{spelling}");
@@ -175,7 +175,7 @@ mod tests {
             (r.relation_type, r.direction),
             ("repeals", Direction::Incoming)
         );
-        assert_eq!(c[0].work_type, Some("ministerial-order"));
+        assert_eq!(c[0].work_type, Some("arrete-ministeriel"));
     }
 
     #[test]

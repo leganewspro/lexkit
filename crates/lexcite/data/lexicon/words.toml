@@ -184,7 +184,7 @@ making = [
 # du formulaire unique », « institution de la déclaration et du paiement »).
 # After an operator, such a word names an act only with a number or a date.
 common_noun_types = [
-  "declaration", "form",
+  "declaration", "formulaire",
 ]
 
 # Words that narrow an effect to a part of a text (« les articles 3 et 4 »).

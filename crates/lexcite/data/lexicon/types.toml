@@ -445,8 +445,7 @@ parent = "ordonnance-juridictionnelle"
 key = "avis-consultatif"
 label = "Avis consultatif"
 definition = "Forme désignée par « Avis consultatif »."
-category = "normatif"
-parent = "avis"
+category = "judiciaire"
 
 # Formes ajoutées : actes parlementaires, belges, suisses, communautaires,
 # fonciers, juridictionnels et de procédure.
@@ -822,3 +821,224 @@ label = "Mandat d’arrêt"
 definition = "Ordre d’arrêter une personne et de la conduire devant l’autorité judiciaire."
 category = "judiciaire"
 parent = "acte-de-procedure"
+
+# Types de la plateforme que le catalogue ne nommait pas encore : décisions par juridiction,
+# rôles, lois de finances, actes cadres et actes communautaires.
+
+[[types]]
+key = "reglement-communautaire"
+label = "Règlement communautaire"
+definition = "Règlement d’une organisation d’intégration régionale."
+category = "normatif"
+
+[[types]]
+key = "decision-communautaire"
+label = "Décision communautaire"
+definition = "Décision d’une organisation d’intégration régionale."
+category = "normatif"
+
+[[types]]
+key = "compte-rendu-du-conseil-des-ministres"
+label = "Compte rendu du Conseil des ministres"
+definition = "Compte rendu des décisions d’une réunion du Conseil des ministres."
+category = "normatif"
+parent = "compte-rendu"
+
+[[types]]
+key = "role-constitutionnel"
+label = "Rôle Constitutionnel"
+definition = "Décision rendue sur une affaire inscrite au rôle constitutionnel."
+category = "judiciaire"
+
+[[types]]
+key = "role-civil"
+label = "Rôle Civil"
+definition = "Décision rendue sur une affaire inscrite au rôle civil."
+category = "judiciaire"
+
+[[types]]
+key = "role-penal"
+label = "Rôle Pénal"
+definition = "Décision rendue sur une affaire inscrite au rôle pénal."
+category = "judiciaire"
+
+[[types]]
+key = "role-des-conflits-d-attribution"
+label = "Rôle des Conflits d’Attribution"
+definition = "Décision rendue sur une affaire inscrite au rôle des conflits d’attribution."
+category = "judiciaire"
+
+[[types]]
+key = "role-du-contentieux-referendaire"
+label = "Rôle du Contentieux Référendaire"
+definition = "Décision rendue sur une affaire inscrite au rôle du contentieux référendaire."
+category = "judiciaire"
+
+[[types]]
+key = "role-des-ordonnances-en-refere"
+label = "Rôle des Ordonnances en Référé"
+definition = "Décision rendue sur une affaire inscrite au rôle des ordonnances en référé."
+category = "judiciaire"
+
+[[types]]
+key = "role-des-ordonnances-en-refere-en-appel"
+label = "Rôle des Ordonnances en Référé en Appel"
+definition = "Décision rendue sur une affaire inscrite au rôle des ordonnances en référé en appel."
+category = "judiciaire"
+
+[[types]]
+key = "role-en-revision"
+label = "Rôle en Révision"
+definition = "Décision rendue sur une affaire inscrite au rôle en révision."
+category = "judiciaire"
+
+[[types]]
+key = "role-d-interpretation-des-textes"
+label = "Rôle d’Interprétation des Textes"
+definition = "Décision rendue sur une affaire inscrite au rôle d’interprétation des textes."
+category = "judiciaire"
+
+[[types]]
+key = "recours-en-annulation"
+label = "Recours en Annulation"
+definition = "Recours qui demande l’annulation d’un acte, inscrit au rôle d’une juridiction."
+category = "judiciaire"
+
+[[types]]
+key = "role-administratif"
+label = "Rôle Administratif"
+definition = "Décision rendue sur une affaire inscrite au rôle administratif."
+category = "judiciaire"
+
+[[types]]
+key = "acte-constitutionnel"
+label = "Acte constitutionnel"
+definition = "Acte de valeur constitutionnelle qui organise les pouvoirs publics, notamment pendant une transition."
+category = "normatif"
+parent = "constitution"
+
+[[types]]
+key = "loi-de-finances"
+label = "Loi de finances"
+definition = "Loi qui détermine les ressources et les charges de l’État pour un exercice."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "loi-de-finances-rectificative"
+label = "Loi de finances rectificative"
+definition = "Loi de finances qui modifie la loi de finances de l’exercice en cours."
+category = "normatif"
+parent = "loi-de-finances"
+
+[[types]]
+key = "loi-d-orientation"
+label = "Loi d’orientation"
+definition = "Loi qui fixe les objectifs et les orientations d’une politique publique."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "loi-de-ratification"
+label = "Loi de ratification"
+definition = "Loi qui autorise la ratification d’un traité ou ratifie une ordonnance."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "edit-provincial"
+label = "Édit provincial"
+definition = "Édit adopté par une assemblée provinciale."
+category = "normatif"
+parent = "edit"
+
+[[types]]
+key = "decision-cadre"
+label = "Décision-cadre"
+definition = "Décision qui fixe le cadre de décisions ultérieures."
+category = "normatif"
+parent = "decision"
+
+[[types]]
+key = "directive-communautaire"
+label = "Directive communautaire"
+definition = "Directive d’une organisation d’intégration régionale."
+category = "normatif"
+parent = "directive"
+
+[[types]]
+key = "instruction-generale"
+label = "Instruction générale"
+definition = "Instruction qui s’applique à l’ensemble d’un service ou d’une matière."
+category = "normatif"
+parent = "instruction"
+
+[[types]]
+key = "arret-de-la-cour-constitutionnelle"
+label = "Arrêt de la Cour constitutionnelle"
+definition = "Arrêt rendu par la Cour constitutionnelle."
+category = "judiciaire"
+parent = "arret"
+
+[[types]]
+key = "arret-de-la-cour-de-cassation"
+label = "Arrêt de la Cour de cassation"
+definition = "Arrêt rendu par la Cour de cassation."
+category = "judiciaire"
+parent = "arret"
+
+[[types]]
+key = "arret-du-conseil-d-etat"
+label = "Arrêt du Conseil d’État"
+definition = "Arrêt rendu par le Conseil d’État."
+category = "judiciaire"
+parent = "arret"
+
+[[types]]
+key = "arret-de-la-cour-d-appel"
+label = "Arrêt de la Cour d’appel"
+definition = "Arrêt rendu par une cour d’appel."
+category = "judiciaire"
+parent = "arret"
+
+[[types]]
+key = "jugement-du-tribunal"
+label = "Jugement du tribunal"
+definition = "Jugement rendu par un tribunal."
+category = "judiciaire"
+parent = "jugement"
+
+[[types]]
+key = "ordonnance-du-juge"
+label = "Ordonnance du juge"
+definition = "Ordonnance rendue par un juge."
+category = "judiciaire"
+parent = "ordonnance-juridictionnelle"
+
+[[types]]
+key = "decision-du-conseil-constitutionnel"
+label = "Décision du Conseil constitutionnel"
+definition = "Décision rendue par le Conseil constitutionnel."
+category = "judiciaire"
+parent = "decision-judiciaire"
+
+[[types]]
+key = "accord-cadre"
+label = "Accord-cadre"
+definition = "Accord qui fixe le cadre de futurs accords d’application."
+category = "normatif"
+parent = "accord"
+
+[[types]]
+key = "accord-de-cooperation"
+label = "Accord de coopération"
+definition = "Accord par lequel des parties organisent leur coopération."
+category = "normatif"
+parent = "accord"
+
+[[types]]
+key = "convention-cadre"
+label = "Convention-cadre"
+definition = "Convention qui fixe les principes que d’autres conventions mettent en œuvre."
+category = "normatif"
+parent = "convention"

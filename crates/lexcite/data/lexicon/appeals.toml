@@ -3,5 +3,5 @@
 key = "recours-en-annulation"
 label = "Recours en annulation"
 codes = ["RA"]
-work_type = "annulment-appeal"
+work_type = "recours-en-annulation"
 jurisdiction = "conseil-d-etat"

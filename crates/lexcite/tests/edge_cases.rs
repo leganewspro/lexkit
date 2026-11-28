@@ -522,7 +522,7 @@ fn corpus_shapes_found_in_the_platform_works() {
     assert_eq!(raws(&r, 0), vec!["23/054"]);
 
     let r = parse("Edit n°007/AP/EQ/2022 du 28 novembre 2022 portant création d'un fonds");
-    assert_eq!(normalize(&r).work_type, Some("edict"));
+    assert_eq!(normalize(&r).work_type, Some("edit"));
 
     let r = parse_title(
         "Antoine YALANZELE D’ANGOUALI C/ Union Gabonaise de Banque (UGB) Arrêt N° 332/2020 du 22 octobre 2020",
@@ -575,37 +575,37 @@ fn the_longest_kind_phrase_wins() {
         (
             "Loi de finances rectificative n° 24/001 du 3 mars 2024 pour l'exercice 2024",
             "loi_de_finances",
-            "amending-finance-law",
+            "loi-de-finances-rectificative",
             Family::Legislation,
         ),
         (
             "Loi de finances n° 23/055 du 27 décembre 2023 pour l'exercice 2024",
             "loi_de_finances",
-            "finance-law",
+            "loi-de-finances",
             Family::Legislation,
         ),
         (
             "Loi constitutionnelle n° 11/002 du 20 janvier 2011 portant révision",
             "loi_constitutionnelle",
-            "constitutional-law",
+            "loi-constitutionnelle",
             Family::Legislation,
         ),
         (
             "Édit provincial n° 001/2023 du 3 mars 2023 portant budget",
             "edit",
-            "provincial-edict",
+            "edit-provincial",
             Family::Legislation,
         ),
         (
             "Arrêté municipal n° 12/2024 du 3 mars 2024 portant voirie",
             "arrete_municipal",
-            "municipal-order",
+            "arrete-municipal",
             Family::Administrative,
         ),
         (
             "Décret présidentiel n° 24/07 du 3 mars 2024 portant nomination",
             "decret_presidentiel",
-            "presidential-decree",
+            "decret-presidentiel",
             Family::Administrative,
         ),
     ] {
@@ -622,7 +622,7 @@ fn the_longest_kind_phrase_wins() {
     }
     let r = parse("Ordonnance de référé n° 12/2024 du 3 mars 2024");
     assert_eq!(r.family, Family::Judicial);
-    assert_eq!(normalize(&r).work_type, Some("summary-order"));
+    assert_eq!(normalize(&r).work_type, Some("ordonnance-de-refere"));
 }
 
 #[test]
@@ -724,7 +724,7 @@ mod citation_rules {
         assert_eq!(c.len(), 1);
         assert_eq!(
             (c[0].work_type, c[0].date.as_deref()),
-            (Some("protocol"), Some("2003-07-11"))
+            (Some("protocole"), Some("2003-07-11"))
         );
         // The attached act's own date is skipped when a later one dates the protocol.
         let c = scan("Vu le Protocole additionnel aux Conventions de Genève du 12 août 1949 relatif à la protection des victimes des conflits armés non internationaux du 8 juin 1977 ;", Statement::Text);
@@ -841,7 +841,7 @@ fn procedural_notices_and_rolls_followed_by_a_description() {
         )
     };
     let r = case_law("Requête abréviative de délai");
-    assert_eq!(normalize(&r).work_type, Some("procedural-act"));
+    assert_eq!(normalize(&r).work_type, Some("acte-de-procedure"));
     assert!(!r.has_flag(Flag::Unparseable));
 
     // « du » opens no date here: the roll stays the case number.
@@ -855,7 +855,7 @@ fn procedural_notices_and_rolls_followed_by_a_description() {
     }
 
     let r = case_law("Ordonnance de référé n° 12/2024 du 3 mars 2024");
-    assert_eq!(normalize(&r).work_type, Some("summary-order"));
+    assert_eq!(normalize(&r).work_type, Some("ordonnance-de-refere"));
     assert_eq!(r.acts[0].document_type.value, Some("other"));
 }
 
@@ -915,28 +915,28 @@ fn filed(title: &str, case_law: bool) -> Option<&'static str> {
 fn a_decision_that_opens_with_a_roll_is_filed_on_that_roll() {
     assert_eq!(
         filed("Arrêt R.Const. 1563 du 12 mars 2021 - X", true),
-        Some("constitutional-roll")
+        Some("role-constitutionnel")
     );
     assert_eq!(
         filed(
             "Rôle Pénal 2695- M. B C/ M.P & Mme A. HA -ARRET du 13 septembre 2017",
             true
         ),
-        Some("criminal-roll")
+        Some("role-penal")
     );
     assert_eq!(
         filed(
             "Ordonnance en référé suspension Rôle des Ordonnances en Référé 376 du 11 février 2022 – M",
             true
         ),
-        Some("summary-orders-roll")
+        Some("role-des-ordonnances-en-refere")
     );
     assert_eq!(
         filed(
             "Rôle Constitutionnel 878 - Requête en appréciation de la conformité à la Constitution",
             true
         ),
-        Some("constitutional-roll")
+        Some("role-constitutionnel")
     );
 }
 
@@ -948,18 +948,18 @@ fn a_roll_further_on_or_a_notice_on_a_roll_is_not_filed_on_it() {
             "CSJ : X C/ MINISTERE PUBLIC -Arrêt RP.1695 du 27 février 1996",
             true
         ),
-        Some("court-ruling")
+        Some("arret")
     );
     assert_eq!(
         filed("Rôle Administratif 319/95 – Acte de Notification", true),
-        Some("procedural-act")
+        Some("acte-de-procedure")
     );
     assert_eq!(
         filed(
             "Rôle Civil 2770 – Signification de requête de pourvoi en cassation",
             true
         ),
-        Some("procedural-act")
+        Some("acte-de-procedure")
     );
 }
 
@@ -970,28 +970,28 @@ fn platform_work_types_lexcite_did_not_read_before() {
             "Ordre de service n° DG/007/2012 du 27 avril 2012 - Réduction",
             false
         ),
-        Some("service-order")
+        Some("ordre-de-service")
     );
     assert_eq!(
         filed(
             "Pacte international relatif aux droits civils et politiques du 16 décembre 1966",
             false
         ),
-        Some("covenant")
+        Some("pacte")
     );
     assert_eq!(
         filed(
             "Code de bonne conduite des partis politiques du 2 août 2011",
             false
         ),
-        Some("code-of-conduct")
+        Some("code-de-conduite")
     );
     assert_eq!(
         filed(
             "Formulaire - Déclaration de mouvement du travailleur",
             false
         ),
-        Some("form")
+        Some("formulaire")
     );
 }
 
@@ -1135,7 +1135,7 @@ fn a_constitutional_roll_written_cont_or_const_is_rconst() {
             n.canonical_title, "RCONST 2320 - Exception d'inconstitutionnalité",
             "{title}"
         );
-        assert_eq!(n.work_type, Some("constitutional-roll"), "{title}");
+        assert_eq!(n.work_type, Some("role-constitutionnel"), "{title}");
     }
 }
 
@@ -1155,17 +1155,17 @@ fn an_order_with_qualifiers_before_its_roll_has_that_case_number() {
         (
             "Ordonnance en référé-liberté Rôle des Ordonnances en Référé 018 du 19 mai 2022 : X",
             "ROR018",
-            "summary-orders-roll",
+            "role-des-ordonnances-en-refere",
         ),
         (
             "Ordonnance en référé-liberté en appel RORA 037 du 7 juin 2022 : X",
             "RORA037",
-            "summary-orders-appeal-roll",
+            "role-des-ordonnances-en-refere-en-appel",
         ),
         (
             "Ordonnance en référé suspension : ROR 407/422 du 2 juin 2022 : X",
             "ROR407/422",
-            "summary-orders-roll",
+            "role-des-ordonnances-en-refere",
         ),
     ] {
         let n = case_law(title);

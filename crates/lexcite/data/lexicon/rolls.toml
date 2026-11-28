@@ -4,59 +4,59 @@
 key = "role-constitutionnel"
 label = "Rôle constitutionnel"
 codes = ["RCONST"]
-work_type = "constitutional-roll"
+work_type = "role-constitutionnel"
 
 [[vocabulary.rolls]]
 key = "role-civil"
 label = "Rôle civil"
 codes = ["RC"]
-work_type = "civil-roll"
+work_type = "role-civil"
 
 [[vocabulary.rolls]]
 key = "role-penal"
 label = "Rôle pénal"
 codes = ["RP"]
-work_type = "criminal-roll"
+work_type = "role-penal"
 
 [[vocabulary.rolls]]
 key = "role-du-contentieux-referendaire"
 label = "Rôle du contentieux référendaire"
 codes = ["RCR"]
-work_type = "referendum-litigation-roll"
+work_type = "role-du-contentieux-referendaire"
 
 [[vocabulary.rolls]]
 key = "role-des-ordonnances-en-refere"
 label = "Rôle des ordonnances en référé"
 codes = ["ROR"]
-work_type = "summary-orders-roll"
+work_type = "role-des-ordonnances-en-refere"
 
 [[vocabulary.rolls]]
 key = "role-des-ordonnances-en-refere-en-appel"
 label = "Rôle des ordonnances en référé en appel"
 codes = ["RORA"]
-work_type = "summary-orders-appeal-roll"
+work_type = "role-des-ordonnances-en-refere-en-appel"
 
 [[vocabulary.rolls]]
 key = "role-en-revision"
 label = "Rôle en révision"
 codes = ["RR", "RREV"]
-work_type = "review-roll"
+work_type = "role-en-revision"
 
 [[vocabulary.rolls]]
 key = "role-d-interpretation-des-textes"
 label = "Rôle d’interprétation des textes"
 codes = ["RITE"]
-work_type = "interpretation-roll"
+work_type = "role-d-interpretation-des-textes"
 
 [[vocabulary.rolls]]
 key = "role-administratif"
 label = "Rôle administratif"
 codes = ["RA"]
-work_type = "administrative-roll"
+work_type = "role-administratif"
 
 [[vocabulary.rolls]]
 key = "role-des-conflits-d-attribution"
 label = "Rôle des conflits d’attribution"
 codes = ["RCA"]
-work_type = "attribution-conflicts-roll"
+work_type = "role-des-conflits-d-attribution"
 jurisdiction = "cour-constitutionnelle"

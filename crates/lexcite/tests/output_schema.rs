@@ -61,7 +61,7 @@ fn normalize_lines_follow_their_schema() {
         .map(|(i, t)| format!("{}\n", serde_json::json!({"id": i.to_string(), "title": t})))
         .collect();
     assert_valid(
-        &schema("normalize.v3.schema.json"),
+        &schema("normalize.v4.schema.json"),
         &run(&["normalize", "--format", "jsonl"], &input),
     );
 }
@@ -71,21 +71,21 @@ fn cite_lines_follow_their_schema() {
     let text = "Vu la loi n° 16-009 du 15 juillet 2016 ; abroge l'article 3 de la loi n° 11/002 du 20 janvier 2011, modifiée par le décret n° 13/056 du 21 octobre 2013.";
     let input = format!("{}\n", serde_json::json!({"id": "0", "text": text}));
     let lines = run(&["cite", "--format", "jsonl"], &input);
-    assert_valid(&schema("cite.v3.schema.json"), &lines);
+    assert_valid(&schema("cite.v4.schema.json"), &lines);
     assert!(lines[0]["citations"].as_array().unwrap().len() >= 3);
 }
 
 #[test]
 fn identify_lines_follow_their_schema() {
     let input = concat!(
-        r#"{"id":"1","work_type":"law","numbers":["11-002"],"date":"2011-01-20"}"#,
+        r#"{"id":"1","work_type":"loi","numbers":["11-002"],"date":"2011-01-20"}"#,
         "\n",
         r#"{"id":"2","work_type":null,"numbers":["7"],"date":"2011-01-20"}"#,
         "\n",
-        r#"{"id":"3","work_type":"law","numbers":[],"date":null}"#,
+        r#"{"id":"3","work_type":"loi","numbers":[],"date":null}"#,
     );
     assert_valid(
-        &schema("identify.v3.schema.json"),
+        &schema("identify.v4.schema.json"),
         &run(&["identify"], input),
     );
 }

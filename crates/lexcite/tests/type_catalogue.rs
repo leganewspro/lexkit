@@ -89,8 +89,12 @@ fn context_selects_a_reading_and_the_catalogue_supplies_ancestry() {
         ["protocole"]
     );
     assert!(lexicon.ancestors("loi").unwrap().is_empty());
-    assert!(lexicon.ancestors("loi-de-finances").is_none());
-    assert!(lexicon.ancestors("loi-de-finances-rectificative").is_none());
+    // Finance laws are Work Types of the catalogue, but a title still reads « Loi ».
+    assert_eq!(lexicon.ancestors("loi-de-finances").unwrap(), ["loi"]);
+    assert_eq!(
+        lexicon.ancestors("loi-de-finances-rectificative").unwrap(),
+        ["loi-de-finances", "loi"]
+    );
     assert_eq!(lexicon.ancestors("arrete-ministeriel").unwrap(), ["arrete"]);
     assert!(lexicon.ancestors("ordonnance-loi").unwrap().is_empty());
 }

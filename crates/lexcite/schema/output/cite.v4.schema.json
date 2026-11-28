@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/lexcite/output/cite.v3.schema.json",
-  "title": "A line of `lexcite cite`, output schema 3",
+  "$id": "https://example.org/lexcite/output/cite.v4.schema.json",
+  "title": "A line of `lexcite cite`, output schema 4",
   "description": "The acts a text names. Spans are [start, end) in code points of `text`. `keys` are the identity keys the cited act can have in the corpus (its numbers and day with each Work Type the cited type can designate), `loose_keys` the keys that name no type.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "id", "text", "citations"],
   "properties": {
-    "schema_version": { "const": 3 },
+    "schema_version": { "const": 4 },
     "id": { "type": "string" },
     "text": { "type": "string" },
     "citations": { "type": "array", "items": { "$ref": "#/$defs/citation" } }

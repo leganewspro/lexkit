@@ -18,7 +18,7 @@
 //! assert_eq!(rec.acts[1].spec_relations(), vec!["amends"]);
 //! assert_eq!(
 //!     normalize(&rec).key.as_deref(),
-//!     Some("legislation|law|26/017|2026-06-30|CD")
+//!     Some("legislation|loi|26/017|2026-06-30|CD")
 //! );
 //! ```
 
@@ -45,4 +45,4 @@ pub const SPEC_VERSION: &str = "1.2.0";
 /// as `schema_version`. It changes when a field is removed, renamed or given another
 /// meaning; a field that is added does not change it. A reader refuses a version it
 /// does not know.
-pub const OUTPUT_SCHEMA_VERSION: u32 = 3;
+pub const OUTPUT_SCHEMA_VERSION: u32 = 4;

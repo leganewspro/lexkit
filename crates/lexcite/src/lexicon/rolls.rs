@@ -209,15 +209,15 @@ mod tests {
     fn a_spelled_roll_is_the_name_of_a_work_type() {
         assert_eq!(
             roll_work_type("Rôle Constitutionnel", None),
-            Some("constitutional-roll")
+            Some("role-constitutionnel")
         );
         assert_eq!(
             roll_work_type("Rôle des Ordonnances en Référé", None),
-            Some("summary-orders-roll")
+            Some("role-des-ordonnances-en-refere")
         );
         assert_eq!(
             roll_work_type("Recours en Annulation", None),
-            Some("annulment-appeal")
+            Some("recours-en-annulation")
         );
         assert_eq!(roll_work_type("Rôle Commercial", None), None);
     }
@@ -226,20 +226,23 @@ mod tests {
     fn an_abbreviated_roll_reads_its_letters() {
         assert_eq!(
             roll_work_type("R.Const.", None),
-            Some("constitutional-roll")
+            Some("role-constitutionnel")
         );
-        assert_eq!(roll_work_type("R0R", None), Some("summary-orders-roll"));
-        assert_eq!(roll_work_type("R.P.", None), Some("criminal-roll"));
+        assert_eq!(
+            roll_work_type("R0R", None),
+            Some("role-des-ordonnances-en-refere")
+        );
+        assert_eq!(roll_work_type("R.P.", None), Some("role-penal"));
         assert_eq!(roll_work_type("RPA", None), None);
     }
 
     #[test]
     fn some_letters_name_another_roll_at_one_jurisdiction() {
-        assert_eq!(roll_work_type("RA", None), Some("administrative-roll"));
+        assert_eq!(roll_work_type("RA", None), Some("role-administratif"));
         assert_eq!(procedure_key("RA", None), Some("role-administratif"));
         assert_eq!(
             roll_work_type("RA", Some("conseil-d-etat")),
-            Some("annulment-appeal")
+            Some("recours-en-annulation")
         );
         assert_eq!(
             procedure_key("R.A.", Some("conseil-d-etat")),
@@ -248,7 +251,7 @@ mod tests {
         assert_eq!(roll_work_type("RCA", None), None);
         assert_eq!(
             roll_work_type("RCA", Some("cour-constitutionnelle")),
-            Some("attribution-conflicts-roll")
+            Some("role-des-conflits-d-attribution")
         );
     }
 

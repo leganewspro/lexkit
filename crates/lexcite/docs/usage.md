@@ -38,9 +38,9 @@ as `loi_de_finances`.
 
 ## Output version
 
-Each line of `normalize`, `cite` and `identify` carries `schema_version`, now `3`. A reader that finds another value should stop,
+Each line of `normalize`, `cite` and `identify` carries `schema_version`, now `4`. A reader that finds another value should stop,
 since a field it relies on may have changed. A new field does not change the version. `lexcite --version` gives the
-release (`lexcite 0.9.0`). `schema/output/` holds a JSON Schema for each line (`normalize.v3`, `cite.v3`, `identify.v3`), and a test checks every
+release (`lexcite 0.9.0`). `schema/output/` holds a JSON Schema for each line (`normalize.v4`, `cite.v4`, `identify.v4`), and a test checks every
 line the binary writes against it, so a consumer can generate its types from them. `parse` records follow the annotation specification and carry
 `spec_version` instead.
 
@@ -57,11 +57,11 @@ For EC08 (`ARRETE ministeriel n° CAB-M/RHE/ASM/257/2026 du 16 Septembre 2026 po
 each line:
 
 ```json
-{"family":"administrative","document_type":"arrete_ministeriel","work_type":"ministerial-order",
+{"family":"administrative","document_type":"arrete_ministeriel","work_type":"arrete-ministeriel",
  "numbers":["CAB-M/RHE/ASM/257/2026"],"case_numbers":[],"date":"2026-09-16","jurisdiction":null,"jurisdiction_name":null,"legal_order":"CD",
  "parties":[],"sufficiency":"sufficient",
- "key":"administrative|ministerial-order|cab-m/rhe/asm/257/2026|2026-09-16|CD",
- "keys":["administrative|ministerial-order|cab-m/rhe/asm/257/2026|2026-09-16|CD"],
+ "key":"administrative|arrete-ministeriel|cab-m/rhe/asm/257/2026|2026-09-16|CD",
+ "keys":["administrative|arrete-ministeriel|cab-m/rhe/asm/257/2026|2026-09-16|CD"],
  "loose_keys":["administrative|*|cab-m/rhe/asm/257/2026|2026-09-16|CD"],
  "canonical_title":"Arrêté ministériel n° CAB-M/RHE/ASM/257/2026 du 16 septembre 2026 portant cartographie des sites hydroelectriques en RDC",
  "subject":"portant cartographie des sites hydroelectriques en RDC","missing":[]}
@@ -75,7 +75,7 @@ each line:
   roll written out (`Rôle Constitutionnel 1563`) and its abbreviation (`R.Const. 1563`) give the same value, so the case
   number is what indexing and identity keys match on.
 - `work_type` is the platform Work Type of the Work: the one the document type names, or the roll a decision opens
-  with (`Arrêt R.Const. 1563` gives `constitutional-roll`), as the platform files it.
+  with (`Arrêt R.Const. 1563` gives `role-constitutionnel`), as the platform files it.
 - `legal_order` is the specification's `jurisdiction`: `CD`, or `OHADA` for a CCJA decision.
 - `key` is the identity of section 2: type, numbers (a set for administrative acts), date and legal order; the
   Jurisdiction (its key, or its folded name), number and date for a decision; type, parties and date for an unnumbered agreement. It is `null` when the title is
@@ -104,8 +104,8 @@ designate (the type itself, the types it is a kind of and the finer types) and e
 a whole day:
 
 ```json
-{"span":[57,88],"raw":"loi n°17/001 du 08 février 2017","role":"cited","document_type":"loi","work_type":"law","numbers":["17/001"],
- "date":"2017-02-08","keys":["legislation|law|17/001|2017-02-08|CD","…"],"loose_keys":["legislation|*|17/001|2017-02-08|CD","…"],
+{"span":[57,88],"raw":"loi n°17/001 du 08 février 2017","role":"cited","document_type":"loi","work_type":"loi","numbers":["17/001"],
+ "date":"2017-02-08","keys":["legislation|loi|17/001|2017-02-08|CD","…"],"loose_keys":["legislation|*|17/001|2017-02-08|CD","…"],
  "relation":{"relation_type":"amends","direction":"outgoing","phrase":"modifiant et complétant","phrase_span":[30,53]},
  "resolved_work_id":"018775ca-…"}
 ```

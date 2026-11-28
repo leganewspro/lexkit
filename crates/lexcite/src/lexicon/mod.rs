@@ -49,7 +49,7 @@ pub struct DocumentType {
     pub words: &'static [&'static str],
     /// Value of the specification's closed `document_type` list.
     pub spec: &'static str,
-    /// Work Type key (`data/catalogues/work_types.toml`).
+    /// Work Type key (`data/lexicon/types.toml`).
     pub work_type: &'static str,
     pub family: Family,
 }
@@ -117,7 +117,7 @@ pub enum WorkKind {
     CaseLaw,
 }
 
-/// A Work Type (`data/catalogues/work_types.toml`): the kind of a text, such
+/// A Work Type (`data/lexicon/types.toml`): the kind of a text, such
 /// as a law or a ruling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WorkType {
@@ -239,14 +239,17 @@ mod tests {
 
     #[test]
     fn finer_types_fit_the_broader_catalogued_types() {
-        assert!(work_types_compatible("amending-finance-law", "law"));
-        assert!(work_types_compatible("order", "prefectural-order"));
         assert!(work_types_compatible(
-            "constitutional-court-ruling",
-            "court-ruling"
+            "loi-de-finances-rectificative",
+            "loi"
         ));
-        assert!(!work_types_compatible("finance-law", "decree"));
-        assert!(!work_types_compatible("presidential-decree", "ordinance"));
+        assert!(work_types_compatible("arrete", "arrete-prefectoral"));
+        assert!(work_types_compatible(
+            "arret-de-la-cour-constitutionnelle",
+            "arret"
+        ));
+        assert!(!work_types_compatible("loi-de-finances", "decret"));
+        assert!(!work_types_compatible("decret-presidentiel", "ordonnance"));
     }
 
     /// The `enum` of a property of the specification's JSON Schema.

@@ -11,7 +11,7 @@ use serde::Deserialize;
 mod inflection;
 
 const ALIASES: &str = "data/lexicon/aliases.toml";
-const WORK_TYPES: &str = "data/catalogues/work_types.toml";
+const WORK_TYPES: &str = "data/lexicon/types.toml";
 const JURISDICTIONS: &str = "data/catalogues/jurisdictions.toml";
 const RELATION_TYPES: &str = "data/catalogues/relation_types.toml";
 const WORDS: &str = "data/lexicon/words.toml";
@@ -219,18 +219,21 @@ fn document_patterns() -> String {
     output
 }
 
+/// The French catalogue of `types.toml`, the one list of Work Types.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct WorkTypeTable {
-    work_types: Vec<WorkTypeEntry>,
+    types: Vec<WorkTypeEntry>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct WorkTypeEntry {
     key: String,
-    name: String,
-    kind: String,
+    label: String,
+    #[allow(dead_code)]
+    definition: String,
+    category: String,
     parent: Option<String>,
 }
 
@@ -288,22 +291,19 @@ fn catalogues() -> String {
     let relation_types: RelationTypeTable = read(RELATION_TYPES);
     let mut output = String::new();
 
-    let keys: HashSet<_> = work_types
-        .work_types
-        .iter()
-        .map(|t| t.key.as_str())
-        .collect();
+    let keys: HashSet<_> = work_types.types.iter().map(|t| t.key.as_str()).collect();
     assert_eq!(
         keys.len(),
-        work_types.work_types.len(),
+        work_types.types.len(),
         "duplicate Work Type key"
     );
     writeln!(output, "pub const WORK_TYPES: &[WorkType] = &[").unwrap();
-    for t in &work_types.work_types {
-        let kind = match t.kind.as_str() {
-            "normative-act" => "NormativeAct",
-            "case-law" => "CaseLaw",
-            other => panic!("{}: unknown Work Kind {other:?}", t.key),
+    for t in &work_types.types {
+        // The reading context of the catalogue is the Work Kind.
+        let kind = match t.category.as_str() {
+            "normatif" => "NormativeAct",
+            "judiciaire" => "CaseLaw",
+            other => panic!("{}: unknown category {other:?}", t.key),
         };
         if let Some(parent) = &t.parent {
             assert!(
@@ -315,7 +315,7 @@ fn catalogues() -> String {
         writeln!(
             output,
             "    WorkType {{ key: {:?}, name: {:?}, kind: WorkKind::{kind}, parent: {:?} }},",
-            t.key, t.name, t.parent
+            t.key, t.label, t.parent
         )
         .unwrap();
     }

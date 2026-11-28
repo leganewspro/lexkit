@@ -4,6 +4,15 @@ Every crate of the workspace has one version, and one release publishes every to
 
 ## Unreleased
 
+- Lexcite emits French Work Type keys, output schema 4. `work_type`, the type segment of `key` and `keys`, and the
+  `work_type` of each citation now read `loi`, `arrete-ministeriel`, `arret`, `role-constitutionnel`… in place of `law`,
+  `ministerial-order`, `court-ruling`, `constitutional-roll`. The French catalogue of `types.toml` is now the one list of
+  Work Types (159 types): the platform's types it lacked (rulings per court, rôles, finance laws, framework and community
+  acts) joined it, and `data/catalogues/work_types.toml` is gone. Six redundant types merge into their parent:
+  `traite-international`, `directive-europeenne`, `reglement-europeen`, `decision-constitutionnelle` and
+  `loi-de-financement-de-la-securite-sociale`, and `accord-international` becomes `accord`. `code-de-conduite`,
+  `protocole-d-accord` and `reglement-interieur` now name their parent. A consumer must read schema 4 and map stored keys;
+  the platform does both in the same release. The corpus snapshot carries the French keys.
 - Require Rust 1.99 to build the workspace.
 - Add `lexcite types` to report source spans, candidate French type keys and the bundle revision. The catalogue has
   63 root forms and 63 subtypes. Each vocabulary section lives in its own TOML file and Lexcite embeds the assembled
