@@ -37,33 +37,32 @@ schema fixes them; `record.rs` maps them with serde.
 
 ## Two vocabularies
 
-The specification and the platform name the same things differently. The crate keeps both and never mixes them in
-one field.
+The annotation specification and Lexcite's catalogues name the same things differently. The crate keeps both and never
+mixes them in one field.
 
-| Concept | Specification (`Record`) | Platform (`Normalized`, `Citation`) |
+| Concept | Specification (`Record`) | Catalogues (`Normalized`, `Citation`) |
 | --- | --- | --- |
 | Type of act | `document_type.value`, a closed list of 28 values plus `other` | Work Type key: `ministerial-order`, `edict`, `court-order`… |
 | What an act does to another | `relations`: `amends`, `completes`, `withdraws`, `extends`… | Relation Type: `amends`, `repeals`, `partially-repeals`, `based-on`… |
 | Identity of an unregistered act | `identity.basis` and `identity.sufficiency` | `identify`: keys of numbers typed by hand |
 
 Each document type annotation in `aliases.toml` and each title operator in `title_operators.toml` carries both names. A record stays valid against the
-schema, which refuses unknown properties, because the platform names live in fields that serde skips
-(`DocType::work_type`, `Relation::relation_type`). `rapportant` is `withdraws` for the specification and `repeals` for
-the platform; `complétant` is `completes` and `amends`.
+schema, which refuses unknown properties, because the catalogue keys live in fields that serde skips
+(`DocType::work_type`, `Relation::relation_type`). `rapportant` is `withdraws` for the specification and `repeals` as
+a Relation Type; `complétant` is `completes` and `amends`.
 
 The operator list adds three relations the specification v1.0 did not have: `transposes` (« portant transposition
 de »), `creates` (« portant création de », « instituant ») and `suspends` (« portant suspension de »). The schema
-accepts them from spec 1.1.0, which records now carry. `creates` has no platform Relation Type; it stays in
+accepts them from spec 1.1.0, which records now carry. `creates` has no Relation Type; it stays in
 `Relation::relation_type` and the crate does not emit it.
 
 Spec 1.2.0 adds seven document types (`loi_constitutionnelle`, `acte_constitutionnel`, `loi_de_finances`, `edit`,
 `decret_presidentiel`, `arrete_prefectoral`, `arrete_municipal`). Every Work Type a document
-type names is a Work Type of the platform: lexcite and the platform share one list (the platform's `work_types`
-seed), and `lexicon/work_types.rs` is generated from its export. A finer type has a parent (`amending-finance-law` →
-`finance-law` → `law`), so `WorkIndex` still matches a citation of a « Loi de finances » against a Work the platform
-filed as `law` before the finer type existed.
+type names is in Lexcite's catalogue (`data/catalogues/work_types.toml`). A finer type has a parent
+(`amending-finance-law` → `finance-law` → `law`), so `WorkIndex` still matches a citation of a « Loi de finances »
+against a Work filed as `law` before the finer type existed.
 
-The Work Type of a decision is its roll when the title opens with one, as on the platform (« Arrêt R.Const. 1563 »
+The Work Type of a decision is its roll when the title opens with one (« Arrêt R.Const. 1563 »
 is a `constitutional-roll`, « Rôle Administratif 319/95 – Acte de Notification » a `procedural-act`). The record's
 document type stays what the title says (`arret`); `normalize` gives the roll's Work Type (`title/work_type.rs`).
 

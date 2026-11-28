@@ -35,7 +35,7 @@ pub enum Statement {
 /// What a cited act is to this text.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct CitedRelation {
-    /// Platform Relation Type, made partial by a scope (`partially-repeals`).
+    /// Relation Type, made partial by a scope (`partially-repeals`).
     pub relation_type: &'static str,
     pub direction: Direction,
     pub phrase: String,
@@ -60,7 +60,7 @@ pub struct Citation {
     pub role: CitationRole,
     /// The specification's `document_type` value.
     pub document_type: Option<&'static str>,
-    /// The platform Work Type key.
+    /// The Work Type key.
     pub work_type: Option<&'static str>,
     /// Canonical numbers, in text order.
     pub numbers: Vec<String>,

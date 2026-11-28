@@ -42,7 +42,7 @@ pub struct Input {
     /// CSV column holding the Jurisdiction the corpus files the Work under.
     #[arg(long, default_value = "jurisdiction")]
     pub jurisdiction_col: String,
-    /// CSV column holding the platform Work Kind (`case-law`, `normative-act`).
+    /// CSV column holding the Work Kind (`case-law`, `normative-act`).
     #[arg(long, default_value = "kind")]
     pub kind_col: String,
     /// Dataset name recorded in `source.dataset`.

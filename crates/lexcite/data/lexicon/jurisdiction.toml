@@ -2,7 +2,7 @@
 [vocabulary.jurisdiction]
 # How a Jurisdiction's name can open a judicial title (folded). A title that
 # opens with one of these, then `:` or a dash, names its Jurisdiction, even
-# one the platform does not hold (« Cour d'appel : … » with no city).
+# one the catalogue does not hold (« Cour d'appel : … » with no city).
 openings = [
   "cour commune de justice et d'arbitrage",
   "ccja",
@@ -21,8 +21,8 @@ openings = [
   "le tribunal",
   "tribunal",
 ]
-# Other ways titles write a Jurisdiction the platform holds: folded words and
-# the Jurisdiction's key. Unlike an abbreviation of the platform's table, an
+# Other ways titles write a catalogued Jurisdiction: folded words and the
+# Jurisdiction's key. Unlike an abbreviation from the catalogue, an
 # alias also counts in lower case.
 aliases = [
   [["ccja"], "cour-commune-de-justice-et-d-arbitrage"],

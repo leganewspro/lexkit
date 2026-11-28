@@ -5,7 +5,7 @@
 //   php scripts/gen_entities.php /tmp/entities.json > src/clean/entities.rs && cargo fmt
 //
 // Each name of the WHATWG list that ends with a semicolon is kept with the text this PHP decodes it to, so lextree
-// decodes an entity exactly as the platform's cleanup did. The numeric rules are in character.rs (`decodes`).
+// decodes an entity exactly as PHP does. The numeric rules are in character.rs (`decodes`).
 declare(strict_types=1);
 
 $named = [];
@@ -38,7 +38,7 @@ $rust = static function (string $text): string {
 echo "//! The named character references PHP's `html_entity_decode` reads with `ENT_QUOTES | ENT_HTML5`, generated.\n";
 echo "//!\n";
 echo "//! The names are those of the WHATWG list (<https://html.spec.whatwg.org/entities.json>) that end with a semicolon, each\n";
-echo "//! kept with the text PHP decodes it to, so lextree decodes an entity exactly as the platform's cleanup did. Sorted\n";
+echo "//! kept with the text PHP decodes it to, so lextree decodes an entity exactly as PHP does. Sorted\n";
 echo "//! by name in byte order for a binary search. Regenerate it with `scripts/gen_entities.php`.\n\n";
 echo "pub(super) static NAMED: &[(&str, &str)] = &[\n";
 foreach ($named as $name => $text) {

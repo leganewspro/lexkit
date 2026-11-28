@@ -1,5 +1,5 @@
 //! Reading a Jurisdiction: the one that opens a judicial title (`CCJA : …`),
-//! or the one the corpus files a Work under, and the platform Jurisdiction its
+//! or the one the corpus files a Work under, and the catalogued Jurisdiction its
 //! name designates (`Cour suprême de justice`, `CSJ`, `Tribunal de commerce de
 //! Kinshasa-Gombe`).
 //!
@@ -11,7 +11,7 @@
 //! alias from `jurisdiction.toml` (`lccja`) counts in any case.
 
 use crate::lexicon::vocabulary::active;
-use crate::lexicon::{Jurisdiction, PLATFORM_JURISDICTIONS};
+use crate::lexicon::{Jurisdiction, JURISDICTIONS};
 use crate::record::{Mention, Status};
 use crate::text::{is_combining, Text};
 
@@ -19,21 +19,21 @@ use crate::text::{is_combining, Text};
 #[derive(Debug, Clone)]
 pub struct JurisdictionReading {
     pub mention: Mention,
-    /// The platform Jurisdiction the name designates, when it designates one.
+    /// The catalogued Jurisdiction the name designates, when it designates one.
     pub jurisdiction: Option<&'static Jurisdiction>,
 }
 
 impl JurisdictionReading {
     /// The legal order of the decision (`jurisdiction.value` of the
-    /// specification): the Jurisdiction's, or `CD` when the platform does not
-    /// hold the Jurisdiction.
+    /// specification): the Jurisdiction's, or `CD` when the Jurisdiction is
+    /// not catalogued.
     pub fn legal_order(&self) -> &'static str {
         self.jurisdiction.map_or("CD", |j| j.legal_order())
     }
 }
 
 /// The Jurisdiction that opens a title, followed by `:` or a dash. Returns it
-/// and where its separator ends. When the name designates a platform
+/// and where its separator ends. When the name designates a catalogued
 /// Jurisdiction, the mention ends with that name (`TRIBUNAL DE GRANDE INSTANCE
 /// DE KANANGA`, not the registry words after it).
 pub fn jurisdiction_prefix(t: &Text, start: usize) -> Option<(JurisdictionReading, usize)> {
@@ -117,7 +117,7 @@ fn name_words(t: &Text, s: usize, e: usize) -> Vec<NameWord> {
     out
 }
 
-/// The platform Jurisdiction named at the start of `[s, e)`, and where its name ends.
+/// The catalogued Jurisdiction named at the start of `[s, e)`, and where its name ends.
 pub fn resolve_jurisdiction(
     t: &Text,
     s: usize,
@@ -131,7 +131,7 @@ pub fn resolve_jurisdiction(
     {
         ws.remove(0);
     }
-    let by_name = PLATFORM_JURISDICTIONS
+    let by_name = JURISDICTIONS
         .iter()
         .filter(|j| {
             ws.len() >= j.words.len() && ws.iter().zip(j.words).all(|(w, n)| w.folded == *n)
@@ -169,7 +169,7 @@ fn abbreviation(ws: &[NameWord]) -> Option<(&'static Jurisdiction, usize)> {
         }
     }
     candidates.into_iter().rev().find_map(|(letters, end)| {
-        PLATFORM_JURISDICTIONS
+        JURISDICTIONS
             .iter()
             .find(|j| j.abbreviation == Some(letters.as_str()))
             .map(|j| (j, end))

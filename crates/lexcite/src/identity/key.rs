@@ -1,4 +1,4 @@
-//! The identity key of section 2 and the platform's Identified Work fingerprint.
+//! The identity key of section 2 and the Identified Work fingerprint.
 
 use crate::lexicon::{family_of_work_type, related_work_types, Family};
 use crate::text::{fold_char, is_combining};
@@ -87,7 +87,7 @@ pub(crate) fn identity_key(
             } else {
                 sorted_key_numbers(numbers).join("+")
             };
-            // The platform Jurisdiction's key when it has one, else its folded name.
+            // The catalogued Jurisdiction's key when it has one, else its folded name.
             format!("judicial|{}|{number}|{date}", jurisdiction.unwrap_or("-"))
         }
         Family::Agreement if numbers.is_empty() => {

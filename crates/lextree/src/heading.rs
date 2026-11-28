@@ -4,7 +4,7 @@
 //! a sentence is a cross-reference, not a heading, so a candidate in the middle of a line must be marked as one:
 //! wrapped in bold markers, or a capitalized keyword that follows the end of a sentence and is followed by a number
 //! and a separator, or a capitalized Livre, Titre, Chapitre or Section with a number and a colon. At the start of a
-//! line any keyword counts. This is the platform's `HeadingDetector`; the cleanup uses it to cut a bold heading glued
+//! line any keyword counts. The cleanup uses it to cut a bold heading glued
 //! to the text before it, and the structure reading will build on it. French legal vocabulary only.
 
 use crate::unit::UnitKind;

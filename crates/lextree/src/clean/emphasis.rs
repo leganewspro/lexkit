@@ -4,7 +4,7 @@
 //! Converted legal texts hold `**Article. 193.**` for a heading. A marker only counts when it has a partner on the same
 //! line, within 600 characters, and sits against text, the way Markdown flanks its delimiters; a lone `*` after a
 //! footnote number or in `3 * 4` has no partner. The scan reads the delimiters only, so a line of hundreds of
-//! thousands of characters costs one pass. This is the platform's `EmphasisMarkers`.
+//! thousands of characters costs one pass.
 
 use super::pattern;
 use crate::heading;

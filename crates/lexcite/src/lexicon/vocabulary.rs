@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use serde::Deserialize;
 
 use super::types::{AliasEntry, CatalogueType};
-use super::{Jurisdiction, WorkKind, WorkType, PLATFORM_RELATION_TYPES};
+use super::{Jurisdiction, WorkKind, WorkType, RELATION_TYPES};
 use crate::text::Text;
 
 /// The bundled vocabulary as a single TOML document.
@@ -98,7 +98,7 @@ pub(crate) struct ProcedureEntry {
     pub(crate) key: String,
     pub(crate) label: String,
     pub(crate) codes: Vec<String>,
-    /// The platform Work Type key that schema 3 output emits for this procedure.
+    /// The Work Type key that schema 3 output emits for this procedure.
     pub(crate) work_type: String,
     pub(crate) jurisdiction: Option<String>,
 }
@@ -120,10 +120,7 @@ pub(crate) struct PartyMarker {
 }
 
 pub(crate) fn relation_key(value: &str) -> Option<&'static str> {
-    PLATFORM_RELATION_TYPES
-        .iter()
-        .copied()
-        .find(|r| *r == value)
+    RELATION_TYPES.iter().copied().find(|r| *r == value)
 }
 
 impl Vocabulary {

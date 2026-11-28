@@ -2,7 +2,7 @@
 //!
 //! The [`Recorder`] belongs to one run. Counts are exact; samples are capped at five per rule and cut to 80 columns, so
 //! a text with a hundred thousand edits costs no more memory than one with ten. Samples hold legal wording, so they are
-//! shown to authorized reviewers and never logged. The report has the shape of the platform's `CleanupReport::toArray`:
+//! shown to authorized reviewers and never logged. The report gives
 //! counts by rule code for the rules that fired, then the samples, grouped by rule in the order each rule first kept one.
 
 use serde::ser::SerializeMap;

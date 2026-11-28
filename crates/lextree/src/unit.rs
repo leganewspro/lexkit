@@ -1,8 +1,7 @@
 //! The kinds of structural unit a French legal text is divided into.
 //!
-//! The values are the platform's `StructuralUnitType` values, so a unit lextree reads maps to a unit the platform
-//! stores without translation. Only the kinds a heading keyword names are listed; the platform's paragraph, alinea,
-//! point and body units come from layout, not from a keyword.
+//! The values are stable keys that a caller can store as they are. Only the kinds a heading keyword names are listed;
+//! paragraph, alinea, point and body units come from layout, not from a keyword.
 
 use serde::Serialize;
 

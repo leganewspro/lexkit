@@ -1,0 +1,2266 @@
+# Jurisdictions: the legal authorities and courts a decision is filed under.
+# `branch` is `constitutional`, `judicial`, `administrative` or `international`.
+# `short_name` is the abbreviation as titles write it. Lexcite reads it without
+# dots, and only when no other Jurisdiction shares it.
+
+[[jurisdictions]]
+key = "conseil-d-etat"
+name = "Conseil d'État"
+short_name = "C.E."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "cour-des-comptes"
+name = "Cour des comptes"
+short_name = "C.D.C."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-bandundu"
+name = "Tribunal administratif de Bandundu"
+short_name = "T.A.B."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-boende"
+name = "Tribunal administratif de Boende"
+short_name = "T.A.B."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-bukavu"
+name = "Tribunal administratif de Bukavu"
+short_name = "T.A.B."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-bunia"
+name = "Tribunal administratif de Bunia"
+short_name = "T.A.B."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-buta"
+name = "Tribunal administratif de Buta"
+short_name = "T.A.B."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-gbadolite"
+name = "Tribunal administratif de Gbadolite"
+short_name = "T.A.G."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-gemena"
+name = "Tribunal administratif de Gemena"
+short_name = "T.A.G."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-goma"
+name = "Tribunal administratif de Goma"
+short_name = "T.A.G."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kabinda"
+name = "Tribunal administratif de Kabinda"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kalemie"
+name = "Tribunal administratif de Kalemie"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kamina"
+name = "Tribunal administratif de Kamina"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kananga"
+name = "Tribunal administratif de Kananga"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kenge"
+name = "Tribunal administratif de Kenge"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kindu"
+name = "Tribunal administratif de Kindu"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kinshasa-gombe"
+name = "Tribunal administratif de Kinshasa/Gombe"
+short_name = "T.A.K.G."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kinshasa-matete"
+name = "Tribunal administratif de Kinshasa/Matete"
+short_name = "T.A.K.M."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kisangani"
+name = "Tribunal administratif de Kisangani"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-kolwezi"
+name = "Tribunal administratif de Kolwezi"
+short_name = "T.A.K."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-lisala"
+name = "Tribunal administratif de Lisala"
+short_name = "T.A.L."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-lubumbashi"
+name = "Tribunal administratif de Lubumbashi"
+short_name = "T.A.L."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-lusambo"
+name = "Tribunal administratif de Lusambo"
+short_name = "T.A.L."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-matadi"
+name = "Tribunal administratif de Matadi"
+short_name = "T.A.M."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-mbandaka"
+name = "Tribunal administratif de Mbandaka"
+short_name = "T.A.M."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-mbuji-mayi"
+name = "Tribunal administratif de Mbuji-Mayi"
+short_name = "T.A.M.M."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-de-tshikapa"
+name = "Tribunal administratif de Tshikapa"
+short_name = "T.A.T."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-d-inongo"
+name = "Tribunal administratif d'Inongo"
+short_name = "T.A.I."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "tribunal-administratif-d-isiro"
+name = "Tribunal administratif d'Isiro"
+short_name = "T.A.I."
+branch = "administrative"
+
+[[jurisdictions]]
+key = "cour-constitutionnelle"
+name = "Cour constitutionnelle"
+short_name = "C.C."
+branch = "constitutional"
+
+[[jurisdictions]]
+key = "cour-commune-de-justice-et-d-arbitrage"
+name = "Cour Commune de Justice et d'Arbitrage"
+short_name = "C.C.J.A."
+branch = "international"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-bandundu"
+name = "Cour d'appel de Bandundu"
+short_name = "C.A.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-boende"
+name = "Cour d'appel de Boende"
+short_name = "C.A.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-bukavu"
+name = "Cour d'appel de Bukavu"
+short_name = "C.A.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-bunia"
+name = "Cour d'appel de Bunia"
+short_name = "C.A.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-buta"
+name = "Cour d'appel de Buta"
+short_name = "C.A.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-gbadolite"
+name = "Cour d'appel de Gbadolite"
+short_name = "C.A.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-gemena"
+name = "Cour d'appel de Gemena"
+short_name = "C.A.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-goma"
+name = "Cour d'appel de Goma"
+short_name = "C.A.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kabinda"
+name = "Cour d'appel de Kabinda"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kalemie"
+name = "Cour d'appel de Kalemie"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kamina"
+name = "Cour d'appel de Kamina"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kananga"
+name = "Cour d'appel de Kananga"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kenge"
+name = "Cour d'appel de Kenge"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kindu"
+name = "Cour d'appel de Kindu"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kinshasa-gombe"
+name = "Cour d'appel de Kinshasa/Gombe"
+short_name = "C.A.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kinshasa-matete"
+name = "Cour d'appel de Kinshasa/Matete"
+short_name = "C.A.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kisangani"
+name = "Cour d'appel de Kisangani"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-kolwezi"
+name = "Cour d'appel de Kolwezi"
+short_name = "C.A.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-lisala"
+name = "Cour d'appel de Lisala"
+short_name = "C.A.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-lubumbashi"
+name = "Cour d'appel de Lubumbashi"
+short_name = "C.A.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-luebo"
+name = "Cour d'appel de Luebo"
+short_name = "C.A.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-lusambo"
+name = "Cour d'appel de Lusambo"
+short_name = "C.A.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-matadi"
+name = "Cour d'appel de Matadi"
+short_name = "C.A.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-mbandaka"
+name = "Cour d'appel de Mbandaka"
+short_name = "C.A.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-de-mbuji-mayi"
+name = "Cour d'appel de Mbuji-Mayi"
+short_name = "C.A.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-d-inongo"
+name = "Cour d'appel d'Inongo"
+short_name = "C.A.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-d-appel-d-isiro"
+name = "Cour d'appel d'Isiro"
+short_name = "C.A.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-de-cassation"
+name = "Cour de cassation"
+short_name = "C.C."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-kinshasa-gombe"
+name = "Cour militaire de Kinshasa/Gombe"
+short_name = "C.M.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-kinshasa-matete"
+name = "Cour militaire de Kinshasa/Matete"
+short_name = "C.M.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-la-tshopo-ueles"
+name = "Cour militaire de la Tshopo-Ueles"
+short_name = "C.M.T.U."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-l-ex-bandundu"
+name = "Cour militaire de l'ex Bandundu"
+short_name = "C.M.E.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-l-ex-equateur"
+name = "Cour militaire de l'ex Équateur"
+short_name = "C.M.E.E."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-l-ex-kasai-occidental"
+name = "Cour militaire de l'ex Kasaï Occidental"
+short_name = "C.M.E.K.O."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-l-ex-kasai-oriental"
+name = "Cour militaire de l'ex Kasaï Oriental"
+short_name = "C.M.E.K.O."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-l-ex-katanga"
+name = "Cour militaire de l'ex Katanga"
+short_name = "C.M.E.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-de-l-ituri"
+name = "Cour militaire de l'Ituri"
+short_name = "C.M.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-du-kongo-central"
+name = "Cour militaire du Kongo Central"
+short_name = "C.M.K.C."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-du-maniema"
+name = "Cour militaire du Maniema"
+short_name = "C.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-du-nord-kivu"
+name = "Cour militaire du Nord-Kivu"
+short_name = "C.M.N.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-militaire-du-sud-kivu"
+name = "Cour militaire du Sud-Kivu"
+short_name = "C.M.S.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "cour-supreme-de-justice"
+name = "Cour suprême de justice"
+short_name = "C.S.J."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "haute-cour-militaire"
+name = "Haute Cour militaire"
+short_name = "H.C.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-boma"
+name = "Tribunal de commerce de Boma"
+short_name = "T.C.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-bukavu"
+name = "Tribunal de commerce de Bukavu"
+short_name = "T.C.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-butembo"
+name = "Tribunal de commerce de Butembo"
+short_name = "T.C.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-goma"
+name = "Tribunal de commerce de Goma"
+short_name = "T.C.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-kananga"
+name = "Tribunal de commerce de Kananga"
+short_name = "T.C.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-kinshasa-gombe"
+name = "Tribunal de commerce de Kinshasa/Gombe"
+short_name = "T.C.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-kinshasa-matete"
+name = "Tribunal de commerce de Kinshasa/Matete"
+short_name = "T.C.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-kisangani"
+name = "Tribunal de commerce de Kisangani"
+short_name = "T.C.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-kolwezi"
+name = "Tribunal de commerce de Kolwezi"
+short_name = "T.C.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-lubumbashi"
+name = "Tribunal de commerce de Lubumbashi"
+short_name = "T.C.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-matadi"
+name = "Tribunal de commerce de Matadi"
+short_name = "T.C.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-commerce-de-mbuji-mayi"
+name = "Tribunal de commerce de Mbuji-Mayi"
+short_name = "T.C.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-bandundu"
+name = "Tribunal de grande instance de Bandundu"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-beni"
+name = "Tribunal de grande instance de Beni"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-boende"
+name = "Tribunal de grande instance de Boende"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-boma"
+name = "Tribunal de grande instance de Boma"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-bukavu"
+name = "Tribunal de grande instance de Bukavu"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-bulungu"
+name = "Tribunal de grande instance de Bulungu"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-bunia"
+name = "Tribunal de grande instance de Bunia"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-buta"
+name = "Tribunal de grande instance de Buta"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-butembo"
+name = "Tribunal de grande instance de Butembo"
+short_name = "T.G.I.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-gbadolite"
+name = "Tribunal de grande instance de Gbadolite"
+short_name = "T.G.I.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-gemena"
+name = "Tribunal de grande instance de Gemena"
+short_name = "T.G.I.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-goma"
+name = "Tribunal de grande instance de Goma"
+short_name = "T.G.I.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kabinda"
+name = "Tribunal de grande instance de Kabinda"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kalemie"
+name = "Tribunal de grande instance de Kalemie"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kalima"
+name = "Tribunal de grande instance de Kalima"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kamina"
+name = "Tribunal de grande instance de Kamina"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kamituga"
+name = "Tribunal de grande instance de Kamituga"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kananga"
+name = "Tribunal de grande instance de Kananga"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kasaji"
+name = "Tribunal de grande instance de Kasaji"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kasongo"
+name = "Tribunal de grande instance de Kasongo"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kavumu"
+name = "Tribunal de grande instance de Kavumu"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kenge"
+name = "Tribunal de grande instance de Kenge"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kikwit"
+name = "Tribunal de grande instance de Kikwit"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kindu"
+name = "Tribunal de grande instance de Kindu"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kinshasa-gombe"
+name = "Tribunal de grande instance de Kinshasa/Gombe"
+short_name = "T.G.I.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kinshasa-kalamu"
+name = "Tribunal de grande instance de Kinshasa/Kalamu"
+short_name = "T.G.I.K.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kinshasa-kinkole"
+name = "Tribunal de grande instance de Kinshasa/Kinkole"
+short_name = "T.G.I.K.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kinshasa-matete"
+name = "Tribunal de grande instance de Kinshasa/Matete"
+short_name = "T.G.I.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kinshasa-ndjili"
+name = "Tribunal de grande instance de Kinshasa/Ndjili"
+short_name = "T.G.I.K.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kipushi"
+name = "Tribunal de grande instance de Kipushi"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kisangani"
+name = "Tribunal de grande instance de Kisangani"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-kolwezi"
+name = "Tribunal de grande instance de Kolwezi"
+short_name = "T.G.I.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-likasi"
+name = "Tribunal de grande instance de Likasi"
+short_name = "T.G.I.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-lisala"
+name = "Tribunal de grande instance de Lisala"
+short_name = "T.G.I.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-lubumbashi"
+name = "Tribunal de grande instance de Lubumbashi"
+short_name = "T.G.I.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-luebo"
+name = "Tribunal de grande instance de Luebo"
+short_name = "T.G.I.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-lusambo"
+name = "Tribunal de grande instance de Lusambo"
+short_name = "T.G.I.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-matadi"
+name = "Tribunal de grande instance de Matadi"
+short_name = "T.G.I.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-mbandaka"
+name = "Tribunal de grande instance de Mbandaka"
+short_name = "T.G.I.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-mbanza-ngungu"
+name = "Tribunal de grande instance de Mbanza-Ngungu"
+short_name = "T.G.I.M.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-mbuji-mayi"
+name = "Tribunal de grande instance de Mbuji-Mayi"
+short_name = "T.G.I.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-punia"
+name = "Tribunal de grande instance de Punia"
+short_name = "T.G.I.P."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-tshiela"
+name = "Tribunal de grande instance de Tshiela"
+short_name = "T.G.I.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-tshikapa"
+name = "Tribunal de grande instance de Tshikapa"
+short_name = "T.G.I.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-tshilenge"
+name = "Tribunal de grande instance de Tshilenge"
+short_name = "T.G.I.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-tshimbulu"
+name = "Tribunal de grande instance de Tshimbulu"
+short_name = "T.G.I.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-de-yangambi"
+name = "Tribunal de grande instance de Yangambi"
+short_name = "T.G.I.Y."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-d-inkisi"
+name = "Tribunal de grande instance d'Inkisi"
+short_name = "T.G.I.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-d-inongo"
+name = "Tribunal de grande instance d'Inongo"
+short_name = "T.G.I.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-d-isiro"
+name = "Tribunal de grande instance d'Isiro"
+short_name = "T.G.I.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-grande-instance-d-uvira"
+name = "Tribunal de grande instance d'Uvira"
+short_name = "T.G.I.U."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-aketi"
+name = "Tribunal de paix d'Aketi"
+short_name = "T.P.A."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-ango"
+name = "Tribunal de paix d'Ango"
+short_name = "T.P.A."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-aru"
+name = "Tribunal de paix d'Aru"
+short_name = "T.P.A."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bafwasende"
+name = "Tribunal de paix de Bafwasende"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bagata"
+name = "Tribunal de paix de Bagata"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bambesa"
+name = "Tribunal de paix de Bambesa"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-banalia"
+name = "Tribunal de paix de Banalia"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-basankusu"
+name = "Tribunal de paix de Basankusu"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-basoko"
+name = "Tribunal de paix de Basoko"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-befale"
+name = "Tribunal de paix de Befale"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-beni"
+name = "Tribunal de paix de Beni"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bikoro"
+name = "Tribunal de paix de Bikoro"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-boende"
+name = "Tribunal de paix de Boende"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bokungu"
+name = "Tribunal de paix de Bokungu"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bolobo"
+name = "Tribunal de paix de Bolobo"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bolomba"
+name = "Tribunal de paix de Bolomba"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-boma"
+name = "Tribunal de paix de Boma"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bomongo"
+name = "Tribunal de paix de Bomongo"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bondo"
+name = "Tribunal de paix de Bondo"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bongandanga"
+name = "Tribunal de paix de Bongandanga"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bosobolo"
+name = "Tribunal de paix de Bosobolo"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-budjala"
+name = "Tribunal de paix de Budjala"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bukama"
+name = "Tribunal de paix de Bukama"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bukavu"
+name = "Tribunal de paix de Bukavu"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bulungu"
+name = "Tribunal de paix de Bulungu"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-bumba"
+name = "Tribunal de paix de Bumba"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-businga"
+name = "Tribunal de paix de Businga"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-buta"
+name = "Tribunal de paix de Buta"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-butembo"
+name = "Tribunal de paix de Butembo"
+short_name = "T.P.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-dekese"
+name = "Tribunal de paix de Dekese"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-demba"
+name = "Tribunal de paix de Demba"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-dibaya"
+name = "Tribunal de paix de Dibaya"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-dilolo"
+name = "Tribunal de paix de Dilolo"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-dimbelenge"
+name = "Tribunal de paix de Dimbelenge"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-djolu"
+name = "Tribunal de paix de Djolu"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-djugu"
+name = "Tribunal de paix de Djugu"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-dungu"
+name = "Tribunal de paix de Dungu"
+short_name = "T.P.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-faradje"
+name = "Tribunal de paix de Faradje"
+short_name = "T.P.F."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-feshi"
+name = "Tribunal de paix de Feshi"
+short_name = "T.P.F."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-fizi"
+name = "Tribunal de paix de Fizi"
+short_name = "T.P.F."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-gbadolite"
+name = "Tribunal de paix de Gbadolite"
+short_name = "T.P.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-gemena"
+name = "Tribunal de paix de Gemena"
+short_name = "T.P.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-goma"
+name = "Tribunal de paix de Goma"
+short_name = "T.P.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-gungu"
+name = "Tribunal de paix de Gungu"
+short_name = "T.P.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kabalo"
+name = "Tribunal de paix de Kabalo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kabambare"
+name = "Tribunal de paix de Kabambare"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kabare"
+name = "Tribunal de paix de Kabare"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kabeya-kamuanga"
+name = "Tribunal de paix de Kabeya-Kamuanga"
+short_name = "T.P.K.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kabinda"
+name = "Tribunal de paix de Kabinda"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kabondo"
+name = "Tribunal de paix de Kabondo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kabongo"
+name = "Tribunal de paix de Kabongo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kahemba"
+name = "Tribunal de paix de Kahemba"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kailo"
+name = "Tribunal de paix de Kailo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kalehe"
+name = "Tribunal de paix de Kalehe"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kalemie"
+name = "Tribunal de paix de Kalemie"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kamalondo"
+name = "Tribunal de paix de Kamalondo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kambove"
+name = "Tribunal de paix de Kambove"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kamiji"
+name = "Tribunal de paix de Kamiji"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kamina"
+name = "Tribunal de paix de Kamina"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kamituga"
+name = "Tribunal de paix de Kamituga"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kananga"
+name = "Tribunal de paix de Kananga"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kaniama"
+name = "Tribunal de paix de Kaniama"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kapanga"
+name = "Tribunal de paix de Kapanga"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kasangulu"
+name = "Tribunal de paix de Kasangulu"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kasenga"
+name = "Tribunal de paix de Kasenga"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kasongo"
+name = "Tribunal de paix de Kasongo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kasongo-lunda"
+name = "Tribunal de paix de Kasongo-lunda"
+short_name = "T.P.K.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kasumbalesa"
+name = "Tribunal de paix de Kasumbalesa"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-katako-kombe"
+name = "Tribunal de paix de Katako-Kombe"
+short_name = "T.P.K.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-katanda"
+name = "Tribunal de paix de Katanda"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-katuba"
+name = "Tribunal de paix de Katuba"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kazumba"
+name = "Tribunal de paix de Kazumba"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kenge"
+name = "Tribunal de paix de Kenge"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kibombo"
+name = "Tribunal de paix de Kibombo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kikwit"
+name = "Tribunal de paix de Kikwit"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kindu"
+name = "Tribunal de paix de Kindu"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-assossa"
+name = "Tribunal de paix de Kinshasa/Assossa"
+short_name = "T.P.K.A."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-gombe"
+name = "Tribunal de paix de Kinshasa/Gombe"
+short_name = "T.P.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-kinkole"
+name = "Tribunal de paix de Kinshasa/Kinkole"
+short_name = "T.P.K.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-lemba"
+name = "Tribunal de paix de Kinshasa/Lemba"
+short_name = "T.P.K.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-matete"
+name = "Tribunal de paix de Kinshasa/Matete"
+short_name = "T.P.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-ndjili"
+name = "Tribunal de paix de Kinshasa/Ndjili"
+short_name = "T.P.K.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-ngaliema"
+name = "Tribunal de paix de Kinshasa/Ngaliema"
+short_name = "T.P.K.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kinshasa-pont-kasa-vubu"
+name = "Tribunal de paix de Kinshasa/Pont Kasa-Vubu"
+short_name = "T.P.K.P.K.V."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kipushi"
+name = "Tribunal de paix de Kipushi"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kiri"
+name = "Tribunal de paix de Kiri"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kole"
+name = "Tribunal de paix de Kole"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kolwezi"
+name = "Tribunal de paix de Kolwezi"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kongolo"
+name = "Tribunal de paix de Kongolo"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kungu"
+name = "Tribunal de paix de Kungu"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kutu"
+name = "Tribunal de paix de Kutu"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-kwamouth"
+name = "Tribunal de paix de Kwamouth"
+short_name = "T.P.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-libenge"
+name = "Tribunal de paix de Libenge"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-likasi"
+name = "Tribunal de paix de Likasi"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lisala"
+name = "Tribunal de paix de Lisala"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lodja"
+name = "Tribunal de paix de Lodja"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lomela"
+name = "Tribunal de paix de Lomela"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lubao"
+name = "Tribunal de paix de Lubao"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lubefu"
+name = "Tribunal de paix de Lubefu"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lubero"
+name = "Tribunal de paix de Lubero"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lubudi"
+name = "Tribunal de paix de Lubudi"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lubutu"
+name = "Tribunal de paix de Lubutu"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-luebo"
+name = "Tribunal de paix de Luebo"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-luiza"
+name = "Tribunal de paix de Luiza"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lukolela"
+name = "Tribunal de paix de Lukolela"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lukula"
+name = "Tribunal de paix de Lukula"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-luozi"
+name = "Tribunal de paix de Luozi"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lupatapata"
+name = "Tribunal de paix de Lupatapata"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-lusambo"
+name = "Tribunal de paix de Lusambo"
+short_name = "T.P.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mahagi"
+name = "Tribunal de paix de Mahagi"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-makanza"
+name = "Tribunal de paix de Makanza"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-makiso"
+name = "Tribunal de paix de Makiso"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-malemba-nkulu"
+name = "Tribunal de paix de Malemba-Nkulu"
+short_name = "T.P.M.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mambasa"
+name = "Tribunal de paix de Mambasa"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-manono"
+name = "Tribunal de paix de Manono"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-masimanimba"
+name = "Tribunal de paix de Masimanimba"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-masisi"
+name = "Tribunal de paix de Masisi"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-matadi"
+name = "Tribunal de paix de Matadi"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mbandaka"
+name = "Tribunal de paix de Mbandaka"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mbanza-ngungu"
+name = "Tribunal de paix de Mbanza-Ngungu"
+short_name = "T.P.M.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mbuji-mayi"
+name = "Tribunal de paix de Mbuji-Mayi"
+short_name = "T.P.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-miabi"
+name = "Tribunal de paix de Miabi"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mitwaba"
+name = "Tribunal de paix de Mitwaba"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-moanda"
+name = "Tribunal de paix de Moanda"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-moba"
+name = "Tribunal de paix de Moba"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mobayi-mbongo"
+name = "Tribunal de paix de Mobayi-Mbongo"
+short_name = "T.P.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-monkoto"
+name = "Tribunal de paix de Monkoto"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mushie"
+name = "Tribunal de paix de Mushie"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mutshatsha"
+name = "Tribunal de paix de Mutshatsha"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mweka"
+name = "Tribunal de paix de Mweka"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mwene-ditu"
+name = "Tribunal de paix de Mwene-Ditu"
+short_name = "T.P.M.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-mwenga"
+name = "Tribunal de paix de Mwenga"
+short_name = "T.P.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-ngandajika"
+name = "Tribunal de paix de Ngandajika"
+short_name = "T.P.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-nyangara"
+name = "Tribunal de paix de Nyangara"
+short_name = "T.P.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-nyunzu"
+name = "Tribunal de paix de Nyunzu"
+short_name = "T.P.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-pangi"
+name = "Tribunal de paix de Pangi"
+short_name = "T.P.P."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-poko"
+name = "Tribunal de paix de Poko"
+short_name = "T.P.P."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-popokabaka"
+name = "Tribunal de paix de Popokabaka"
+short_name = "T.P.P."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-punia"
+name = "Tribunal de paix de Punia"
+short_name = "T.P.P."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-pweto"
+name = "Tribunal de paix de Pweto"
+short_name = "T.P.P."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-rungu"
+name = "Tribunal de paix de Rungu"
+short_name = "T.P.R."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-rutshuru"
+name = "Tribunal de paix de Rutshuru"
+short_name = "T.P.R."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-rwashi"
+name = "Tribunal de paix de Rwashi"
+short_name = "T.P.R."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-sakania"
+name = "Tribunal de paix de Sakania"
+short_name = "T.P.S."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-sandoa"
+name = "Tribunal de paix de Sandoa"
+short_name = "T.P.S."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-seke-banza"
+name = "Tribunal de paix de Seke-Banza"
+short_name = "T.P.S.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-shabunda"
+name = "Tribunal de paix de Shabunda"
+short_name = "T.P.S."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-songololo"
+name = "Tribunal de paix de Songololo"
+short_name = "T.P.S."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-tshiela"
+name = "Tribunal de paix de Tshiela"
+short_name = "T.P.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-tshikapa"
+name = "Tribunal de paix de Tshikapa"
+short_name = "T.P.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-tshilenge"
+name = "Tribunal de paix de Tshilenge"
+short_name = "T.P.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-tshimbulu"
+name = "Tribunal de paix de Tshimbulu"
+short_name = "T.P.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-walikale"
+name = "Tribunal de paix de Walikale"
+short_name = "T.P.W."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-walungu"
+name = "Tribunal de paix de Walungu"
+short_name = "T.P.W."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-wamba"
+name = "Tribunal de paix de Wamba"
+short_name = "T.P.W."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-watsa"
+name = "Tribunal de paix de Watsa"
+short_name = "T.P.W."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-yahuma"
+name = "Tribunal de paix de Yahuma"
+short_name = "T.P.Y."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-yakoma"
+name = "Tribunal de paix de Yakoma"
+short_name = "T.P.Y."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-yumbi"
+name = "Tribunal de paix de Yumbi"
+short_name = "T.P.Y."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-de-zongo"
+name = "Tribunal de paix de Zongo"
+short_name = "T.P.Z."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-idiofa"
+name = "Tribunal de paix d'Idiofa"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-idjwi"
+name = "Tribunal de paix d'Idjwi"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-ikela"
+name = "Tribunal de paix d'Ikela"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-ilebo"
+name = "Tribunal de paix d'Ilebo"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-ingende"
+name = "Tribunal de paix d'Ingende"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-inkisi"
+name = "Tribunal de paix d'Inkisi"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-inongo"
+name = "Tribunal de paix d'Inongo"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-irumu"
+name = "Tribunal de paix d'Irumu"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-isangi"
+name = "Tribunal de paix d'Isangi"
+short_name = "T.P.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-opala"
+name = "Tribunal de paix d'Opala"
+short_name = "T.P.O."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-oshwe"
+name = "Tribunal de paix d'Oshwe"
+short_name = "T.P.O."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-ubundu"
+name = "Tribunal de paix d'Ubundu"
+short_name = "T.P.U."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-de-paix-d-uvira"
+name = "Tribunal de paix d'Uvira"
+short_name = "T.P.U."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-boma"
+name = "Tribunal du travail de Boma"
+short_name = "T.T.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-goma"
+name = "Tribunal du travail de Goma"
+short_name = "T.T.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-kikwit"
+name = "Tribunal du travail de Kikwit"
+short_name = "T.T.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-kinshasa-gombe"
+name = "Tribunal du travail de Kinshasa/Gombe"
+short_name = "T.T.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-kinshasa-matete"
+name = "Tribunal du travail de Kinshasa/Matete"
+short_name = "T.T.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-kisangani"
+name = "Tribunal du travail de Kisangani"
+short_name = "T.T.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-kolwezi"
+name = "Tribunal du travail de Kolwezi"
+short_name = "T.T.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-lubumbashi"
+name = "Tribunal du travail de Lubumbashi"
+short_name = "T.T.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-du-travail-de-matadi"
+name = "Tribunal du travail de Matadi"
+short_name = "T.T.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-bandundu"
+name = "Tribunal militaire de garnison de Bandundu"
+short_name = "T.M.G.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-beni"
+name = "Tribunal militaire de garnison de Beni"
+short_name = "T.M.G.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-boende"
+name = "Tribunal militaire de garnison de Boende"
+short_name = "T.M.G.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-bukavu"
+name = "Tribunal militaire de garnison de Bukavu"
+short_name = "T.M.G.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-bunia"
+name = "Tribunal militaire de garnison de Bunia"
+short_name = "T.M.G.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-buta"
+name = "Tribunal militaire de garnison de Buta"
+short_name = "T.M.G.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-butembo"
+name = "Tribunal militaire de garnison de Butembo"
+short_name = "T.M.G.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-gbado-lite"
+name = "Tribunal militaire de garnison de Gbado-Lite"
+short_name = "T.M.G.G.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-gemena"
+name = "Tribunal militaire de garnison de Gemena"
+short_name = "T.M.G.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-goma"
+name = "Tribunal militaire de garnison de Goma"
+short_name = "T.M.G.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kalemie"
+name = "Tribunal militaire de garnison de Kalemie"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kamina"
+name = "Tribunal militaire de garnison de Kamina"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kananga"
+name = "Tribunal militaire de garnison de Kananga"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kikwit"
+name = "Tribunal militaire de garnison de Kikwit"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kindu"
+name = "Tribunal militaire de garnison de Kindu"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kinshasa-gombe"
+name = "Tribunal militaire de garnison de Kinshasa/Gombe"
+short_name = "T.M.G.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kinshasa-matete"
+name = "Tribunal militaire de garnison de Kinshasa/Matete"
+short_name = "T.M.G.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kinshasa-nd-jili"
+name = "Tribunal militaire de garnison de Kinshasa/Nd'jili"
+short_name = "T.M.G.K.N.J."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kinshasa-ngaliema"
+name = "Tribunal militaire de garnison de Kinshasa/Ngaliema"
+short_name = "T.M.G.K.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kipushi"
+name = "Tribunal militaire de garnison de Kipushi"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kisangani"
+name = "Tribunal militaire de garnison de Kisangani"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kitona"
+name = "Tribunal militaire de garnison de Kitona"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-kolwezi"
+name = "Tribunal militaire de garnison de Kolwezi"
+short_name = "T.M.G.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-likasi"
+name = "Tribunal militaire de garnison de Likasi"
+short_name = "T.M.G.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-lisala"
+name = "Tribunal militaire de garnison de Lisala"
+short_name = "T.M.G.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-lodja"
+name = "Tribunal militaire de garnison de Lodja"
+short_name = "T.M.G.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-lubumbashi"
+name = "Tribunal militaire de garnison de Lubumbashi"
+short_name = "T.M.G.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-matadi"
+name = "Tribunal militaire de garnison de Matadi"
+short_name = "T.M.G.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-mbandaka"
+name = "Tribunal militaire de garnison de Mbandaka"
+short_name = "T.M.G.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-mbanza-ngungu"
+name = "Tribunal militaire de garnison de Mbanza-Ngungu"
+short_name = "T.M.G.M.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-mbuji-mayi"
+name = "Tribunal militaire de garnison de Mbuji-Mayi"
+short_name = "T.M.G.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-mwene-ditu"
+name = "Tribunal militaire de garnison de Mwene-Ditu"
+short_name = "T.M.G.M.D."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-de-tshikapa"
+name = "Tribunal militaire de garnison de Tshikapa"
+short_name = "T.M.G.T."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-d-isiro"
+name = "Tribunal militaire de garnison d'Isiro"
+short_name = "T.M.G.I."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-militaire-de-garnison-d-uvira"
+name = "Tribunal militaire de garnison d'Uvira"
+short_name = "T.M.G.U."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-bandundu"
+name = "Tribunal pour enfants de Bandundu"
+short_name = "T.P.E.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-beni"
+name = "Tribunal pour enfants de Beni"
+short_name = "T.P.E.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-bukavu"
+name = "Tribunal pour enfants de Bukavu"
+short_name = "T.P.E.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-bunia"
+name = "Tribunal pour enfants de Bunia"
+short_name = "T.P.E.B."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-gemena"
+name = "Tribunal pour enfants de Gemena"
+short_name = "T.P.E.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-goma"
+name = "Tribunal pour enfants de Goma"
+short_name = "T.P.E.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kalemie"
+name = "Tribunal pour enfants de Kalemie"
+short_name = "T.P.E.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kananga"
+name = "Tribunal pour enfants de Kananga"
+short_name = "T.P.E.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kikwit"
+name = "Tribunal pour enfants de Kikwit"
+short_name = "T.P.E.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kindu"
+name = "Tribunal pour enfants de Kindu"
+short_name = "T.P.E.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kinshasa-gombe"
+name = "Tribunal pour enfants de Kinshasa/Gombe"
+short_name = "T.P.E.K.G."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kinshasa-kalamu"
+name = "Tribunal pour enfants de Kinshasa/Kalamu"
+short_name = "T.P.E.K.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kinshasa-kinkole"
+name = "Tribunal pour enfants de Kinshasa/Kinkole"
+short_name = "T.P.E.K.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kinshasa-matete"
+name = "Tribunal pour enfants de Kinshasa/Matete"
+short_name = "T.P.E.K.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kinshasa-ngaliema"
+name = "Tribunal pour enfants de Kinshasa/Ngaliema"
+short_name = "T.P.E.K.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kisangani"
+name = "Tribunal pour enfants de Kisangani"
+short_name = "T.P.E.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-kolwezi"
+name = "Tribunal pour enfants de Kolwezi"
+short_name = "T.P.E.K."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-lubumbashi"
+name = "Tribunal pour enfants de Lubumbashi"
+short_name = "T.P.E.L."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-matadi"
+name = "Tribunal pour enfants de Matadi"
+short_name = "T.P.E.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-mbandaka"
+name = "Tribunal pour enfants de Mbandaka"
+short_name = "T.P.E.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-mbanza-ngungu"
+name = "Tribunal pour enfants de Mbanza-Ngungu"
+short_name = "T.P.E.M.N."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-mbuji-mayi"
+name = "Tribunal pour enfants de Mbuji-Mayi"
+short_name = "T.P.E.M.M."
+branch = "judicial"
+
+[[jurisdictions]]
+key = "tribunal-pour-enfants-de-songololo"
+name = "Tribunal pour enfants de Songololo"
+short_name = "T.P.E.S."
+branch = "judicial"

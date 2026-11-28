@@ -6,7 +6,7 @@
 # reads them as the subject’s introducer. `modifiant et complétant` is not
 # listed: the parser joins `modifiant` and `complétant` and keeps both
 # relations, as EC06 requires. `spec` is the annotation specification’s
-# relation and `relation_type` the platform’s Relation Type.
+# relation and `relation_type` the Relation Type of `data/catalogues/relation_types.toml`.
 
 # Application and execution.
 [[vocabulary.title_operators]]
@@ -384,7 +384,7 @@ words = ["portant", "interpretation"]
 spec = "other"
 relation_type = "interprets"
 
-# Creation, institution and organisation. The platform has no `creates`
+# Creation, institution and organisation. The catalogue has no `creates`
 # Relation Type: an act that creates something and names another act cites it.
 [[vocabulary.title_operators]]
 words = ["portant", "creation"]

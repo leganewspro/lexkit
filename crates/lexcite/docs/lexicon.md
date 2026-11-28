@@ -3,7 +3,7 @@
 Edit the relevant file in [`data/lexicon/`](../data/lexicon/) to change the French catalogue or configure vocabulary.
 Each table or array of tables has its own file. Lexcite joins these files at build time and embeds the result.
 These files are the only copy of the vocabulary. Every vocabulary section is required, and Rust keeps no fallback list.
-The Rust lists in `src/lexicon/` hold only the platform's Work Types, Jurisdictions, and Relation Types.
+Work Types, Jurisdictions, and Relation Types live in [`data/catalogues/`](../data/catalogues/).
 
 ## French document types
 
@@ -28,7 +28,7 @@ the longest complete form.
 
 [`aliases.toml`](../data/lexicon/aliases.toml) holds the phrases for both `lexcite types` and the annotation reader used by
 `parse`, `normalize`, and `cite`. Add a `type_key` for French taxonomy recognition. Add `annotations` to specify the annotation
-`value`, platform `work_type`, and `family` for the same forms. Each annotation applies to every form in its entry. Entries
+`value`, catalogued `work_type`, and `family` for the same forms. Each annotation applies to every form in its entry. Entries
 with only `annotations` preserve readings such as `amending-finance-law`, while `types` reads the generic « Loi » alias.
 
 The build generates the annotation tables from these entries. The annotation reader handles matching and precedence in Rust.
@@ -39,7 +39,7 @@ form with a spaced hyphen variant, set `allows_spaced_hyphen = true`.
 
 The vocabulary tables control title boundaries, title operators, scope terms, month names and aliases, jurisdiction openings
 and aliases, reference prefixes, and party markers. Lexcite validates them when it first loads the bundle, and
-`cargo test` fails on a duplicate word, an unknown platform key, or a title operator `spec` the annotation schema rejects.
+`cargo test` fails on a duplicate word, an unknown catalogue key, or a title operator `spec` the annotation schema rejects.
 
 To add a new table file, list it in `DEFAULT_LEXICON` in `src/lexicon/vocabulary.rs`. The relation phrases of `cite`
 are regular expressions in `src/citation/phrases.rs`. They describe verb endings and voice, so they stay in Rust.
@@ -48,16 +48,21 @@ are regular expressions in `src/citation/phrases.rs`. They describe verb endings
 
 [`rolls.toml`](../data/lexicon/rolls.toml) gives each rôle a French label and a stable key. `RCONST` and « Rôle constitutionnel »
 both resolve to `role-constitutionnel`. The first code in `codes` is used when the input spells out the label.
-Each entry's `work_type` is the platform case-law Work Type that the annotation and schema 3 outputs emit.
+Each entry's `work_type` is the case-law Work Type that the annotation and schema 3 outputs emit.
 
 [`appeals.toml`](../data/lexicon/appeals.toml) records « Recours en annulation ». `RA` reads as `recours-en-annulation` at
 the Conseil d'État and as `role-administratif` by default. Use `lexcite::lexicon::procedure_key` for the French key.
 
-## Platform keys and checks
+## Catalogues
 
-`src/lexicon/jurisdictions.rs` and `src/lexicon/work_types.rs` mirror the Leganews `jurisdictions` and `work_types` tables.
-When the platform adds or renames a key, run `make lexcite.dataset` from the workspace root and commit the CSV files with
-the regenerated lists. Use the `annotations` in `aliases.toml` to map document types to the annotation and schema 3 outputs.
+Lexcite owns three catalogues in [`data/catalogues/`](../data/catalogues/): Work Types, Jurisdictions, and Relation Types.
+The build generates `WORK_TYPES`, `JURISDICTIONS`, and `RELATION_TYPES` from them, and rejects a duplicate key, an unknown
+parent, Work Kind, or branch. A Jurisdiction's folded name words and its abbreviation come from `name` and `short_name`;
+an abbreviation two Jurisdictions share is dropped.
+
+Their keys are what `normalize`, `cite`, and `identify` emit. An application that stores these outputs keeps its own
+tables in step with the catalogues. Lexcite reads nothing from it. Use the `annotations` in `aliases.toml` to map
+document types to the annotation and schema 3 outputs.
 When adding an annotation document type or relation, update the annotation schema and its specification version.
 
 Run `cargo test --workspace` to validate the catalogue and parser. Run `make lexcite.benchmark` to check what changed on the corpus.

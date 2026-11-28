@@ -16,7 +16,7 @@ use crate::text::Text;
 pub(crate) struct Head {
     /// The Jurisdiction a decision names, or the corpus names beside it.
     pub(crate) jurisdiction: Option<Mention>,
-    /// The key of the platform Jurisdiction, when its name designates one.
+    /// The key of the catalogued Jurisdiction, when its name designates one.
     pub(crate) jurisdiction_key: Option<&'static str>,
     /// The legal order (`CD`, `OHADA`).
     pub(crate) legal_order: &'static str,

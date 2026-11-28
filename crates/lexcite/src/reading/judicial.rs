@@ -4,8 +4,8 @@
 //! A judicial title does not follow the normative shape. It may open with its
 //! Jurisdiction (`CCJA : …`), name the parties before the decision
 //! (`X C/ Y -Arrêt n° 168/2023 du 13 juillet 2023`), or name only a roll
-//! (`Cour constitutionnelle : R.const. 2245`). The platform rewrites legacy
-//! titles, dropping a held Jurisdiction into the Work metadata and spelling out
+//! (`Cour constitutionnelle : R.const. 2245`). A rewritten legacy title drops
+//! a catalogued Jurisdiction into the Work metadata and spells out
 //! the roll (`Arrêt Rôle Constitutionnel 1699 du 15 mars 2022`), so a
 //! Jurisdiction may also arrive as a hint beside the title.
 

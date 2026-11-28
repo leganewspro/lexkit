@@ -1,8 +1,8 @@
 //! The rolls of a court: how a case number names the roll a decision is filed
-//! on, and the Work Type the platform files it under.
+//! on, and the Work Type a decision on that roll has.
 //!
 //! The bundled catalogue recognises both the French label and short codes of
-//! a rôle or an appeal. Schema 3 maps the recognised procedure to a platform Work Type.
+//! a rôle or an appeal. Schema 3 maps the recognised procedure to its Work Type.
 //!
 //! The short code is the canonical form of a roll: it is tied to the case
 //! number (`RC1606`), so indexing and fingerprinting match on it, where
@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use super::{WorkKind, PLATFORM_WORK_TYPES};
+use super::{WorkKind, WORK_TYPES};
 use crate::lexicon::vocabulary::{active, ProcedureEntry};
 use crate::text::{tokens, Text};
 
@@ -54,10 +54,7 @@ fn spelled_roll(roll: &str) -> Option<&'static str> {
     LABELS
         .get_or_init(|| {
             let mut labels = HashMap::new();
-            for work_type in PLATFORM_WORK_TYPES
-                .iter()
-                .filter(|t| t.kind == WorkKind::CaseLaw)
-            {
+            for work_type in WORK_TYPES.iter().filter(|t| t.kind == WorkKind::CaseLaw) {
                 labels
                     .entry(folded_words(work_type.name))
                     .or_insert(work_type.key);

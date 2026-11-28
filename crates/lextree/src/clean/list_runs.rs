@@ -2,7 +2,7 @@
 //!
 //! A numbered line is a list item only inside a run that starts at 1 and counts one by one, because Markdown numbers a
 //! list itself from its first item and would renumber a run that starts at 36. The nesting level of an item follows
-//! from its indentation. This is the platform's `CleanupBlock` and `ListRuns`.
+//! from its indentation.
 
 use std::collections::{BTreeMap, BTreeSet};
 

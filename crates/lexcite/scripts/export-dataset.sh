@@ -1,5 +1,8 @@
 #!/usr/bin/env sh
-# Export the corpus titles of the Leganews platform into dataset/.
+# Refresh the corpus snapshot in dataset/ from the Leganews platform.
+#
+# The snapshot is test and benchmark input only. Lexcite's code and catalogues
+# never read it.
 #
 # Reads the dev database of the platform (container leganews-postgres-1, database app)
 # and writes its CSV files. Run it from the repository root after a platform import.
@@ -40,19 +43,4 @@ psql "\copy (
     order by fingerprint nulls last, id
 ) to stdout with csv header" > "$OUT/identified_works.csv"
 
-psql "\copy (
-    select t.taxonomy, t.name, t.kind, t.active, p.taxonomy as parent
-    from work_types t
-    left join work_types p on p.id = t.parent_id
-    order by t.kind, t.taxonomy
-) to stdout with csv header" > "$OUT/work_types.csv"
-
-psql "\copy (
-    select taxonomy, name, short_name, branch
-    from jurisdictions
-    where active
-    order by branch, taxonomy
-) to stdout with csv header" > "$OUT/jurisdictions.csv"
-
 wc -l "$OUT"/*.csv
-echo "jurisdictions changed? regenerate the lexicon list: python3 scripts/gen_jurisdictions.py"

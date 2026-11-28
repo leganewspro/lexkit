@@ -7,7 +7,7 @@
 
 use super::{pattern, replace, Recorder, Rule};
 
-// These rules were regular expressions with lookarounds on the platform (`(?<=\S) {3,}(?=\S)`,
+// These rules were first regular expressions with lookarounds (`(?<=\S) {3,}(?=\S)`,
 // `(?<=\S)[ \x{00A0}\x{202F}]{2,}` and `(?m)[ \t]+$|^ +(?=(?!(?:-|\d+\.) )\S)`, the last without the `u` flag).
 // A backtracking engine over a whole text is slow, so they are written as scans that give the same matches.
 pattern!(BLANK_STACK, r"\n{3,}");

@@ -20,7 +20,7 @@ pub enum Direction {
 /// A relation phrase found in a text.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RelationPhrase {
-    /// Platform Relation Type (`amends`, `repeals`, `based-on`, …).
+    /// Relation Type (`amends`, `repeals`, `based-on`, …).
     pub relation_type: &'static str,
     pub direction: Direction,
     #[serde(skip)]
@@ -148,7 +148,7 @@ pub fn relation_phrases(t: &Text) -> Vec<RelationPhrase> {
     kept
 }
 
-/// The partial Relation Type of a narrowed effect, when the platform has one.
+/// The partial Relation Type of a narrowed effect, when the catalogue has one.
 pub fn partial_of(relation_type: &str) -> Option<&'static str> {
     match relation_type {
         "amends" => Some("partially-amends"),
@@ -162,17 +162,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_phrase_names_a_platform_relation_type() {
+    fn every_phrase_names_a_catalogued_relation_type() {
         let partials = ["partially-amends", "partially-repeals"];
         for e in catalogue() {
             assert!(
-                crate::lexicon::PLATFORM_RELATION_TYPES.contains(&e.relation_type),
-                "{} is not a platform Relation Type",
+                crate::lexicon::RELATION_TYPES.contains(&e.relation_type),
+                "{} is not a catalogued Relation Type",
                 e.relation_type
             );
         }
         for p in partials {
-            assert!(crate::lexicon::PLATFORM_RELATION_TYPES.contains(&p));
+            assert!(crate::lexicon::RELATION_TYPES.contains(&p));
         }
     }
 

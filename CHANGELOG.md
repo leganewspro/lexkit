@@ -18,6 +18,11 @@ Every crate of the workspace has one version, and one release publishes every to
 - Save the Lexcite 0.10.1 benchmark baseline. The corpus now has 287 insufficient titles instead of 155, because an
   agreement dated without signatories or a reference number no longer forms a fingerprint. `parse` runs in 0.057 s
   instead of 0.145 s.
+- Lexcite owns its Work Type, Jurisdiction, and Relation Type catalogues in `crates/lexcite/data/catalogues/`, and the
+  build generates `lexicon::WORK_TYPES`, `lexicon::JURISDICTIONS`, and `lexicon::RELATION_TYPES` from them. The
+  `PLATFORM_*` constants, the generators that read platform exports, and the `work_types.csv` and `jurisdictions.csv`
+  snapshots are gone. `dataset/` keeps the corpus snapshot for tests and benchmarks only. Keys and output are unchanged.
+- Describe Lexcite and Lextree in their own terms in code comments instead of naming platform classes and plans.
 - Remove the unused `[[vocabulary.citation_phrases]]` table. `cite` reads relation phrases only from its built-in patterns.
 - Speed up Lexcite type and title operator matching by reusing folded words and checking only phrases with a matching first word.
 - Limit French type lookup at the start of a title to its candidate phrases.

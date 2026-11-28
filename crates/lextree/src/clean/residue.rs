@@ -2,8 +2,8 @@
 //!
 //! The cleanup judges itself by its own report, which proves nothing about what it missed. This check reads a text
 //! again with independent patterns for each artifact and returns one count per artifact. Run on a source it is the
-//! "before" figure; run on a Working Text it must read zero, which is the acceptance test of the cleanup. This is the
-//! platform's `CleanupResidue`; its patterns without the `u` flag read `\s`, `\d` and `\b` as ASCII classes.
+//! "before" figure; run on a Working Text it must read zero, which is the acceptance test of the cleanup. Its patterns
+//! read `\s`, `\d` and `\b` as ASCII classes.
 
 use super::{pattern, replace};
 

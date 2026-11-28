@@ -1,12 +1,16 @@
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fmt::Write;
 use std::fs;
 use std::path::PathBuf;
 
-use lexkit::text::Text;
+use lexkit::text::{fold_char, is_combining, Text};
 use serde::Deserialize;
 
 const ALIASES: &str = "data/lexicon/aliases.toml";
+const WORK_TYPES: &str = "data/catalogues/work_types.toml";
+const JURISDICTIONS: &str = "data/catalogues/jurisdictions.toml";
+const RELATION_TYPES: &str = "data/catalogues/relation_types.toml";
 
 #[derive(Deserialize)]
 struct AliasTable {
@@ -54,6 +58,16 @@ enum Mode {
 }
 
 fn main() {
+    let destination = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
+    fs::write(
+        destination.join("document_patterns.rs"),
+        document_patterns(),
+    )
+    .expect("write document patterns");
+    fs::write(destination.join("catalogues.rs"), catalogues()).expect("write catalogues");
+}
+
+fn document_patterns() -> String {
     println!("cargo:rerun-if-changed={ALIASES}");
     let source = fs::read_to_string(ALIASES).expect("read bundled document aliases");
     let table: AliasTable = toml::from_str(&source).expect("parse bundled document aliases");
@@ -122,7 +136,155 @@ fn main() {
     }
     let bare_order = bare_order.expect("missing bare order pattern");
     writeln!(output, "pub const BARE_ORDER: DocumentType = {bare_order};").unwrap();
+    output
+}
 
-    let destination = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
-    fs::write(destination.join("document_patterns.rs"), output).expect("write document patterns");
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WorkTypeTable {
+    work_types: Vec<WorkTypeEntry>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WorkTypeEntry {
+    key: String,
+    name: String,
+    kind: String,
+    parent: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct JurisdictionTable {
+    jurisdictions: Vec<JurisdictionEntry>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct JurisdictionEntry {
+    key: String,
+    name: String,
+    short_name: Option<String>,
+    branch: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RelationTypeTable {
+    relation_types: Vec<RelationTypeEntry>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RelationTypeEntry {
+    key: String,
+}
+
+fn read<T: serde::de::DeserializeOwned>(path: &str) -> T {
+    println!("cargo:rerun-if-changed={path}");
+    let source = fs::read_to_string(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    toml::from_str(&source).unwrap_or_else(|e| panic!("parse {path}: {e}"))
+}
+
+/// The folded words of a name: lower case, no accents, split on anything
+/// that is not an ASCII letter or digit.
+fn name_words(name: &str) -> Vec<String> {
+    let folded: String = name
+        .chars()
+        .filter(|c| !is_combining(*c))
+        .map(fold_char)
+        .collect();
+    folded
+        .split(|c: char| !c.is_ascii_lowercase() && !c.is_ascii_digit())
+        .filter(|w| !w.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn catalogues() -> String {
+    let work_types: WorkTypeTable = read(WORK_TYPES);
+    let jurisdictions: JurisdictionTable = read(JURISDICTIONS);
+    let relation_types: RelationTypeTable = read(RELATION_TYPES);
+    let mut output = String::new();
+
+    let keys: HashSet<_> = work_types
+        .work_types
+        .iter()
+        .map(|t| t.key.as_str())
+        .collect();
+    assert_eq!(
+        keys.len(),
+        work_types.work_types.len(),
+        "duplicate Work Type key"
+    );
+    writeln!(output, "pub const WORK_TYPES: &[WorkType] = &[").unwrap();
+    for t in &work_types.work_types {
+        let kind = match t.kind.as_str() {
+            "normative-act" => "NormativeAct",
+            "case-law" => "CaseLaw",
+            other => panic!("{}: unknown Work Kind {other:?}", t.key),
+        };
+        if let Some(parent) = &t.parent {
+            assert!(
+                keys.contains(parent.as_str()),
+                "{}: unknown parent {parent}",
+                t.key
+            );
+        }
+        writeln!(
+            output,
+            "    WorkType {{ key: {:?}, name: {:?}, kind: WorkKind::{kind}, parent: {:?} }},",
+            t.key, t.name, t.parent
+        )
+        .unwrap();
+    }
+    writeln!(output, "];\n").unwrap();
+
+    let abbreviation =
+        |j: &JurisdictionEntry| name_words(j.short_name.as_deref().unwrap_or("")).concat();
+    let mut shared = HashMap::<String, usize>::new();
+    for j in &jurisdictions.jurisdictions {
+        *shared.entry(abbreviation(j)).or_default() += 1;
+    }
+    let mut keys = HashSet::new();
+    writeln!(output, "pub const JURISDICTIONS: &[Jurisdiction] = &[").unwrap();
+    for j in &jurisdictions.jurisdictions {
+        assert!(
+            keys.insert(j.key.as_str()),
+            "duplicate Jurisdiction key {}",
+            j.key
+        );
+        let branch = match j.branch.as_str() {
+            "constitutional" => "Constitutional",
+            "judicial" => "Judicial",
+            "administrative" => "Administrative",
+            "international" => "International",
+            other => panic!("{}: unknown branch {other:?}", j.key),
+        };
+        let words = name_words(&j.name);
+        assert!(!words.is_empty(), "{}: a name needs a word", j.key);
+        let short = abbreviation(j);
+        let short = (!short.is_empty() && shared[&short] == 1).then_some(short);
+        writeln!(
+            output,
+            "    Jurisdiction {{ key: {:?}, name: {:?}, words: &{words:?}, abbreviation: {short:?}, branch: JurisdictionBranch::{branch} }},",
+            j.key, j.name
+        )
+        .unwrap();
+    }
+    writeln!(output, "];\n").unwrap();
+
+    let mut keys = HashSet::new();
+    writeln!(output, "pub const RELATION_TYPES: &[&str] = &[").unwrap();
+    for r in &relation_types.relation_types {
+        assert!(
+            keys.insert(r.key.as_str()),
+            "duplicate Relation Type {}",
+            r.key
+        );
+        writeln!(output, "    {:?},", r.key).unwrap();
+    }
+    writeln!(output, "];").unwrap();
+    output
 }

@@ -1,14 +1,14 @@
 //! The closed catalogue of changes the cleanup may make, with the class of each one.
 //!
-//! The platform's plan 52 (section 7) names the rules by letter: A for characters, B for whitespace and lines, C for
+//! The rules are named by letter: A for characters, B for whitespace and lines, C for
 //! Markdown and HTML, D for page chrome. A rule outside this catalogue cannot touch a text, and the report counts every
 //! edit under one of these rules, so a reviewer can tell what happened to a source without reading a diff. The codes
-//! are the platform's `CleanupRule` values, and the variants are declared in their natural order (`B4` before `B4a`,
+//! are stable keys stored with a Working Text, and the variants are declared in their natural order (`B4` before `B4a`,
 //! `C9` before `C10`), the order the report writes them in.
 
 use serde::Serialize;
 
-/// One rule of the catalogue. Its code is what the report and the platform store.
+/// One rule of the catalogue. Its code is what the report writes and a caller stores.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Rule {
     ControlCharacters,

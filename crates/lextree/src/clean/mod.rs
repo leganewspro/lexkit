@@ -1,14 +1,13 @@
 //! Cleans a text of any origin into a Working Text of paragraphs, lists and tables, and reports what it changed.
 //!
-//! This is the platform's text cleanup (plan 52, `TextCleanupPipeline`), moved here so it runs at native speed beside
-//! the structure reading that follows it. The steps run in a fixed order: characters, HTML, glued headings, hyphen
+//! The cleanup runs at native speed beside the structure reading that follows it. The steps run in a fixed order: characters, HTML, glued headings, hyphen
 //! runs, inline markup, blocks, whitespace. Entities are decoded before the Markdown is read, a bold heading is cut
 //! from the text before its markers go, the inline markers go before the blocks are read so a bold-wrapped list item
 //! is the list item it is, and the spacing is settled last.
 //!
-//! Every step is a pure function of the text: no state between calls, no provider, no file. The rules keep the
-//! behaviour of the PHP implementation, character for character, and its catalogue version ([`RULES_VERSION`]), so a
-//! Working Text the platform stored is the one lextree writes for the same source. A text that is only chrome gives an
+//! Every step is a pure function of the text: no state between calls, no provider, no file. The rules follow PHP's
+//! string and regular expression semantics character for character (see `php`), and [`RULES_VERSION`] names the
+//! catalogue, so the same source and version always give the same Working Text. A text that is only chrome gives an
 //! empty Working Text, and the caller decides what that means.
 
 mod block;
@@ -33,7 +32,7 @@ pub use report::{Recorder, Report, Sample};
 pub use residue::residue;
 pub use rule::{Rule, RuleClass};
 
-/// The version of the rule catalogue, the platform's `TextCleanupPipeline::VERSION`. An import freezes it with the
+/// The version of the rule catalogue. A caller stores it with the
 /// Working Text it produced, so a later change of the rules is never mistaken for the cleanup that ran.
 pub const RULES_VERSION: u32 = 1;
 

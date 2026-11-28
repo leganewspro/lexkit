@@ -199,7 +199,7 @@ pub fn build(
         m.note = Some(why.to_string());
     }
     // A roll is written in its short form, tied to the case number (`RC1606`).
-    // A judicial number that opens with a roll the platform names (`N° R.P 1083`) is one too.
+    // A judicial number that opens with a known roll (`N° R.P 1083`) is one too.
     let roll_number = scheme == Some(Scheme::Judicial)
         && split_case_number(&raw).is_some_and(|(roll, _)| is_known_roll(roll));
     let canonical = match kind {
@@ -237,8 +237,8 @@ pub fn case_number_after_qualifier(t: &Text, p: usize) -> Option<(usize, usize)>
 }
 
 /// Roll abbreviations that open a judicial case number (`R.const. 2245`,
-/// `RA 271/787-el`, `ROR 648`, `RP 839`), and the spelled-out rolls the
-/// platform writes in rewritten titles (`Rôle Constitutionnel 1699`).
+/// `RA 271/787-el`, `ROR 648`, `RP 839`), and the spelled-out rolls of
+/// rewritten titles (`Rôle Constitutionnel 1699`).
 /// Returns the span of the whole case number, roll included.
 pub fn case_number_at(t: &Text, p: usize) -> Option<(usize, usize)> {
     if p > 0 && t.chars[p - 1].is_alphanumeric() {

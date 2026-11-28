@@ -1,0 +1,38 @@
+# Relation Types: what one act does to another. Lexcite emits `key` as the
+# `relation_type` of title operators and citation phrases.
+
+[[relation_types]]
+key = "cites"
+
+[[relation_types]]
+key = "amends"
+
+[[relation_types]]
+key = "partially-amends"
+
+[[relation_types]]
+key = "repeals"
+
+[[relation_types]]
+key = "partially-repeals"
+
+[[relation_types]]
+key = "implements"
+
+[[relation_types]]
+key = "applies"
+
+[[relation_types]]
+key = "ratifies"
+
+[[relation_types]]
+key = "based-on"
+
+[[relation_types]]
+key = "interprets"
+
+[[relation_types]]
+key = "consolidates"
+
+[[relation_types]]
+key = "replaces"

@@ -1,7 +1,7 @@
-//! The platform Work Type of the Work a title names.
+//! The Work Type of the Work a title names.
 //!
 //! It is the Work Type of the primary act's document type, except for a
-//! decision filed on a roll. As on the platform (`DocketRoles::leading`), a
+//! decision filed on a roll. A
 //! title that opens with a roll, after the Jurisdiction and the word of the
 //! decision, is filed under that roll (« Arrêt R.Const. 291 », « Rôle Pénal
 //! 2695 - … -ARRET du … »), unless the court is a tribunal. A roll further on

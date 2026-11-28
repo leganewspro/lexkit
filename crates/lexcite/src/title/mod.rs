@@ -41,7 +41,7 @@ pub struct Options {
     pub csv_date: Option<String>,
     /// The Jurisdiction the corpus files the Work under, when the title omits it.
     pub jurisdiction: Option<String>,
-    /// The platform Work Kind (`case-law`, `normative-act`), when known.
+    /// The Work Kind (`case-law`, `normative-act`), when known.
     pub work_kind: Option<String>,
 }
 

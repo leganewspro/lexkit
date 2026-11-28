@@ -10,7 +10,7 @@
 //! du 3 mars 2022 - X c/ Y »). A roll is written in its short form, tied to the
 //! case number (`RC1606`, not `Rôle Civil 1606`). It is a display form, not an identity.
 
-use crate::lexicon::{display_case_number, is_known_roll, split_case_number, PLATFORM_WORK_TYPES};
+use crate::lexicon::{display_case_number, is_known_roll, split_case_number, WORK_TYPES};
 use crate::reading::date::french;
 use crate::reading::reference::prefix_at;
 use crate::record::{Act, Record, ReferenceKind};
@@ -64,7 +64,7 @@ pub(crate) fn canonical_title(rec: &Record) -> String {
     head.push_str(&t.slice(at, end));
 
     // What precedes the identification, without the pieces that moved or left:
-    // a held Jurisdiction opening the title is Work metadata, as on the platform,
+    // a catalogued Jurisdiction opening the title is Work metadata,
     // and a leading roll now stands in the head.
     let mut skipped = Vec::new();
     if let (Some(_), Some((s, e))) = (
@@ -156,7 +156,7 @@ fn edits_of(t: &Text, primary: &Act) -> (Vec<Edit>, Option<Edit>) {
     (edits, leading_roll)
 }
 
-/// A number that opens with a roll the platform names, as a title writes it.
+/// A number that opens with a known roll, as a title writes it.
 fn judicial_roll_number(raw: &str) -> Option<String> {
     let (roll, _) = split_case_number(raw)?;
     is_known_roll(roll)
@@ -190,10 +190,7 @@ fn prefix_start(t: &Text, p: usize) -> Option<usize> {
 /// `Décret`), else the title's own words (`Note de service`, `Code de bonne conduite`).
 fn type_label(raw: &str) -> String {
     let words = folded_words(raw);
-    if let Some(t) = PLATFORM_WORK_TYPES
-        .iter()
-        .find(|t| folded_words(t.name) == words)
-    {
+    if let Some(t) = WORK_TYPES.iter().find(|t| folded_words(t.name) == words) {
         return tidy(t.name);
     }
     let raw = tidy(raw);
@@ -218,7 +215,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_type_takes_the_platform_spelling_only_when_the_words_are_the_same() {
+    fn a_type_takes_the_catalogue_spelling_only_when_the_words_are_the_same() {
         assert_eq!(type_label("ARRETE MINISTERIEL"), "Arrêté ministériel");
         assert_eq!(type_label("Decret"), "Décret");
         assert_eq!(type_label("ORDONNANCE"), "Ordonnance");

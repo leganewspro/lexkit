@@ -2,7 +2,7 @@
 //!
 //! The JSON written by serde is the record of section 3 and validates against
 //! `schema/annotation.schema.v1.json`. Fields that only serve the crate
-//! (platform keys, where the primary zone ends) are skipped on output, since
+//! (catalogue keys, where the primary zone ends) are skipped on output, since
 //! the schema refuses unknown properties.
 
 use serde::{Serialize, Serializer};
@@ -147,7 +147,7 @@ pub struct DocumentTypeMention {
     #[serde(flatten)]
     pub m: Mention,
     pub value: Option<&'static str>,
-    /// Platform Work Type key, kept for normalisation, not in the record.
+    /// Work Type key, kept for normalisation, not in the record.
     #[serde(skip)]
     pub work_type: Option<&'static str>,
     #[serde(skip)]
@@ -181,7 +181,7 @@ pub enum Role {
 pub struct Relation {
     /// Value of the specification's `relations` list.
     pub spec: &'static str,
-    /// Relation Type of the platform.
+    /// Relation Type key (`data/catalogues/relation_types.toml`).
     pub relation_type: &'static str,
 }
 
@@ -241,8 +241,8 @@ pub enum AppliesTo {
 }
 
 /// What a title says the act is about: the clause after its introducer
-/// (« portant … »), the specification's `subject`. Not a Subject of the
-/// platform, which is a legal topic within a Classification.
+/// (« portant … »), the specification's `subject`. Not a legal topic or
+/// classification.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SubjectClause {
     #[serde(flatten)]
@@ -251,8 +251,8 @@ pub struct SubjectClause {
 }
 
 /// The legal order a title belongs to: the specification's `jurisdiction`
-/// field (`CD`, `CD-<province>`, `OHADA`, `INTL`, rule G10). Not a Jurisdiction
-/// of the platform: that is the court, `Record::jurisdiction`.
+/// field (`CD`, `CD-<province>`, `OHADA`, `INTL`, rule G10). Not a
+/// Jurisdiction: that is the court, `Record::jurisdiction`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct LegalOrder {
     pub value: Option<&'static str>,
@@ -382,8 +382,7 @@ pub enum Origin {
 }
 
 /// Where a record comes from (dataset, row, corpus date): the specification's
-/// `source`. Not a Work Source of the platform, which is the publisher a Work
-/// was collected from.
+/// `source`. Not the publisher a Work was collected from.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Provenance {
     pub dataset: String,
@@ -427,11 +426,11 @@ pub struct Record {
     /// title is operators, cited acts and the subject.
     #[serde(skip)]
     pub head_end: usize,
-    /// The key of the platform Jurisdiction (`jurisdictions.taxonomy`), when the
+    /// The key of the catalogued Jurisdiction, when the
     /// Jurisdiction's name designates one. Kept for normalisation, not in the record.
     #[serde(skip)]
     pub jurisdiction_key: Option<&'static str>,
-    /// The platform Work Type of the Work the title names: the primary act's,
+    /// The Work Type of the Work the title names: the primary act's,
     /// or the roll a decision is filed on. Kept for normalisation, not in the record.
     #[serde(skip)]
     pub work_type: Option<&'static str>,

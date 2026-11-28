@@ -1,7 +1,7 @@
 //! The few PHP string functions whose exact behaviour the cleanup rules depend on.
 //!
-//! The rules were written and measured in PHP on the platform, and a Working Text must not change when the same rules
-//! run here. `trim` without a character list strips `" \t\n\r\0\x0B"` and nothing else: a no-break space is text.
+//! The rules were first written and measured in PHP, and a Working Text must not change between the two
+//! implementations. `trim` without a character list strips `" \t\n\r\0\x0B"` and nothing else: a no-break space is text.
 //! `mb_strimwidth` cuts by display width, where an East Asian wide character counts two. `(int)` reads the ASCII digits
 //! a string starts with.
 

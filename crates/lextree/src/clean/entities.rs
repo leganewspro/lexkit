@@ -1,7 +1,7 @@
 //! The named character references PHP's `html_entity_decode` reads with `ENT_QUOTES | ENT_HTML5`, generated.
 //!
 //! The names are those of the WHATWG list (<https://html.spec.whatwg.org/entities.json>) that end with a semicolon, each
-//! kept with the text PHP decodes it to, so lextree decodes an entity exactly as the platform's cleanup did. Sorted
+//! kept with the text PHP decodes it to, so lextree decodes an entity exactly as PHP does. Sorted
 //! by name in byte order for a binary search. Regenerate it with `scripts/gen_entities.php`.
 
 pub(super) static NAMED: &[(&str, &str)] = &[

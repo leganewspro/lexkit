@@ -1,28 +1,25 @@
-//! Document type recognition, platform keys and vocabulary for the title and citation readers.
+//! Document type recognition, catalogue keys and vocabulary for the title and citation readers.
 //!
 //! The document type patterns use folded words (lower-case, no accents). Where several document types match
 //! at one position, the longest phrase wins, so the order of a list does not
 //! matter (`loi de finances rectificative` is not a `loi de finances`). Each entry
 //! names both vocabularies it belongs to: the closed `document_type` value of
-//! the annotation specification, and the Work Type key of the Leganews
-//! platform, which is finer (an `arrêté départemental` is `other` for the
-//! specification and `departmental-order` for the platform). The Work Types
-//! themselves are the platform's data, generated into `work_types.rs`.
+//! the annotation specification, and the Work Type key, which is finer (an
+//! `arrêté départemental` is `other` for the specification and
+//! `departmental-order` as a Work Type). The Work Types, Jurisdictions and
+//! Relation Types are Lexcite's own catalogues in `data/catalogues/`.
 //!
 //! Each list lives in its own file and is plain data: adding a word is adding a
-//! line. The tests below check every list against the schema and the platform,
+//! line. The tests below check every list against the schema and the catalogues,
 //! so a wrong entry fails `cargo test` (see `docs/lexicon.md`).
 
-mod jurisdictions;
-mod operators;
+mod catalogues;
 mod rolls;
 mod scope;
 pub mod types;
 pub(crate) mod vocabulary;
-mod work_types;
 
-pub use jurisdictions::PLATFORM_JURISDICTIONS;
-pub use operators::PLATFORM_RELATION_TYPES;
+pub use catalogues::{JURISDICTIONS, RELATION_TYPES, WORK_TYPES};
 pub use rolls::{
     canonical_case_number, display_case_number, is_known_roll, procedure_key, roll_code,
     roll_work_type, split_case_number,
@@ -31,7 +28,6 @@ pub use scope::is_scope_adverb;
 pub(crate) use types::patterns::COMPOUND_TYPES;
 pub use types::patterns::{ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES};
 pub use vocabulary::DEFAULT_LEXICON;
-pub use work_types::PLATFORM_WORK_TYPES;
 
 /// The coarse family of an act (specification, section 2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
@@ -47,13 +43,13 @@ pub enum Family {
 }
 
 /// One way of naming a type of act: its words, the specification's
-/// `document_type` value, its platform Work Type and its family.
+/// `document_type` value, its Work Type and its family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DocumentType {
     pub words: &'static [&'static str],
     /// Value of the specification's closed `document_type` list.
     pub spec: &'static str,
-    /// Work Type key of the platform (`taxonomy` of `work_types`).
+    /// Work Type key (`data/catalogues/work_types.toml`).
     pub work_type: &'static str,
     pub family: Family,
 }
@@ -73,7 +69,7 @@ const fn kind(
     }
 }
 
-/// The broad branch of legal authority of a Jurisdiction (platform glossary).
+/// The broad branch of legal authority of a Jurisdiction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum JurisdictionBranch {
     Constitutional,
@@ -82,14 +78,13 @@ pub enum JurisdictionBranch {
     International,
 }
 
-/// A Jurisdiction of the platform (`jurisdictions` table): a legal authority
-/// or court system a decision is filed under. Generated into
-/// `jurisdictions.rs` by `scripts/gen_jurisdictions.py`.
+/// A catalogued Jurisdiction (`data/catalogues/jurisdictions.toml`): a legal authority
+/// or court system a decision is filed under.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Jurisdiction {
     /// The `taxonomy` key (`cour-commune-de-justice-et-d-arbitrage`).
     pub key: &'static str,
-    /// The name as the platform writes it.
+    /// The name as the catalogue writes it.
     pub name: &'static str,
     /// The folded words of the name, split on anything but letters and digits.
     pub words: &'static [&'static str],
@@ -109,27 +104,26 @@ impl Jurisdiction {
         }
     }
 
-    /// The Jurisdiction the platform files under `key`.
+    /// The catalogued Jurisdiction with this `key`.
     pub fn by_key(key: &str) -> Option<&'static Jurisdiction> {
-        PLATFORM_JURISDICTIONS.iter().find(|j| j.key == key)
+        JURISDICTIONS.iter().find(|j| j.key == key)
     }
 }
 
-/// The Work Kind of a Work Type (platform glossary): a norm or a decision of a court.
+/// The Work Kind of a Work Type: a norm or a decision of a court.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkKind {
     NormativeAct,
     CaseLaw,
 }
 
-/// A Work Type of the platform (`work_types` table): the kind of a text, such
-/// as a law or a ruling. The platform and lexcite share this list; it is
-/// generated into `work_types.rs` by `scripts/gen_work_types.py`.
+/// A Work Type (`data/catalogues/work_types.toml`): the kind of a text, such
+/// as a law or a ruling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WorkType {
     /// The `taxonomy` key (`ministerial-order`).
     pub key: &'static str,
-    /// The French name as the platform writes it (`Arrêté ministériel`).
+    /// The French name as the catalogue writes it (`Arrêté ministériel`).
     pub name: &'static str,
     pub kind: WorkKind,
     /// The key of the type it is a kind of (`order`), if any.
@@ -137,13 +131,13 @@ pub struct WorkType {
 }
 
 impl WorkType {
-    /// The Work Type the platform files under `key`.
+    /// The catalogued Work Type with this `key`.
     pub fn by_key(key: &str) -> Option<&'static WorkType> {
-        PLATFORM_WORK_TYPES.iter().find(|t| t.key == key)
+        WORK_TYPES.iter().find(|t| t.key == key)
     }
 }
 
-/// The French name of a Work Type, as the platform writes it.
+/// The French name of a Work Type, as the catalogue writes it.
 pub fn work_type_label(key: &str) -> Option<&'static str> {
     WorkType::by_key(key).map(|t| t.name)
 }
@@ -167,7 +161,7 @@ fn is_ancestor(ancestor: &str, mut key: &str) -> bool {
 /// and the finer types that are a kind of it (a citation of « l'arrêté » can name an arrêté
 /// ministériel; a citation of an arrêté ministériel can name an act the corpus files as an arrêté).
 pub fn related_work_types(key: &str) -> Vec<&'static str> {
-    PLATFORM_WORK_TYPES
+    WORK_TYPES
         .iter()
         .map(|t| t.key)
         .filter(|k| work_types_compatible(k, key))
@@ -190,7 +184,7 @@ pub fn work_types_compatible(a: &str, b: &str) -> bool {
     a == b || is_ancestor(a, b) || is_ancestor(b, a)
 }
 
-/// The key itself when the platform holds it, else its nearest held ancestor.
+/// The key itself when it is catalogued, else its nearest catalogued ancestor.
 pub fn held_work_type(key: &str) -> Option<&'static str> {
     let mut k = key;
     loop {
@@ -206,11 +200,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_document_type_names_a_platform_work_type() {
+    fn every_document_type_names_a_catalogued_work_type() {
         for k in all_types() {
             assert!(
                 WorkType::by_key(k.work_type).is_some(),
-                "{:?} has Work Type {:?}, which the platform does not hold",
+                "{:?} has Work Type {:?}, which the catalogue does not hold",
                 k.words,
                 k.work_type
             );
@@ -235,7 +229,7 @@ mod tests {
 
     #[test]
     fn every_parent_is_a_work_type_of_the_same_kind() {
-        for t in PLATFORM_WORK_TYPES {
+        for t in WORK_TYPES {
             if let Some(p) = t.parent {
                 let parent = WorkType::by_key(p).unwrap_or_else(|| panic!("{}: no {p}", t.key));
                 assert_eq!(parent.kind, t.kind, "{} and its parent {p}", t.key);
@@ -244,7 +238,7 @@ mod tests {
     }
 
     #[test]
-    fn finer_types_fit_the_types_the_platform_holds() {
+    fn finer_types_fit_the_broader_catalogued_types() {
         assert!(work_types_compatible("amending-finance-law", "law"));
         assert!(work_types_compatible("order", "prefectural-order"));
         assert!(work_types_compatible(
@@ -299,11 +293,11 @@ mod tests {
     }
 
     #[test]
-    fn every_operator_names_a_platform_relation_type() {
+    fn every_operator_names_a_catalogued_relation_type() {
         for o in &vocabulary::active().title_operators {
             assert!(
-                PLATFORM_RELATION_TYPES.contains(&o.relation_type.as_str()),
-                "{:?} has Relation Type {:?}, which the platform does not hold",
+                RELATION_TYPES.contains(&o.relation_type.as_str()),
+                "{:?} has Relation Type {:?}, which the catalogue does not hold",
                 o.words,
                 o.relation_type
             );
@@ -313,7 +307,7 @@ mod tests {
     #[test]
     fn jurisdictions_are_folded_and_unique() {
         let mut keys = std::collections::HashSet::new();
-        for j in PLATFORM_JURISDICTIONS {
+        for j in JURISDICTIONS {
             assert!(keys.insert(j.key), "{} is listed twice", j.key);
             assert!(!j.words.is_empty(), "{} has no words", j.key);
             assert!(
@@ -324,11 +318,11 @@ mod tests {
                 j.key
             );
         }
-        assert_eq!(PLATFORM_JURISDICTIONS.len(), 377);
+        assert_eq!(JURISDICTIONS.len(), 377);
     }
 
     #[test]
-    fn aliases_name_jurisdictions_the_platform_holds() {
+    fn aliases_name_catalogued_jurisdictions() {
         for (words, key) in &vocabulary::active().jurisdiction.aliases {
             assert!(
                 Jurisdiction::by_key(key).is_some(),

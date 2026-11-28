@@ -28,14 +28,14 @@ pub struct Normalized {
     pub family: Family,
     /// The specification's `document_type` value.
     pub document_type: Option<&'static str>,
-    /// The platform Work Type key.
+    /// The Work Type key.
     pub work_type: Option<&'static str>,
     /// Canonical primary numbers, in title order.
     pub numbers: Vec<String>,
     pub case_numbers: Vec<String>,
     /// The act's day, when the title states one.
     pub date: Option<String>,
-    /// The key of the platform Jurisdiction of a decision (`jurisdictions.taxonomy`),
+    /// The key of the catalogued Jurisdiction of a decision,
     /// when its name designates one: `CSJ` and `Cour suprême de justice` share it.
     pub jurisdiction: Option<&'static str>,
     /// The Jurisdiction's name as written, folded.
