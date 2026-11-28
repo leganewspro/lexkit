@@ -15,9 +15,6 @@ pattern!(BLANK_STACK, r"\n{3,}");
 const RUN_SPACES: [char; 3] = [' ', '\u{00A0}', '\u{202F}'];
 
 pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
-    for gap in wide_gaps(text) {
-        rec.edit(Rule::WideGap, &format!("{gap} spaces"), "1 space");
-    }
     let text = space_runs(text, rec);
     let text = edges(&text, rec);
     let text = replace(&BLANK_STACK, &text, |_| {
@@ -27,52 +24,37 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
     text.trim_matches([' ', '\n']).to_string()
 }
 
-/// The length of each run of three spaces or more between two characters that are not whitespace.
-fn wide_gaps(text: &str) -> Vec<usize> {
-    let mut gaps = Vec::new();
-    let mut chars = text.chars().peekable();
-    let mut previous: Option<char> = None;
-    while let Some(c) = chars.next() {
-        if c == ' ' && previous.is_some_and(|p| !p.is_whitespace()) {
-            let mut run = 1;
-            while chars.peek() == Some(&' ') {
-                chars.next();
-                run += 1;
-            }
-            if run >= 3 && chars.peek().is_some_and(|n| !n.is_whitespace()) {
-                gaps.push(run);
-            }
-            previous = Some(' ');
-            continue;
-        }
-        previous = Some(c);
-    }
-    gaps
-}
-
 /// Collapses each run of two or more spaces, no-break spaces and narrow no-break spaces that follows a character
-/// that is not whitespace: to one space when the run holds a space, else to its first character.
+/// that is not whitespace. A run of at least three ordinary spaces between words also records a wide gap.
 fn space_runs(text: &str, rec: &mut Recorder) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     let mut previous: Option<char> = None;
     while let Some(c) = chars.next() {
         if RUN_SPACES.contains(&c) && previous.is_some_and(|p| !p.is_whitespace()) {
-            let mut run = vec![c];
+            let mut length = 1;
+            let mut ordinary_spaces = usize::from(c == ' ');
+            let mut last = c;
             while let Some(&n) = chars.peek() {
                 if !RUN_SPACES.contains(&n) {
                     break;
                 }
-                run.push(n);
+                length += 1;
+                ordinary_spaces += usize::from(n == ' ');
+                last = n;
                 chars.next();
             }
-            if run.len() >= 2 {
-                rec.count(Rule::SpaceRuns, 1);
-                out.push(if run.contains(&' ') { ' ' } else { run[0] });
-            } else {
-                out.push(c);
+            if length >= 3
+                && ordinary_spaces == length
+                && chars.peek().is_some_and(|n| !n.is_whitespace())
+            {
+                rec.edit(Rule::WideGap, &format!("{length} spaces"), "1 space");
             }
-            previous = run.last().copied();
+            if length >= 2 {
+                rec.count(Rule::SpaceRuns, 1);
+            }
+            out.push(if ordinary_spaces > 0 { ' ' } else { c });
+            previous = Some(last);
             continue;
         }
         out.push(c);
@@ -129,7 +111,13 @@ mod tests {
 
     #[test]
     fn a_wide_gap_sits_between_two_words() {
-        assert_eq!(wide_gaps("a    b   \nc  d"), vec![4]);
+        let mut rec = Recorder::default();
+        let cleaned = process("a    b   \nc  d e   \u{a0}f", &mut rec);
+        let report = rec.build();
+        assert_eq!(cleaned, "a b\nc d e f");
+        assert_eq!(report.count(Rule::WideGap), 1);
+        assert_eq!(report.count(Rule::SpaceRuns), 4);
+        assert_eq!(report.samples[0].before, "4 spaces");
     }
 
     #[test]

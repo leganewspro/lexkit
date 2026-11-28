@@ -46,7 +46,7 @@ one field.
 | What an act does to another | `relations`: `amends`, `completes`, `withdraws`, `extends`… | Relation Type: `amends`, `repeals`, `partially-repeals`, `based-on`… |
 | Identity of an unregistered act | `identity.basis` and `identity.sufficiency` | `identify`: keys of numbers typed by hand |
 
-Each entry of `lexicon::NORMATIVE_TYPES` and `lexicon::OPERATORS` carries both names. A record stays valid against the
+Each document type annotation in `aliases.toml` and each title operator in `title_operators.toml` carries both names. A record stays valid against the
 schema, which refuses unknown properties, because the platform names live in fields that serde skips
 (`DocType::work_type`, `Relation::relation_type`). `rapportant` is `withdraws` for the specification and `repeals` for
 the platform; `complétant` is `completes` and `amends`.

@@ -10,17 +10,16 @@
 //! with a pipe; a lone one, such as the `**| Juridiction :** …` header of a decision, loses its pipes and stays text.
 //! A `Source :` line is flagged and kept, since it is provenance.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use super::list_runs::{self, Block, BlockKind};
 use super::{captures, group, is_match, pattern, php, Recorder, Rule};
 
 const PROBE_LENGTH: usize = 120;
+const EDGE_SPACES: [char; 4] = [' ', '\t', '\u{00A0}', '\u{202F}'];
 
-pattern!(TRAILING, r"[ \t\x{00A0}\x{202F}]+$");
-pattern!(LEADING, r"^[ \t\x{00A0}\x{202F}]+");
 pattern!(QUOTE_MARKS, r"^(?:>\s?)+");
-pattern!(FENCE, r"^(?:```|~~~)");
 pattern!(
     RULE,
     r"^(?:-{3,}|\*{3,}|_{3,}|={3,}|(?:\*\s+){2,}\*|(?:-\s+){2,}-|(?:_\s+){2,}_|\+(?:[-=]+\+)+)$"
@@ -114,16 +113,8 @@ fn edges(raw: &str, rec: &mut Recorder) -> (usize, String) {
     if raw.contains('\t') {
         rec.count(Rule::Tabs, 1);
     }
-    let trimmed = TRAILING
-        .find(raw)
-        .ok()
-        .flatten()
-        .map_or(raw, |m| &raw[..m.start()]);
-    let content = LEADING
-        .find(trimmed)
-        .ok()
-        .flatten()
-        .map_or(trimmed, |m| &trimmed[m.end()..]);
+    let trimmed = raw.trim_end_matches(EDGE_SPACES);
+    let content = trimmed.trim_start_matches(EDGE_SPACES);
     let lead = &trimmed[..trimmed.len() - content.len()];
     if trimmed.len() != raw.len() {
         let what = if content.is_empty() {
@@ -151,22 +142,32 @@ fn without_quotes(content: String, rec: &mut Recorder) -> String {
 }
 
 fn is_dropped(content: &str, rec: &mut Recorder) -> bool {
-    if is_match(&FENCE, content) {
+    if content.starts_with("```") || content.starts_with("~~~") {
         rec.edit(Rule::Emphasis, content, "");
         return true;
     }
-    if is_match(&RULE, content) {
+    if content.starts_with(['-', '*', '_', '=', '+']) && is_match(&RULE, content) {
         rec.edit(Rule::Rules, &php::strimwidth(content, 12, ""), "");
         return true;
     }
     if content.len() > PROBE_LENGTH {
         return false;
     }
-    let labels = super::replace(&LINK_LABEL, content, |c| group(c, 1).to_string());
-    let unmarked: String = labels
-        .chars()
-        .filter(|c| !matches!(c, '*' | '_' | '`'))
-        .collect();
+    let labels = if content.contains('[') {
+        super::replace(&LINK_LABEL, content, |c| group(c, 1).to_string())
+    } else {
+        Cow::Borrowed(content)
+    };
+    let unmarked = if labels.contains(['*', '_', '`']) {
+        Cow::Owned(
+            labels
+                .chars()
+                .filter(|c| !matches!(c, '*' | '_' | '`'))
+                .collect(),
+        )
+    } else {
+        labels
+    };
     let probe = php::trim(&unmarked);
     if is_match(&CHROME, probe) {
         rec.edit(Rule::PageChrome, content, "");

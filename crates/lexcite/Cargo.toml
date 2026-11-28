@@ -24,6 +24,13 @@ regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 unicode-normalization.workspace = true
+sha2 = "0.10"
+toml.workspace = true
+
+[build-dependencies]
+lexkit.workspace = true
+serde.workspace = true
+toml.workspace = true
 
 [dev-dependencies]
 jsonschema.workspace = true

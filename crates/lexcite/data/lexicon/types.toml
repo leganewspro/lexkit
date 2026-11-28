@@ -1,0 +1,449 @@
+
+# Catalogue des formes de documents et de leurs sous-types.
+
+[[types]]
+key = "constitution"
+label = "Constitution"
+definition = "Forme désignée par « Constitution »."
+category = "normatif"
+
+[[types]]
+key = "loi"
+label = "Loi"
+definition = "Catégorie générique des lois."
+category = "normatif"
+
+[[types]]
+key = "ordonnance"
+label = "Ordonnance"
+definition = "Ordonnance relevant de la branche normative."
+category = "normatif"
+
+[[types]]
+key = "ordonnance-loi"
+label = "Ordonnance-loi"
+definition = "Acte désigné comme ordonnance-loi."
+category = "normatif"
+
+[[types]]
+key = "decret"
+label = "Décret"
+definition = "Forme désignée par « Décret »."
+category = "normatif"
+
+[[types]]
+key = "decret-loi"
+label = "Décret-loi"
+definition = "Forme désignée par « Décret-loi »."
+category = "normatif"
+
+[[types]]
+key = "arrete"
+label = "Arrêté"
+definition = "Catégorie générique des arrêtés."
+category = "normatif"
+
+[[types]]
+key = "edit"
+label = "Édit"
+definition = "Forme désignée par « Édit »."
+category = "normatif"
+
+[[types]]
+key = "reglement"
+label = "Règlement"
+definition = "Forme désignée par « Règlement »."
+category = "normatif"
+
+[[types]]
+key = "acte-uniforme"
+label = "Acte uniforme"
+definition = "Forme désignée par « Acte uniforme »."
+category = "normatif"
+
+[[types]]
+key = "directive"
+label = "Directive"
+definition = "Forme désignée par « Directive »."
+category = "normatif"
+
+[[types]]
+key = "instruction"
+label = "Instruction"
+definition = "Forme désignée par « Instruction »."
+category = "normatif"
+
+[[types]]
+key = "circulaire"
+label = "Circulaire"
+definition = "Forme désignée par « Circulaire »."
+category = "normatif"
+
+[[types]]
+key = "decision"
+label = "Décision"
+definition = "Forme désignée par « Décision »."
+category = "normatif"
+
+[[types]]
+key = "code"
+label = "Code"
+definition = "Forme désignée par « Code »."
+category = "normatif"
+
+[[types]]
+key = "traite"
+label = "Traité"
+definition = "Forme désignée par « Traité »."
+category = "normatif"
+
+[[types]]
+key = "accord"
+label = "Accord"
+definition = "Forme désignée par « Accord »."
+category = "normatif"
+
+[[types]]
+key = "convention"
+label = "Convention"
+definition = "Forme désignée par « Convention »."
+category = "normatif"
+
+[[types]]
+key = "protocole"
+label = "Protocole"
+definition = "Forme désignée par « Protocole »."
+category = "normatif"
+
+[[types]]
+key = "contrat"
+label = "Contrat"
+definition = "Forme désignée par « Contrat »."
+category = "normatif"
+
+[[types]]
+key = "avenant"
+label = "Avenant"
+definition = "Forme désignée par « Avenant »."
+category = "normatif"
+
+[[types]]
+key = "charte"
+label = "Charte"
+definition = "Forme désignée par « Charte »."
+category = "normatif"
+
+[[types]]
+key = "pacte"
+label = "Pacte"
+definition = "Forme désignée par « Pacte »."
+category = "normatif"
+
+[[types]]
+key = "arrangement"
+label = "Arrangement"
+definition = "Forme désignée par « Arrangement »."
+category = "normatif"
+
+[[types]]
+key = "statuts"
+label = "Statuts"
+definition = "Forme désignée par « Statuts »."
+category = "normatif"
+
+[[types]]
+key = "arret"
+label = "Arrêt"
+definition = "Forme désignée par « Arrêt »."
+category = "judiciaire"
+
+[[types]]
+key = "jugement"
+label = "Jugement"
+definition = "Forme désignée par « Jugement »."
+category = "judiciaire"
+
+[[types]]
+key = "ordonnance-juridictionnelle"
+label = "Ordonnance juridictionnelle"
+definition = "Catégorie générique des ordonnances rendues par une juridiction."
+category = "judiciaire"
+
+[[types]]
+key = "decision-judiciaire"
+label = "Décision judiciaire"
+definition = "Forme désignée par « Décision judiciaire »."
+category = "judiciaire"
+
+[[types]]
+key = "sentence-arbitrale"
+label = "Sentence arbitrale"
+definition = "Forme désignée par « Sentence arbitrale »."
+category = "judiciaire"
+
+[[types]]
+key = "acte-de-procedure"
+label = "Acte de procédure"
+definition = "Forme désignée par « Acte de procédure »."
+category = "judiciaire"
+
+[[types]]
+key = "communique"
+label = "Communiqué"
+definition = "Forme désignée par « Communiqué »."
+category = "normatif"
+
+[[types]]
+key = "avis"
+label = "Avis"
+definition = "Forme désignée par « Avis »."
+category = "normatif"
+
+[[types]]
+key = "resolution"
+label = "Résolution"
+definition = "Forme désignée par « Résolution »."
+category = "normatif"
+
+[[types]]
+key = "recommandation"
+label = "Recommandation"
+definition = "Forme désignée par « Recommandation »."
+category = "normatif"
+
+[[types]]
+key = "motion"
+label = "Motion"
+definition = "Forme désignée par « Motion »."
+category = "normatif"
+
+[[types]]
+key = "deliberation"
+label = "Délibération"
+definition = "Forme désignée par « Délibération »."
+category = "judiciaire"
+
+[[types]]
+key = "note"
+label = "Note"
+definition = "Forme désignée par « Note »."
+category = "normatif"
+
+[[types]]
+key = "compte-rendu"
+label = "Compte rendu"
+definition = "Forme désignée par « Compte rendu »."
+category = "normatif"
+
+[[types]]
+key = "lettre"
+label = "Lettre"
+definition = "Forme désignée par « Lettre »."
+category = "normatif"
+
+[[types]]
+key = "formulaire"
+label = "Formulaire"
+definition = "Forme désignée par « Formulaire »."
+category = "normatif"
+
+[[types]]
+key = "declaration"
+label = "Déclaration"
+definition = "Forme désignée par « Déclaration »."
+category = "normatif"
+
+[[types]]
+key = "ordre-de-service"
+label = "Ordre de service"
+definition = "Forme désignée par « Ordre de service »."
+category = "normatif"
+
+[[types]]
+key = "loi-organique"
+label = "Loi organique"
+definition = "Forme désignée par « Loi organique »."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "loi-constitutionnelle"
+label = "Loi constitutionnelle"
+definition = "Forme désignée par « Loi constitutionnelle »."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "ordonnance-presidentielle"
+label = "Ordonnance présidentielle"
+definition = "Ordonnance prise par le Président de la République."
+category = "normatif"
+parent = "ordonnance"
+
+[[types]]
+key = "ordonnance-souveraine"
+label = "Ordonnance souveraine"
+definition = "Forme désignée par « Ordonnance souveraine »."
+category = "normatif"
+parent = "ordonnance"
+
+[[types]]
+key = "decret-presidentiel"
+label = "Décret présidentiel"
+definition = "Forme désignée par « Décret présidentiel »."
+category = "normatif"
+parent = "decret"
+
+[[types]]
+key = "decret-du-premier-ministre"
+label = "Décret du Premier ministre"
+definition = "Forme désignée par « Décret du Premier ministre »."
+category = "normatif"
+parent = "decret"
+
+[[types]]
+key = "decret-en-conseil-d-etat"
+label = "Décret en Conseil d’État"
+definition = "Forme désignée par « Décret en Conseil d’État »."
+category = "normatif"
+parent = "decret"
+
+[[types]]
+key = "decret-executif"
+label = "Décret exécutif"
+definition = "Forme désignée par « Décret exécutif »."
+category = "normatif"
+parent = "decret"
+
+[[types]]
+key = "arrete-ministeriel"
+label = "Arrêté ministériel"
+definition = "Arrêté pris par un ministre."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-interministeriel"
+label = "Arrêté interministériel"
+definition = "Arrêté pris conjointement par plusieurs ministres."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-provincial"
+label = "Arrêté provincial"
+definition = "Forme désignée par « Arrêté provincial »."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-departemental"
+label = "Arrêté départemental"
+definition = "Forme désignée par « Arrêté départemental »."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-prefectoral"
+label = "Arrêté préfectoral"
+definition = "Forme désignée par « Arrêté préfectoral »."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-municipal"
+label = "Arrêté municipal"
+definition = "Forme désignée par « Arrêté municipal »."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-communal"
+label = "Arrêté communal"
+definition = "Forme désignée par « Arrêté communal »."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "decision-presidentielle"
+label = "Décision présidentielle"
+definition = "Forme désignée par « Décision présidentielle »."
+category = "normatif"
+parent = "decision"
+
+[[types]]
+key = "decision-ministerielle"
+label = "Décision ministérielle"
+definition = "Forme désignée par « Décision ministérielle »."
+category = "normatif"
+parent = "decision"
+
+[[types]]
+key = "reglement-interieur"
+label = "Règlement intérieur"
+definition = "Forme désignée par « Règlement intérieur »."
+category = "normatif"
+parent = "reglement"
+
+[[types]]
+key = "circulaire-ministerielle"
+label = "Circulaire ministérielle"
+definition = "Forme désignée par « Circulaire ministérielle »."
+category = "normatif"
+parent = "circulaire"
+
+[[types]]
+key = "circulaire-interministerielle"
+label = "Circulaire interministérielle"
+definition = "Forme désignée par « Circulaire interministérielle »."
+category = "normatif"
+parent = "circulaire"
+
+[[types]]
+key = "note-circulaire"
+label = "Note circulaire"
+definition = "Forme désignée par « Note circulaire »."
+category = "normatif"
+parent = "circulaire"
+
+[[types]]
+key = "code-de-conduite"
+label = "Code de conduite"
+definition = "Forme désignée par « Code de conduite »."
+category = "normatif"
+parent = "code"
+
+[[types]]
+key = "protocole-additionnel"
+label = "Protocole additionnel"
+definition = "Forme désignée par « Protocole additionnel »."
+category = "normatif"
+parent = "protocole"
+
+[[types]]
+key = "protocole-d-accord"
+label = "Protocole d’accord"
+definition = "Forme désignée par « Protocole d’accord »."
+category = "normatif"
+parent = "protocole"
+
+[[types]]
+key = "convention-collective"
+label = "Convention collective"
+definition = "Forme désignée par « Convention collective »."
+category = "normatif"
+parent = "convention"
+
+[[types]]
+key = "ordonnance-de-refere"
+label = "Ordonnance de référé"
+definition = "Ordonnance rendue en référé."
+category = "judiciaire"
+parent = "ordonnance-juridictionnelle"
+
+[[types]]
+key = "avis-consultatif"
+label = "Avis consultatif"
+definition = "Forme désignée par « Avis consultatif »."
+category = "normatif"
+parent = "avis"

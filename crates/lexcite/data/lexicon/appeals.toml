@@ -1,0 +1,7 @@
+
+[[vocabulary.appeals]]
+key = "recours-en-annulation"
+label = "Recours en annulation"
+codes = ["RA"]
+work_type = "annulment-appeal"
+jurisdiction = "conseil-d-etat"

@@ -19,6 +19,8 @@ use serde::Deserialize;
 use serde_json::json;
 
 use input::{options, read_items, Input};
+use lexcite::lexicon::types::{Category, Lexicon};
+use lexcite::lexicon::DEFAULT_LEXICON;
 use lexcite::{identify, normalize, parse_title, scan, Statement, WorkIndex};
 use stats::Stats;
 
@@ -35,6 +37,17 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Read French type phrases using the pilot catalogue.
+    Types {
+        #[command(flatten)]
+        input: Input,
+        /// The context of the act being named. Omit it to allow both contexts.
+        #[arg(long)]
+        context: Option<Category>,
+        /// Read all type phrases in the text, including those after its opening.
+        #[arg(long)]
+        mentions: bool,
+    },
     /// Annotate titles as Annotation Specification v1 records.
     Parse {
         #[command(flatten)]
@@ -81,6 +94,31 @@ struct IdentifyItem {
 fn run(cli: Cli) -> Result<()> {
     let mut out = BufWriter::new(io::stdout().lock());
     match cli.command {
+        Command::Types {
+            input,
+            context,
+            mentions,
+        } => {
+            let lexicon = Lexicon::load(DEFAULT_LEXICON).context("invalid bundled lexicon")?;
+            let (items, _) = read_items(&input)?;
+            for item in &items {
+                let found: Vec<_> = if mentions {
+                    lexicon.mentions(&item.title, context)
+                } else {
+                    lexicon.title(&item.title, context).into_iter().collect()
+                };
+                emit(
+                    &mut out,
+                    &json!({
+                        "schema_version": 1,
+                        "id": item.id,
+                        "parser_version": env!("CARGO_PKG_VERSION"),
+                        "lexicon_revision": lexicon.revision(),
+                        "mentions": found,
+                    }),
+                )?;
+            }
+        }
         Command::Parse { input, stats } => {
             let (items, origin) = read_items(&input)?;
             let dataset = input.dataset();

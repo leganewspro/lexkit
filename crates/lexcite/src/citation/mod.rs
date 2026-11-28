@@ -142,6 +142,29 @@ mod tests {
     }
 
     #[test]
+    fn compounds_keep_both_type_words_across_a_spaced_hyphen() {
+        for spelling in [
+            "Ordonnance - loi",
+            "Ordonnance- loi",
+            "Ordonnance -loi",
+            "Décret–loi",
+        ] {
+            let text = format!("Vu l'{spelling} n° 22/008 du 25 février 2022");
+            let citations = scan(&text, Statement::Text);
+            assert_eq!(citations.len(), 1, "{spelling}");
+            let citation = &citations[0];
+            let expected_type = if spelling.starts_with("Décret") {
+                "decree-law"
+            } else {
+                "ordinance-law"
+            };
+            assert_eq!(citation.work_type, Some(expected_type), "{spelling}");
+            assert!(citation.raw.starts_with(spelling), "{spelling}");
+            assert_eq!(citation.date.as_deref(), Some("2022-02-25"));
+        }
+    }
+
+    #[test]
     fn incoming_relation_in_a_source_line() {
         let c = scan(
             "Abrogé par l'Arrêté ministériel n° 011/CAB/MIN/2018 du 29 janvier 2018",
@@ -228,11 +251,16 @@ mod tests {
 
     #[test]
     fn markdown_links_name_their_work() {
-        let c = scan(
-            "Vu la [Loi n° 16-009](/works/018775ca-4dfb-72e0-8cd6-d846d65adca8) ;",
-            Statement::Text,
-        );
-        assert_eq!(c.len(), 1);
+        let first = "[Loi n° 16-009](/works/018775ca-4dfb-72e0-8cd6-d846d65adca8)";
+        let second = "[Arrêté](/works/018775ca-4dfb-72e0-8cd6-d846d65adca9)";
+        let text = format!("Énoncé. Vu la {first} ; après avoir étudié aussi {second}.");
+        let c = scan(&text, Statement::Text);
+        assert_eq!(c.len(), 2);
+        for (citation, raw) in c.iter().zip([first, second]) {
+            let start = text[..text.find(raw).unwrap()].chars().count();
+            assert_eq!(citation.span, (start, start + raw.chars().count()));
+            assert_eq!(citation.raw, raw);
+        }
         assert_eq!(
             c[0].linked_work_id.as_deref(),
             Some("018775ca-4dfb-72e0-8cd6-d846d65adca8")

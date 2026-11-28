@@ -12,7 +12,7 @@ alone. Reading the structure (Livre, Titre, Chapitre, Section, Article) on top o
 
 ## Usage
 
-Requires Rust 1.82 or later. Run the commands from `crates/lextree`, or from the repository root as `make lextree.<task>`.
+Requires Rust 1.99 or later. Run the commands from `crates/lextree`, or from the repository root as `make lextree.<task>`.
 
 ```bash
 cd crates/lextree

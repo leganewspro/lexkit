@@ -343,7 +343,9 @@ fn ec18_avenant_and_parent_contract() {
     assert_eq!(raws(&r, 1), vec!["010/11"]);
     assert_eq!(r.acts[1].spec_relations(), vec!["amends"]);
     assert!(r.identity.basis.contains(&IdentityField::ParentContract));
-    assert_eq!(r.identity.sufficiency, Sufficiency::Partial);
+    // The current fingerprint cannot encode the parent or the sequence number.
+    assert_eq!(r.identity.sufficiency, Sufficiency::Insufficient);
+    assert!(normalize(&r).key.is_none());
 }
 
 #[test]
@@ -364,6 +366,34 @@ fn ec20_constitution() {
     assert_eq!(iso(&r, 0).as_deref(), Some("2006-02-18"));
     assert!(r.has_flag(Flag::NoNumber));
     assert_eq!(r.identity.sufficiency, Sufficiency::Sufficient);
+}
+
+#[test]
+fn agreement_fingerprints_require_reference_numbers_or_identifiable_parties() {
+    for (title, expected) in [
+        (
+            "Convention relative aux droits des personnes handicapées",
+            Sufficiency::Insufficient,
+        ),
+        ("Convention du 5 février 2024", Sufficiency::Insufficient),
+        ("Convention n° 001/24", Sufficiency::Partial),
+        (
+            "Protocole d'accord entre le Ministère et la Société",
+            Sufficiency::Partial,
+        ),
+        (
+            "Protocole d'accord du 5 février 2024 entre le Ministère et la Société",
+            Sufficiency::Sufficient,
+        ),
+    ] {
+        let record = parse(title);
+        assert_eq!(record.identity.sufficiency, expected, "{title}");
+        assert_eq!(
+            normalize(&record).key.is_some(),
+            expected != Sufficiency::Insufficient,
+            "{title}"
+        );
+    }
 }
 
 #[test]

@@ -1,0 +1,62 @@
+
+# `work_type` est la clé de Work Type que la sortie de schéma 3 émet pour ce rôle.
+[[vocabulary.rolls]]
+key = "role-constitutionnel"
+label = "Rôle constitutionnel"
+codes = ["RCONST"]
+work_type = "constitutional-roll"
+
+[[vocabulary.rolls]]
+key = "role-civil"
+label = "Rôle civil"
+codes = ["RC"]
+work_type = "civil-roll"
+
+[[vocabulary.rolls]]
+key = "role-penal"
+label = "Rôle pénal"
+codes = ["RP"]
+work_type = "criminal-roll"
+
+[[vocabulary.rolls]]
+key = "role-du-contentieux-referendaire"
+label = "Rôle du contentieux référendaire"
+codes = ["RCR"]
+work_type = "referendum-litigation-roll"
+
+[[vocabulary.rolls]]
+key = "role-des-ordonnances-en-refere"
+label = "Rôle des ordonnances en référé"
+codes = ["ROR"]
+work_type = "summary-orders-roll"
+
+[[vocabulary.rolls]]
+key = "role-des-ordonnances-en-refere-en-appel"
+label = "Rôle des ordonnances en référé en appel"
+codes = ["RORA"]
+work_type = "summary-orders-appeal-roll"
+
+[[vocabulary.rolls]]
+key = "role-en-revision"
+label = "Rôle en révision"
+codes = ["RR", "RREV"]
+work_type = "review-roll"
+
+[[vocabulary.rolls]]
+key = "role-d-interpretation-des-textes"
+label = "Rôle d’interprétation des textes"
+codes = ["RITE"]
+work_type = "interpretation-roll"
+
+[[vocabulary.rolls]]
+key = "role-administratif"
+label = "Rôle administratif"
+codes = ["RA"]
+work_type = "administrative-roll"
+
+[[vocabulary.rolls]]
+key = "role-des-conflits-d-attribution"
+label = "Rôle des conflits d’attribution"
+codes = ["RCA"]
+work_type = "attribution-conflicts-roll"
+jurisdiction = "cour-constitutionnelle"

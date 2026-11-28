@@ -1,0 +1,448 @@
+
+# Operators linking the primary act to a related act (rule G1, section 4).
+#
+# An operator only names a relation when an act follows it. Many open a
+# subject as well (« portant création de la commission… »); the parser then
+# reads them as the subject’s introducer. `modifiant et complétant` is not
+# listed: the parser joins `modifiant` and `complétant` and keeps both
+# relations, as EC06 requires. `spec` is the annotation specification’s
+# relation and `relation_type` the platform’s Relation Type.
+
+# Application and execution.
+[[vocabulary.title_operators]]
+words = ["portant", "mesures", "d", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["portant", "mesures", "d", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["portant", "mesure", "d", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["portant", "mesure", "d", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["portant", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["portant", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["fixant", "les", "modalites", "d", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["fixant", "les", "modalites", "d", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["fixant", "la", "modalite", "d", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["fixant", "la", "modalite", "d", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["pris", "en", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prise", "en", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prises", "en", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["pris", "en", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prise", "en", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prises", "en", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["pris", "pour", "l", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prise", "pour", "l", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prises", "pour", "l", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["pris", "pour", "l", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prise", "pour", "l", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["prises", "pour", "l", "execution"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["relatif", "a", "l", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["relative", "a", "l", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["relatifs", "a", "l", "application"]
+spec = "implements"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["relatives", "a", "l", "application"]
+spec = "implements"
+relation_type = "implements"
+
+# Transposition of directives and supranational law.
+[[vocabulary.title_operators]]
+words = ["portant", "transposition"]
+spec = "transposes"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["portant", "mesures", "de", "transposition"]
+spec = "transposes"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["transposant"]
+spec = "transposes"
+relation_type = "implements"
+
+# Modification, revision, recasting and rectification.
+[[vocabulary.title_operators]]
+words = ["portant", "modification"]
+spec = "amends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["portant", "revision"]
+spec = "amends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["portant", "rectification"]
+spec = "amends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["portant", "refonte"]
+spec = "amends"
+relation_type = "replaces"
+
+[[vocabulary.title_operators]]
+words = ["portant", "reformation"]
+spec = "amends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["modifiant"]
+spec = "amends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["rectifiant"]
+spec = "amends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["revisant"]
+spec = "amends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["reformant"]
+spec = "amends"
+relation_type = "amends"
+
+# Completion.
+[[vocabulary.title_operators]]
+words = ["portant", "complement"]
+spec = "completes"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["completant"]
+spec = "completes"
+relation_type = "amends"
+
+# Repeal, suppression and lapse.
+[[vocabulary.title_operators]]
+words = ["portant", "abrogation"]
+spec = "repeals"
+relation_type = "repeals"
+
+[[vocabulary.title_operators]]
+words = ["abrogeant"]
+spec = "repeals"
+relation_type = "repeals"
+
+[[vocabulary.title_operators]]
+words = ["supprimant"]
+spec = "repeals"
+relation_type = "repeals"
+
+[[vocabulary.title_operators]]
+words = ["portant", "caducite"]
+spec = "repeals"
+relation_type = "repeals"
+
+[[vocabulary.title_operators]]
+words = ["constatant", "la", "caducite"]
+spec = "repeals"
+relation_type = "repeals"
+
+# Withdrawal and annulment.
+[[vocabulary.title_operators]]
+words = ["portant", "retrait"]
+spec = "withdraws"
+relation_type = "repeals"
+
+[[vocabulary.title_operators]]
+words = ["rapportant"]
+spec = "withdraws"
+relation_type = "repeals"
+
+[[vocabulary.title_operators]]
+words = ["portant", "annulation"]
+spec = "withdraws"
+relation_type = "repeals"
+
+[[vocabulary.title_operators]]
+words = ["annulant"]
+spec = "withdraws"
+relation_type = "repeals"
+
+# Prorogation, renewal and extension.
+[[vocabulary.title_operators]]
+words = ["portant", "prorogation"]
+spec = "extends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["prorogeant"]
+spec = "extends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["portant", "reconduction"]
+spec = "extends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["reconduisant"]
+spec = "extends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["portant", "renouvellement"]
+spec = "extends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["renouvelant"]
+spec = "extends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["portant", "extension"]
+spec = "extends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["etendant"]
+spec = "extends"
+relation_type = "amends"
+
+# Replacement and substitution.
+[[vocabulary.title_operators]]
+words = ["portant", "remplacement"]
+spec = "other"
+relation_type = "replaces"
+
+[[vocabulary.title_operators]]
+words = ["remplacant"]
+spec = "other"
+relation_type = "replaces"
+
+[[vocabulary.title_operators]]
+words = ["portant", "substitution"]
+spec = "other"
+relation_type = "replaces"
+
+[[vocabulary.title_operators]]
+words = ["substituant"]
+spec = "other"
+relation_type = "replaces"
+
+# A merged act is replaced by the act that merges it.
+[[vocabulary.title_operators]]
+words = ["fusionnant"]
+spec = "other"
+relation_type = "replaces"
+
+# Ratification, accession, approval and signature.
+[[vocabulary.title_operators]]
+words = ["portant", "ratification"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["autorisant", "la", "ratification"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["ratifiant"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["portant", "adhesion"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["autorisant", "l", "adhesion"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["portant", "approbation"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["autorisant", "l", "approbation"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["approuvant"]
+spec = "other"
+relation_type = "ratifies"
+
+[[vocabulary.title_operators]]
+words = ["autorisant", "la", "signature"]
+spec = "other"
+relation_type = "ratifies"
+
+# Interpretation.
+[[vocabulary.title_operators]]
+words = ["interpretant"]
+spec = "other"
+relation_type = "interprets"
+
+[[vocabulary.title_operators]]
+words = ["portant", "interpretation"]
+spec = "other"
+relation_type = "interprets"
+
+# Creation, institution and organisation. The platform has no `creates`
+# Relation Type: an act that creates something and names another act cites it.
+[[vocabulary.title_operators]]
+words = ["portant", "creation"]
+spec = "creates"
+relation_type = "cites"
+
+[[vocabulary.title_operators]]
+words = ["creant"]
+spec = "creates"
+relation_type = "cites"
+
+[[vocabulary.title_operators]]
+words = ["portant", "institution"]
+spec = "creates"
+relation_type = "cites"
+
+[[vocabulary.title_operators]]
+words = ["instituant"]
+spec = "creates"
+relation_type = "cites"
+
+[[vocabulary.title_operators]]
+words = ["portant", "organisation"]
+spec = "other"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["organisant"]
+spec = "other"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["portant", "reorganisation"]
+spec = "amends"
+relation_type = "implements"
+
+[[vocabulary.title_operators]]
+words = ["reorganisant"]
+spec = "amends"
+relation_type = "implements"
+
+# Derogation and suspension.
+[[vocabulary.title_operators]]
+words = ["portant", "suspension"]
+spec = "suspends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["suspendant"]
+spec = "suspends"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["portant", "derogation"]
+spec = "other"
+relation_type = "amends"
+
+[[vocabulary.title_operators]]
+words = ["derogeant"]
+spec = "other"
+relation_type = "amends"

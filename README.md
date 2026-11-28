@@ -25,7 +25,7 @@ crates/lextree/     cleanup and structure: source, tests, the platform's fixture
 
 ## Work on it
 
-Requires Rust 1.82 or later.
+Requires Rust 1.99 or later.
 
 ```bash
 make build                # every binary, in release mode

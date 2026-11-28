@@ -81,22 +81,16 @@ fn named_acts(t: &Text) -> Vec<Citation> {
 
 /// Acts named by a Markdown link to a Work.
 fn linked_acts(text: &str, t: &Text) -> Vec<Citation> {
-    // Regex offsets are bytes; map them to code points.
-    let byte_to_cp: Vec<usize> = {
-        let mut v = Vec::with_capacity(text.len() + 1);
-        for (cp, c) in text.chars().enumerate() {
-            for _ in 0..c.len_utf8() {
-                v.push(cp);
-            }
-        }
-        v.push(t.len());
-        v
-    };
+    let mut last_byte = 0;
+    let mut last_end = 0;
     link_regex()
         .captures_iter(text)
         .map(|c| {
             let m = c.get(0).unwrap();
-            let (s, e) = (byte_to_cp[m.start()], byte_to_cp[m.end()]);
+            let s = last_end + text[last_byte..m.start()].chars().count();
+            let e = s + m.as_str().chars().count();
+            last_byte = m.end();
+            last_end = e;
             let label = Text::new(&c[1]);
             let dt = match_type(&label, 0, TypeContext::Normative);
             Citation {

@@ -1,0 +1,10 @@
+
+[[vocabulary.party_markers]]
+form = "contre"
+
+[[vocabulary.party_markers]]
+form = "c/"
+
+[[vocabulary.party_markers]]
+form = "c."
+followed_by_space = true

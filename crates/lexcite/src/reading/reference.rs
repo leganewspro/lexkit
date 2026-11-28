@@ -6,31 +6,36 @@
 
 use unicode_normalization::UnicodeNormalization;
 
+use crate::lexicon::vocabulary::{active, Vocabulary};
 use crate::lexicon::{canonical_case_number, is_known_roll, split_case_number};
 use crate::record::{Mention, Reference, ReferenceKind, Scheme, Status};
 use crate::text::Text;
 
 /// `n°`, `N°`, `nº`, `n °`, `no` + digit, `no.`, `N.`. Returns the end of the prefix.
 pub fn prefix_at(t: &Text, p: usize) -> Option<usize> {
-    let c = t.at(p)?;
-    if c != 'n' && c != 'N' {
-        return None;
-    }
+    prefix_with_vocabulary(t, p, active())
+}
+
+pub(crate) fn prefix_with_vocabulary(t: &Text, p: usize, vocabulary: &Vocabulary) -> Option<usize> {
+    t.at(p)?;
     if p > 0 && t.chars[p - 1].is_alphanumeric() {
         return None;
     }
-    let mut q = p + 1;
-    if t.at(q) == Some(' ') {
-        q += 1;
-    }
-    match t.at(q) {
-        Some('°' | 'º' | '˚') => Some(q + 1),
-        Some('o' | 'O') if q == p + 1 && t.at(q + 1).is_some_and(|d| d.is_ascii_digit()) => {
-            Some(q + 1)
-        }
-        Some('o' | 'O') if q == p + 1 && t.at(q + 1) == Some('.') => Some(q + 2),
-        _ => None,
-    }
+    vocabulary
+        .reference_prefixes
+        .iter()
+        .filter_map(|prefix| {
+            let end = p + prefix.form.chars().count();
+            let raw = t.chars.get(p..end)?;
+            let matches = raw
+                .iter()
+                .zip(prefix.form.chars())
+                .all(|(actual, expected)| actual.eq_ignore_ascii_case(&expected));
+            (matches
+                && (!prefix.followed_by_digit || t.at(end).is_some_and(|c| c.is_ascii_digit())))
+            .then_some(end)
+        })
+        .max()
 }
 
 const TRAILING: &[char] = &[',', ';', ':', ')', '»', '"', '”'];

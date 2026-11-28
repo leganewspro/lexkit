@@ -96,3 +96,19 @@ fn cite_lines_carry_the_schema_version_and_the_positions() {
     assert!(keys.contains(&serde_json::json!("legislation|law|16/009|2016-07-15|CD")));
     assert!(citation.get("fingerprint").is_none());
 }
+
+#[test]
+fn types_reports_the_bundled_lexicon_revision_and_type_mentions() {
+    let lines = run(
+        &["types", "--mentions", "--context", "normatif"],
+        "Vu l’Ordonnance - loi n°011/2012",
+    );
+    assert_eq!(lines[0]["schema_version"], 1);
+    assert_eq!(lines[0]["parser_version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(lines[0]["lexicon_revision"].as_str().unwrap().len(), 64);
+    assert_eq!(lines[0]["mentions"][0]["raw"], "Ordonnance - loi");
+    assert_eq!(
+        lines[0]["mentions"][0]["candidates"],
+        serde_json::json!(["ordonnance-loi"])
+    );
+}

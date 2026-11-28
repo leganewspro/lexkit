@@ -33,7 +33,7 @@ accuracy independently. Linking the citations found in titles yields 152 resolve
 
 ## Usage
 
-Requires Rust 1.82 or later. Python 3 runs the benchmark scripts, and Docker is needed only to export the dataset again.
+Requires Rust 1.99 or later. Python 3 runs the benchmark scripts, and Docker is needed only to export the dataset again.
 
 Run the commands from `crates/lexcite`, or from the repository root as `make lexcite.<task>`.
 

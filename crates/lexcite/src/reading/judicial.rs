@@ -78,24 +78,26 @@ pub fn parties_in(t: &Text, s: usize, e: usize) -> Vec<Party> {
 }
 
 fn versus_marker(t: &Text, s: usize, e: usize) -> Option<Span> {
-    let mut i = s;
-    while i < e {
-        let c = t.fold[i];
+    let markers = &crate::lexicon::vocabulary::active().party_markers;
+    (s..e).find_map(|i| {
         let boundary = i == 0 || !t.chars[i - 1].is_alphanumeric();
-        if boundary && c == 'c' {
-            if t.at(i + 1) == Some('/') {
-                return Some((i, i + 2));
-            }
-            if t.at(i + 1) == Some('.') && t.at(i + 2) == Some(' ') {
-                return Some((i, i + 2));
-            }
-            if let Some(we) = t.word_is(i, "contre") {
-                return Some((i, we));
-            }
+        if !boundary {
+            return None;
         }
-        i += 1;
-    }
-    None
+        markers
+            .iter()
+            .filter_map(|marker| {
+                let end = i + marker.form.chars().count();
+                (end <= e
+                    && t.starts_with_folded(i, &marker.form)
+                    && (!marker.followed_by_space || t.at(end) == Some(' '))
+                    && (!marker.form.ends_with(char::is_alphanumeric)
+                        || !t.at(end).is_some_and(char::is_alphanumeric)))
+                .then_some(end)
+            })
+            .max()
+            .map(|end| (i, end))
+    })
 }
 
 /// The segment of `[s, e)` that names parties, split on ` - ` separators.

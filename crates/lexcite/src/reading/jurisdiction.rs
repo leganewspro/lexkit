@@ -8,11 +8,10 @@
 //! longest name wins (`Cour militaire de Kinshasa/Gombe` over nothing shorter
 //! matching). An abbreviation (`CSJ`, `C.C.J.A.`) counts only when the title
 //! writes it in capitals, so `Ce décret` never reads as the Conseil d'État; an
-//! alias of `JURISDICTION_ALIASES` (`lccja`) counts in any case.
+//! alias from `jurisdiction.toml` (`lccja`) counts in any case.
 
-use crate::lexicon::{
-    Jurisdiction, JURISDICTION_ALIASES, JURISDICTION_OPENINGS, PLATFORM_JURISDICTIONS,
-};
+use crate::lexicon::vocabulary::active;
+use crate::lexicon::{Jurisdiction, PLATFORM_JURISDICTIONS};
 use crate::record::{Mention, Status};
 use crate::text::{is_combining, Text};
 
@@ -38,7 +37,9 @@ impl JurisdictionReading {
 /// Jurisdiction, the mention ends with that name (`TRIBUNAL DE GRANDE INSTANCE
 /// DE KANANGA`, not the registry words after it).
 pub fn jurisdiction_prefix(t: &Text, start: usize) -> Option<(JurisdictionReading, usize)> {
-    let opening = JURISDICTION_OPENINGS
+    let opening = active()
+        .jurisdiction
+        .openings
         .iter()
         .find(|o| t.starts_with_folded(start, o))?;
     let name_end = start + opening.chars().count();
@@ -66,7 +67,9 @@ pub fn jurisdiction_prefix(t: &Text, start: usize) -> Option<(JurisdictionReadin
 /// The Jurisdiction named in the corpus metadata, when the title no longer says it.
 pub fn jurisdiction_from_hint(name: &str) -> Option<JurisdictionReading> {
     let t = Text::new(name.trim());
-    JURISDICTION_OPENINGS
+    active()
+        .jurisdiction
+        .openings
         .iter()
         .find(|o| t.starts_with_folded(0, o))?;
     let mention = Mention {
@@ -140,10 +143,12 @@ pub fn resolve_jurisdiction(
 
 /// `lccja`, « La Cour suprême »: another way of writing a held Jurisdiction.
 fn alias(ws: &[NameWord]) -> Option<(&'static Jurisdiction, usize)> {
-    JURISDICTION_ALIASES
+    active()
+        .jurisdiction
+        .aliases
         .iter()
         .filter(|(words, _)| {
-            ws.len() >= words.len() && ws.iter().zip(*words).all(|(w, n)| w.folded == *n)
+            ws.len() >= words.len() && ws.iter().zip(words).all(|(w, n)| &w.folded == n)
         })
         .max_by_key(|(words, _)| words.len())
         .and_then(|(words, key)| Jurisdiction::by_key(key).map(|j| (j, ws[words.len() - 1].end)))

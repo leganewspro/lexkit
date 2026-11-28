@@ -1,7 +1,7 @@
 //! French date expressions: `16 septembre 2026`, `1er juin 2026`,
 //! `14 janv. 2003`, `30/06/2026`, `juin 2026`. Positions are code-point indices.
 
-use crate::lexicon::{MONTHS, MONTH_NAMES};
+use crate::lexicon::vocabulary::active;
 use crate::record::{DateMention, Mention, Precision, Status};
 use crate::text::Text;
 
@@ -29,8 +29,15 @@ fn year_at(t: &Text, i: usize) -> Option<(u32, usize)> {
 fn month_at(t: &Text, i: usize) -> Option<(u32, usize)> {
     let e = t.word_end(i)?;
     let w = t.folded(i, e);
-    let (_, m) = MONTHS.iter().find(|(name, _)| *name == w)?;
-    let full = MONTH_NAMES[*m as usize - 1].chars().count() == e - i;
+    let (_, m) = active()
+        .calendar
+        .aliases
+        .iter()
+        .find(|(name, _)| *name == w)?;
+    let full = active().calendar.month_names[*m as usize - 1]
+        .chars()
+        .count()
+        == e - i;
     let e = if !full && t.at(e) == Some('.') {
         e + 1
     } else {
@@ -41,7 +48,7 @@ fn month_at(t: &Text, i: usize) -> Option<(u32, usize)> {
 
 fn days_in(m: u32, y: u32) -> u32 {
     match m {
-        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
+        2 if (y.is_multiple_of(4) && !y.is_multiple_of(100)) || y.is_multiple_of(400) => 29,
         2 => 28,
         4 | 6 | 9 | 11 => 30,
         _ => 31,
@@ -99,7 +106,12 @@ pub fn parse_date(t: &Text, p: usize) -> Option<(DateMention, usize)> {
                     .last()?
                     + 1;
                 let w = t.folded(q, we);
-                MONTHS.iter().find(|(n, _)| **n == w).map(|(_, m)| (*m, we))
+                active()
+                    .calendar
+                    .aliases
+                    .iter()
+                    .find(|(n, _)| **n == w)
+                    .map(|(_, m)| (*m, we))
             });
             if let Some((m, me)) = month {
                 let r = t.skip_ws(me);
@@ -144,7 +156,7 @@ pub fn french(iso: &str) -> Option<String> {
     let mut parts = iso.split('-');
     let y = parts.next()?;
     let m: usize = parts.next()?.parse().ok()?;
-    let month = MONTH_NAMES.get(m.checked_sub(1)?)?;
+    let month = active().calendar.month_names.get(m.checked_sub(1)?)?;
     match parts.next() {
         Some(d) => {
             let d: u32 = d.parse().ok()?;

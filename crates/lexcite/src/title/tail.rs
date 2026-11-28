@@ -3,7 +3,7 @@
 
 use super::agreement;
 use super::head::Head;
-use crate::lexicon::INTRODUCERS;
+use crate::lexicon::vocabulary::active;
 use crate::reading::operator::{embedded_operator, parse_ops, parse_related};
 use crate::record::{
     Act, ActIds, AppliesTo, Mention, ReferenceKind, Scheme, Span, Status, SubjectClause,
@@ -126,7 +126,7 @@ fn normative(t: &Text, zone_end: usize, ids: &mut ActIds) -> Tail {
 
 fn is_introducer_at(t: &Text, p: usize) -> Option<usize> {
     let w = t.words_from(p, 1).into_iter().next()?;
-    (w.start == t.skip_ws(p) && INTRODUCERS.contains(&w.folded.as_str())).then_some(w.end)
+    (w.start == t.skip_ws(p) && active().words.introducers.contains(&w.folded)).then_some(w.end)
 }
 
 /// The end of the introducer at `p`, joined verbs included: « modifiant et

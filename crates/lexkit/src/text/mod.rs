@@ -144,40 +144,52 @@ impl Text {
         Some(j)
     }
 
-    /// Up to `n` consecutive words from `i`, separated by whitespace or an
-    /// elision apostrophe (`l'Arrêté` gives `l`, `arrete`). Stops at punctuation.
-    pub fn words_from(&self, i: usize, n: usize) -> Vec<Word> {
-        let mut out = Vec::new();
-        let mut p = self.skip_ws(i);
-        while out.len() < n {
-            let Some(e) = self.word_end(p) else { break };
-            out.push(Word {
-                start: p,
-                end: e,
-                folded: self.folded(p, e),
-            });
-            match self.at(e) {
-                Some(c) if is_apostrophe(c) => p = e + 1,
+    fn word_spans(&self, i: usize) -> impl Iterator<Item = (usize, usize)> + '_ {
+        let mut next = Some(self.skip_ws(i));
+        std::iter::from_fn(move || {
+            let start = next?;
+            let end = self.word_end(start)?;
+            next = match self.at(end) {
+                Some(c) if is_apostrophe(c) => Some(end + 1),
                 _ => {
-                    let q = self.skip_ws(e);
-                    if q == e {
-                        break;
-                    }
-                    p = q;
+                    let start = self.skip_ws(end);
+                    (start > end).then_some(start)
                 }
-            }
-        }
-        out
+            };
+            Some((start, end))
+        })
+    }
+
+    /// Consecutive words from `i`, separated by whitespace or an elision apostrophe.
+    pub fn words(&self, i: usize) -> impl Iterator<Item = Word> + '_ {
+        self.word_spans(i).map(|(start, end)| Word {
+            start,
+            end,
+            folded: self.folded(start, end),
+        })
+    }
+
+    /// Up to `n` consecutive words from `i`.
+    pub fn words_from(&self, i: usize, n: usize) -> Vec<Word> {
+        self.words(i).take(n).collect()
     }
 
     /// If the folded words at `i` equal `phrase`, the end of the last word.
     pub fn match_phrase(&self, i: usize, phrase: &[&str]) -> Option<usize> {
-        let ws = self.words_from(i, phrase.len());
-        if ws.len() == phrase.len() && ws.iter().zip(phrase).all(|(w, p)| w.folded == *p) {
-            ws.last().map(|w| w.end)
-        } else {
-            None
+        let mut spans = self.word_spans(i);
+        let mut end = None;
+        for expected in phrase {
+            let (start, stop) = spans.next()?;
+            let folded = self.fold[start..stop]
+                .iter()
+                .copied()
+                .filter(|&c| !is_combining(c));
+            if !folded.eq(expected.chars()) {
+                return None;
+            }
+            end = Some(stop);
         }
+        end
     }
 
     pub fn word_is(&self, i: usize, w: &str) -> Option<usize> {

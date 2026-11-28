@@ -1,7 +1,8 @@
 //! Whether an effect is partial: a scope attached to the cited act, or a unit of this text before an incoming phrase.
 
 use crate::citation::RelationPhrase;
-use crate::lexicon::{is_scope_adverb, SCOPE_WORDS};
+use crate::lexicon::is_scope_adverb;
+use crate::lexicon::vocabulary::active;
 use crate::text::{tokens, Text};
 
 /// A clause ends at `;`, a line break, or a sentence stop before a capital.
@@ -44,7 +45,7 @@ fn unit_start(t: &Text, pos: usize) -> usize {
 
 /// A noun that names a part of a text. The adverbs of the list modify a phrase instead.
 fn is_scope_word(w: &str) -> bool {
-    !is_scope_adverb(w) && SCOPE_WORDS.contains(&w)
+    !is_scope_adverb(w) && active().words.scope.iter().any(|entry| entry == w)
 }
 
 /// Whether a restricting adverb sits inside the phrase (« abrogé partiellement

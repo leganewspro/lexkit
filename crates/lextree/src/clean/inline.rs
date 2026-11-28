@@ -67,16 +67,18 @@ pattern!(
 );
 
 pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
-    text.split('\n')
-        .map(|l| {
-            if l.is_empty() {
-                String::new()
-            } else {
-                line(l, rec)
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
+    let mut output = String::with_capacity(text.len());
+    for (index, raw) in text.split('\n').enumerate() {
+        if index > 0 {
+            output.push('\n');
+        }
+        if raw.contains(['[', '`', '~', '\\', '*', '_']) {
+            output.push_str(&line(raw, rec));
+        } else {
+            output.push_str(raw);
+        }
+    }
+    output
 }
 
 fn line(line: &str, rec: &mut Recorder) -> String {

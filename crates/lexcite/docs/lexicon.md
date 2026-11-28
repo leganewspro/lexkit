@@ -1,52 +1,63 @@
 # Extending the lexicon
 
-The words lexcite recognises live in `src/lexicon/`, one plain Rust list per file. Adding a word is adding a line;
-the tests check every list, and the benchmark shows what the change did to the corpus.
+Edit the relevant file in [`data/lexicon/`](../data/lexicon/) to change the French catalogue or configure vocabulary.
+Each table or array of tables has its own file. Lexcite joins these files at build time and embeds the result.
+These files are the only copy of the vocabulary. Every vocabulary section is required, and Rust keeps no fallback list.
+The Rust lists in `src/lexicon/` hold only the platform's Work Types, Jurisdictions, and Relation Types.
 
-| File | List | What an entry says |
-| --- | --- | --- |
-| `types.rs` | `NORMATIVE_TYPES`, `JUDICIAL_TYPES`, `ABBREVIATED_TYPES` | words of a document type, its specification value, its platform Work Type, its family |
-| `operators.rs` | `OPERATORS`, `PLATFORM_RELATION_TYPES` | words of an operator, its specification relation, its platform Relation Type; the platform's 12 Relation Types |
-| `words.rs` | `INTRODUCERS`, `DETERMINERS`, `NAME_STOPS`, `NAME_DESCRIBERS`, `MAKING`, `COMMON_NOUN_TYPES` | words that open a subject, or end or extend the name of an act; Work Types whose word is also a common noun |
-| `scope.rs` | `SCOPE_WORDS` | nouns naming a part of a text, and adverbs restricting an effect |
-| `jurisdiction_names.rs` | `JURISDICTION_OPENINGS`, `JURISDICTION_ALIASES` | how a Jurisdiction's name opens a title, and other ways titles write a held Jurisdiction (`lccja`) |
-| `jurisdictions.rs` | `PLATFORM_JURISDICTIONS` | the platform's 377 Jurisdictions: key, name, folded words, abbreviation, Jurisdiction Branch |
-| `rolls.rs` | `ROLLS` | the roll abbreviations of a court (`R.Const.`, `ROR`) and the Work Type each files a decision under; the short code is the canonical form of a roll |
-| `calendar.rs` | `MONTHS`, `MONTH_NAMES` | month names and abbreviations |
-| `work_types.rs` | `PLATFORM_WORK_TYPES` | the platform's 111 Work Types: key, French name, Work Kind, parent |
+## French document types
 
-`jurisdictions.rs` and `work_types.rs` are generated: they mirror the platform's `jurisdictions` and `work_types`
-tables. When the platform adds or renames one, run `make dataset` (export, then `scripts/gen_jurisdictions.py` and
-`scripts/gen_work_types.py`), and commit the CSV files with the regenerated lists. Do not edit them by hand.
+`lexcite types` reads the [French document catalogue](../data/lexicon/types.toml). It defines 43 level 1 forms and 27 level 2 forms.
+Each level 2 type names its parent. The catalogue includes `decret-en-conseil-d-etat` for review. Its title currently reads as `decret`.
+« Loi de finances » and « Loi de finances rectificative » read as `loi`, with « Loi » as the type span.
 
-The Work Types belong to the platform and lexcite alike. A new Work Type starts in the platform: add its row (key,
-French name, Work Kind, active, parent) to `api/config/migrations/seeds/work_types.csv`, generate a migration that
-inserts it into existing databases, run it, then `make dataset` here.
+```sh
+printf '%s\n' 'Loi de finances rectificative n°21/028' | lexcite types
+printf '%s\n' 'Vu l’Ordonnance - loi n°011/2012' | lexcite types --mentions
+printf '%s\n' 'Ordonnance n° 1' | lexcite types --context judiciaire
+lexcite types -i crates/lexcite/dataset/works.csv
+```
 
-The relation phrases of citation detection (« abrogé par », « Vu ») are regular expressions, so they stay with their
-matcher in `src/citation/phrases.rs`.
+Each output line carries the parser version and the SHA-256 of the assembled bundle. Mentions carry their original text
+and half-open code-point offsets. Multiple candidate keys mean the input leaves the type ambiguous. `--mentions` reads
+type phrases throughout the text.
 
-## Add an entry
+Aliases default to the type's category. An alias group can declare `context` explicitly. Set `requires_reference = true` to accept an
+alias only when the reference reader finds a prefixed number immediately after it. The matcher applies the condition and chooses
+the longest complete form.
 
-1. Write it folded: lower case, no accents, the words as a list (`&["arrete", "municipal"]`). The parser compares
-   folded words, so `Arrêté Municipal` and `ARRETE municipal` both match.
-2. Put it in any order. Where several entries match at one position, the longest wins, so `loi de finances
-   rectificative` is never read as `loi de finances`. A plural (`arretes municipaux`) needs no entry when it only
-   adds an `s`.
-3. Name a Work Type the platform holds. For a new one, add it to the platform first (see above).
-4. Run `cargo test`. The lexicon tests fail when:
-   - a specification value is not in the schema (`document_type`, `relations`); add it to the schema and raise the
-     minor version of the specification, as `CHANGELOG.md` did for 1.1.0 and 1.2.0;
-   - a document type names a Work Type the platform does not hold, or a judicial document type a Work Type that is
-     not case law;
-   - an operator, or a relation phrase of citation detection, names a Relation Type the platform does not hold;
-   - an entry is not folded, or is listed twice.
-5. Run `make benchmark` and read the corpus numbers that moved. Add a test in `tests/edge_cases.rs` for the title that
-   prompted the entry. Run `make baseline` when the change is intended.
+[`aliases.toml`](../data/lexicon/aliases.toml) holds the phrases for both `lexcite types` and the annotation reader used by
+`parse`, `normalize`, and `cite`. Add a `type_key` for French taxonomy recognition. Add `annotations` to specify the annotation
+`value`, platform `work_type`, and `family` for the same forms. Each annotation applies to every form in its entry. Entries
+with only `annotations` preserve readings such as `amending-finance-law`, while `types` reads the generic « Loi » alias.
 
-## Why not a configuration file
+The build generates the annotation tables from these entries. The annotation reader handles matching and precedence in Rust.
+An annotation can declare `mode` for judicial phrases, abbreviations, and the bare « Arrêté » fallback. For a two-word normative
+form with a spaced hyphen variant, set `allows_spaced_hyphen = true`.
 
-Every change to these lists so far was made by a developer at design time, and nothing varies by deployment or while
-the binary runs. A file read at start-up would add a loader, a format and a second place to look, and the tests above
-would still be needed. If the platform ever needs to change the lists without a rebuild, the lists are already plain
-data, so moving them to a file is a contained change.
+## Parser vocabulary
+
+The vocabulary tables control title boundaries, title operators, scope terms, month names and aliases, jurisdiction openings
+and aliases, reference prefixes, and party markers. Lexcite validates them when it first loads the bundle, and
+`cargo test` fails on a duplicate word, an unknown platform key, or a title operator `spec` the annotation schema rejects.
+
+To add a new table file, list it in `DEFAULT_LEXICON` in `src/lexicon/vocabulary.rs`. The relation phrases of `cite`
+are regular expressions in `src/citation/phrases.rs`. They describe verb endings and voice, so they stay in Rust.
+
+## Rôles and types of appeal
+
+[`rolls.toml`](../data/lexicon/rolls.toml) gives each rôle a French label and a stable key. `RCONST` and « Rôle constitutionnel »
+both resolve to `role-constitutionnel`. The first code in `codes` is used when the input spells out the label.
+Each entry's `work_type` is the platform case-law Work Type that the annotation and schema 3 outputs emit.
+
+[`appeals.toml`](../data/lexicon/appeals.toml) records « Recours en annulation ». `RA` reads as `recours-en-annulation` at
+the Conseil d'État and as `role-administratif` by default. Use `lexcite::lexicon::procedure_key` for the French key.
+
+## Platform keys and checks
+
+`src/lexicon/jurisdictions.rs` and `src/lexicon/work_types.rs` mirror the Leganews `jurisdictions` and `work_types` tables.
+When the platform adds or renames a key, run `make lexcite.dataset` from the workspace root and commit the CSV files with
+the regenerated lists. Use the `annotations` in `aliases.toml` to map document types to the annotation and schema 3 outputs.
+When adding an annotation document type or relation, update the annotation schema and its specification version.
+
+Run `cargo test --workspace` to validate the catalogue and parser. Run `make lexcite.benchmark` to check what changed on the corpus.

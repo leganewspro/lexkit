@@ -1,7 +1,11 @@
 //! The document type of an act named at a position: « Arrêté ministériel », « les Lois », « A.M. ».
 
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
 use crate::lexicon::{
-    DocumentType, Family, ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES,
+    DocumentType, Family, ABBREVIATED_TYPES, BARE_ORDER, COMPOUND_TYPES, JUDICIAL_TYPES,
+    NORMATIVE_TYPES,
 };
 use crate::record::{DocumentTypeMention, Mention, Status};
 use crate::text::{Text, Word};
@@ -31,39 +35,107 @@ fn match_type_words(ws: &[Word], words: &[&str]) -> Option<usize> {
         .then(|| ws[words.len() - 1].end)
 }
 
-/// The document type of the act named at `p`, if any.
-/// The longest document type of the lexicon, in words (`loi de financement de la securite sociale`).
-const MAX_TYPE_WORDS: usize = 7;
+fn hyphenated_type(t: &Text, first: &Word) -> Option<(usize, &'static DocumentType)> {
+    let mut candidates = COMPOUND_TYPES
+        .iter()
+        .filter(|kind| kind.words[0] == first.folded)
+        .peekable();
+    candidates.peek()?;
+    let skip_inline_space = |mut i| {
+        while t
+            .at(i)
+            .is_some_and(|c| c.is_whitespace() && c != '\n' && c != '\r')
+        {
+            i += 1;
+        }
+        i
+    };
+    let separator = skip_inline_space(first.end);
+    if !matches!(t.at(separator), Some('-' | '‐' | '‑' | '–')) {
+        return None;
+    }
+    let suffix = skip_inline_space(separator + 1);
+    let end = t.word_end(suffix)?;
+    let word = t.folded(suffix, end);
+    let kind = candidates.find(|kind| kind.words[1] == word)?;
+    Some((end, kind))
+}
 
+type TypePatterns = HashMap<&'static str, Vec<(usize, &'static DocumentType)>>;
+
+fn index_patterns(kinds: impl Iterator<Item = &'static DocumentType>) -> TypePatterns {
+    let mut index = TypePatterns::new();
+    for (order, kind) in kinds.enumerate() {
+        if let Some(&first) = kind.words.first() {
+            index.entry(first).or_default().push((order, kind));
+        }
+    }
+    index
+}
+
+fn type_patterns(context: TypeContext) -> &'static TypePatterns {
+    static NORMATIVE: OnceLock<TypePatterns> = OnceLock::new();
+    static JUDICIAL: OnceLock<TypePatterns> = OnceLock::new();
+    match context {
+        TypeContext::Normative => NORMATIVE.get_or_init(|| index_patterns(NORMATIVE_TYPES.iter())),
+        TypeContext::Judicial => JUDICIAL.get_or_init(|| {
+            // Later patterns win ties. Judicial patterns take precedence over the fallback.
+            index_patterns(
+                NORMATIVE_TYPES
+                    .iter()
+                    .filter(|kind| kind.family == Family::Judicial)
+                    .chain(JUDICIAL_TYPES),
+            )
+        }),
+    }
+}
+
+fn longest_type(
+    first: Word,
+    remaining: impl Iterator<Item = Word>,
+    context: TypeContext,
+) -> Option<(usize, &'static DocumentType)> {
+    let index = type_patterns(context);
+    let singular = first
+        .folded
+        .strip_suffix('s')
+        .filter(|word| word.len() > 2)
+        .and_then(|word| index.get(word));
+    let candidates = index
+        .get(first.folded.as_str())
+        .into_iter()
+        .chain(singular)
+        .flatten();
+    let longest = candidates.clone().map(|(_, kind)| kind.words.len()).max()?;
+    let mut words = Vec::with_capacity(longest);
+    words.push(first);
+    words.extend(remaining.take(longest - 1));
+    candidates
+        .filter_map(|(order, kind)| {
+            match_type_words(&words, kind.words).map(|end| (end, order, kind))
+        })
+        .max_by_key(|(end, order, _)| (*end, **order))
+        .map(|(end, _, kind)| (end, *kind))
+}
+
+/// The document type of the act named at `p`, if any.
 pub fn match_type(t: &Text, p: usize, ctx: TypeContext) -> Option<DocumentTypeMention> {
     let p = t.skip_ws(p);
     if p > 0 && t.chars[p - 1].is_alphanumeric() {
         return None;
     }
-    // A judicial title reads its own list and the judicial types of the
-    // normative list (`Arrêt de la Cour constitutionnelle`); on the same
-    // words, its own list wins.
-    let candidates: Box<dyn Iterator<Item = (&DocumentType, bool)>> = match ctx {
-        TypeContext::Normative => Box::new(NORMATIVE_TYPES.iter().map(|k| (k, false))),
-        TypeContext::Judicial => Box::new(
-            JUDICIAL_TYPES.iter().map(|k| (k, true)).chain(
-                NORMATIVE_TYPES
-                    .iter()
-                    .filter(|k| k.family == Family::Judicial)
-                    .map(|k| (k, false)),
-            ),
-        ),
-    };
-    // The words at `p` are read once, as many as the longest document type has.
-    let ws = t.words_from(p, MAX_TYPE_WORDS);
-    // The longest phrase wins: `loi de finances rectificative` over `loi de finances`.
-    let longest = candidates
-        .filter(|(k, _)| !ws.is_empty() && !k.words.is_empty())
-        .filter_map(|(k, own)| match_type_words(&ws, k.words).map(|e| (e, own, k)))
-        .max_by_key(|(e, own, _)| (*e, *own))
-        .map(|(e, _, k)| (e, k));
-    if let Some((e, k)) = longest {
-        return Some(doc_type(t, p, e, k));
+    let mut words = t.words(p);
+    if let Some(first) = words.next() {
+        if ctx == TypeContext::Normative {
+            if let Some((end, kind)) = hyphenated_type(t, &first) {
+                let mut mention = doc_type(t, p, end, kind);
+                mention.plural = false;
+                return Some(mention);
+            }
+        }
+        if let Some((end, kind)) = longest_type(first, words, ctx) {
+            return Some(doc_type(t, p, end, kind));
+        }
     }
     if ctx == TypeContext::Normative {
         for (abbr, k) in ABBREVIATED_TYPES {
@@ -72,7 +144,7 @@ pub fn match_type(t: &Text, p: usize, ctx: TypeContext) -> Option<DocumentTypeMe
                 return Some(doc_type(t, p, p + n, k));
             }
         }
-        let e = t.word_is(p, "arrete")?;
+        let e = t.match_phrase(p, BARE_ORDER.words)?;
         let mut dt = doc_type(t, p, e, &BARE_ORDER);
         dt.m.status = Status::Ambiguous;
         dt.m.note = Some("Arrêté without ministériel, interministériel or provincial.".into());

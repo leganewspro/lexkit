@@ -1,12 +1,13 @@
 # Usage
 
-`lexcite` has three commands. Each reads items from a file (`-i`) or standard input and writes one JSON object per
-line. The input format follows the file extension, or `--format lines|csv|jsonl`.
+`parse`, `normalize`, `cite` and `types` read items from a file (`-i`) or standard input and write one JSON object per
+line. The input format follows the file extension or `--format lines|csv|jsonl`. `identify` reads JSONL from standard input.
 
 ```sh
 lexcite parse -i dataset/works.csv --stats > records.jsonl
 lexcite normalize -i dataset/works.csv > normalized.jsonl
 lexcite cite --title -i dataset/works.csv --index dataset/works.csv > citations.jsonl
+lexcite types -i dataset/works.csv > types.jsonl
 echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | lexcite parse
 ```
 
@@ -42,6 +43,13 @@ since a field it relies on may have changed. A new field does not change the ver
 release (`lexcite 0.9.0`). `schema/output/` holds a JSON Schema for each line (`normalize.v3`, `cite.v3`, `identify.v3`), and a test checks every
 line the binary writes against it, so a consumer can generate its types from them. `parse` records follow the annotation specification and carry
 `spec_version` instead.
+
+## `types`
+
+Reads the document form at the opening of a title. Use `--mentions` to find type phrases throughout the text and
+`--context normatif` or `--context judiciaire` when the document's category is known. Each schema 1 line includes the
+parser version and bundle revision. Each mention includes the original text, half-open code-point offsets and an array of
+candidate French taxonomy keys. Several candidates indicate an ambiguous reading.
 
 ## `normalize`
 

@@ -1,7 +1,6 @@
-//! Closed word lists: document types, relation operators, subject introducers,
-//! scope words, Jurisdictions, months and Work Types.
+//! Document type recognition, platform keys and vocabulary for the title and citation readers.
 //!
-//! All entries are folded (lower-case, no accents). Where several document types match
+//! The document type patterns use folded words (lower-case, no accents). Where several document types match
 //! at one position, the longest phrase wins, so the order of a list does not
 //! matter (`loi de finances rectificative` is not a `loi de finances`). Each entry
 //! names both vocabularies it belongs to: the closed `document_type` value of
@@ -14,27 +13,24 @@
 //! line. The tests below check every list against the schema and the platform,
 //! so a wrong entry fails `cargo test` (see `docs/lexicon.md`).
 
-mod calendar;
-mod jurisdiction_names;
 mod jurisdictions;
 mod operators;
 mod rolls;
 mod scope;
-mod types;
-mod words;
+pub mod types;
+pub(crate) mod vocabulary;
 mod work_types;
 
-pub use calendar::{MONTHS, MONTH_NAMES};
-pub use jurisdiction_names::{JURISDICTION_ALIASES, JURISDICTION_OPENINGS};
 pub use jurisdictions::PLATFORM_JURISDICTIONS;
-pub use operators::{OPERATORS, PLATFORM_RELATION_TYPES};
+pub use operators::PLATFORM_RELATION_TYPES;
 pub use rolls::{
-    canonical_case_number, display_case_number, is_known_roll, roll_code, roll_work_type,
-    split_case_number, Roll, ROLLS,
+    canonical_case_number, display_case_number, is_known_roll, procedure_key, roll_code,
+    roll_work_type, split_case_number,
 };
-pub use scope::{is_scope_adverb, SCOPE_WORDS};
-pub use types::{ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES};
-pub use words::{COMMON_NOUN_TYPES, DETERMINERS, INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};
+pub use scope::is_scope_adverb;
+pub(crate) use types::patterns::COMPOUND_TYPES;
+pub use types::patterns::{ABBREVIATED_TYPES, BARE_ORDER, JUDICIAL_TYPES, NORMATIVE_TYPES};
+pub use vocabulary::DEFAULT_LEXICON;
 pub use work_types::PLATFORM_WORK_TYPES;
 
 /// The coarse family of an act (specification, section 2).
@@ -74,27 +70,6 @@ const fn kind(
         spec,
         work_type,
         family,
-    }
-}
-
-/// What an act does to the act it cites. Each operator names the relation
-/// in the specification's list and the platform's Relation Type.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Operator {
-    pub words: &'static [&'static str],
-    pub spec: &'static str,
-    pub relation_type: &'static str,
-}
-
-const fn op(
-    words: &'static [&'static str],
-    spec: &'static str,
-    relation_type: &'static str,
-) -> Operator {
-    Operator {
-        words,
-        spec,
-        relation_type,
     }
 }
 
@@ -313,9 +288,9 @@ mod tests {
             );
         }
         let relations = schema_enum("/$defs/act/properties/relations/items/enum");
-        for o in OPERATORS {
+        for o in &vocabulary::active().title_operators {
             assert!(
-                relations.iter().any(|v| v == o.spec),
+                relations.contains(&o.spec),
                 "relation {:?} of {:?}",
                 o.spec,
                 o.words
@@ -325,23 +300,14 @@ mod tests {
 
     #[test]
     fn every_operator_names_a_platform_relation_type() {
-        for o in OPERATORS {
+        for o in &vocabulary::active().title_operators {
             assert!(
-                PLATFORM_RELATION_TYPES.contains(&o.relation_type),
+                PLATFORM_RELATION_TYPES.contains(&o.relation_type.as_str()),
                 "{:?} has Relation Type {:?}, which the platform does not hold",
                 o.words,
                 o.relation_type
             );
         }
-    }
-
-    #[test]
-    fn no_kind_is_longer_than_the_reader_looks() {
-        let longest = all_types().map(|k| k.words.len()).max().unwrap();
-        assert!(
-            longest <= 7,
-            "raise MAX_TYPE_WORDS in reading/document_type.rs to {longest}"
-        );
     }
 
     #[test]
@@ -363,7 +329,7 @@ mod tests {
 
     #[test]
     fn aliases_name_jurisdictions_the_platform_holds() {
-        for (words, key) in JURISDICTION_ALIASES {
+        for (words, key) in &vocabulary::active().jurisdiction.aliases {
             assert!(
                 Jurisdiction::by_key(key).is_some(),
                 "{words:?} names {key}, which is not held"
@@ -377,6 +343,7 @@ mod tests {
             w.chars()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-.' ".contains(c))
         };
+        let vocabulary = vocabulary::active();
         let lists: Vec<(&str, Vec<String>)> = vec![
             (
                 "NORMATIVE_TYPES",
@@ -387,23 +354,18 @@ mod tests {
                 JUDICIAL_TYPES.iter().map(|k| k.words.join(" ")).collect(),
             ),
             (
-                "OPERATORS",
-                OPERATORS.iter().map(|o| o.words.join(" ")).collect(),
-            ),
-            (
-                "INTRODUCERS",
-                INTRODUCERS.iter().map(|w| w.to_string()).collect(),
-            ),
-            (
-                "SCOPE_WORDS",
-                SCOPE_WORDS.iter().map(|w| w.to_string()).collect(),
-            ),
-            (
-                "JURISDICTION_OPENINGS",
-                JURISDICTION_OPENINGS
+                "title_operators",
+                vocabulary
+                    .title_operators
                     .iter()
-                    .map(|w| w.to_string())
+                    .map(|o| o.words.join(" "))
                     .collect(),
+            ),
+            ("introducers", vocabulary.words.introducers.clone()),
+            ("scope", vocabulary.words.scope.clone()),
+            (
+                "jurisdiction openings",
+                vocabulary.jurisdiction.openings.clone(),
             ),
         ];
         for (name, entries) in lists {

@@ -2,6 +2,31 @@
 
 Every crate of the workspace has one version, and one release publishes every tool (see [docs/release.md](docs/release.md)).
 
+## Unreleased
+
+- Require Rust 1.99 to build the workspace.
+- Add `lexcite types` to report source spans, candidate French type keys and the bundle revision. The catalogue has
+  43 root forms and 27 subtypes. Each vocabulary section lives in its own TOML file and Lexcite embeds the assembled
+  bundle at build time. The Rust catalogue API lives under `lexcite::lexicon::types`.
+- Generate the annotation reader's document type patterns from `aliases.toml`, which also supplies the French taxonomy aliases.
+- Give rôles and types of appeal French taxonomy keys in `rolls.toml` and `appeals.toml`. Expose the keys through
+  `lexcite::lexicon::procedure_key`.
+- Make the TOML files the only source of Lexcite's parser vocabulary. Remove the Rust copies of the word lists, month
+  names, jurisdiction openings and aliases, title operators, reference prefixes, party markers, and rôle Work Types,
+  along with the fallback code that read them. Each rôle and appeal entry now declares its schema 3 `work_type`. The
+  `lexicon::OPERATORS`, `lexicon::ROLLS`, and word-list constants are no longer exported.
+- Save the Lexcite 0.10.1 benchmark baseline. The corpus now has 287 insufficient titles instead of 155, because an
+  agreement dated without signatories or a reference number no longer forms a fingerprint. `parse` runs in 0.057 s
+  instead of 0.145 s.
+- Remove the unused `[[vocabulary.citation_phrases]]` table. `cite` reads relation phrases only from its built-in patterns.
+- Speed up Lexcite type and title operator matching by reusing folded words and checking only phrases with a matching first word.
+- Limit French type lookup at the start of a title to its candidate phrases.
+- Reuse folded rôle labels and scan case-number separators directly. Preserve accented suffixes when canonicalizing case numbers.
+- Speed up Lextree cleanup by skipping markup checks on plain text and scanning whitespace runs once.
+
+- Lexcite requires a reference number or signatories to form a provisional agreement fingerprint. A date without signatories or a number does not suffice.
+- Lexcite keeps both words of `ordonnance-loi` and `décret-loi` when spacing separates a hyphen from either word.
+
 ## 0.10.0 - 2026-11-13
 
 ### Workspace

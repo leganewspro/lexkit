@@ -3,7 +3,7 @@
 use super::date::{parse_date, parse_dated_by};
 use super::document_type::{attached_at, match_type, TypeContext};
 use super::reference::prefix_at;
-use crate::lexicon::{INTRODUCERS, MAKING, NAME_DESCRIBERS, NAME_STOPS};
+use crate::lexicon::vocabulary::active;
 use crate::record::DateMention;
 use crate::text::{is_apostrophe, Text};
 
@@ -43,7 +43,11 @@ pub fn date_after_name(t: &Text, from: usize) -> Option<(DateMention, usize)> {
             let r = t.skip_ws(q + 1);
             let next = word_at(r).map(|(_, w)| w);
             let dated = parse_dated_by(t, r).is_some();
-            if !dated && !next.as_deref().is_some_and(|w| MAKING.contains(&w)) {
+            if !dated
+                && !next
+                    .as_deref()
+                    .is_some_and(|w| active().words.making.iter().any(|word| word == w))
+            {
                 break;
             }
             q = r;
@@ -64,7 +68,7 @@ pub fn date_after_name(t: &Text, from: usize) -> Option<(DateMention, usize)> {
             }
             return Some((d, end));
         }
-        if MAKING.contains(&w.as_str()) {
+        if active().words.making.contains(&w) {
             made = true;
         } else if let Some(inner) = match_type(t, q, TypeContext::Normative) {
             // « Protocole à la Charte africaine … du 11 juillet 2003 »: the act the
@@ -75,8 +79,9 @@ pub fn date_after_name(t: &Text, from: usize) -> Option<(DateMention, usize)> {
             through_attached = true;
             p = inner.m.end().unwrap_or(we);
             continue;
-        } else if (INTRODUCERS.contains(&w.as_str()) && !NAME_DESCRIBERS.contains(&w.as_str()))
-            || NAME_STOPS.contains(&w.as_str())
+        } else if (active().words.introducers.contains(&w)
+            && !active().words.name_describers.contains(&w))
+            || active().words.name_stops.contains(&w)
             || prefix_at(t, q).is_some()
         {
             break;
