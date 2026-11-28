@@ -7,7 +7,12 @@ Work Types, Jurisdictions, and Relation Types live in [`data/catalogues/`](../da
 
 ## French document types
 
-`lexcite types` reads the [French document catalogue](../data/lexicon/types.toml). It defines 43 level 1 forms and 27 level 2 forms.
+`lexcite types` reads the [French document catalogue](../data/lexicon/types.toml). It defines 63 level 1 forms and 63 level 2 forms.
+They cover constitutional, legislative and parliamentary acts, regulatory acts (including Belgian and Swiss forms such as
+`arrete-royal` and `loi-federale`), international and community acts (`acte-uniforme`, `acte-additionnel`, `reglement-delegue`),
+land titles, court decisions, and procedural acts (`assignation`, `exploit`, `commandement`, `mandat-d-arret`). Civil status
+certificates and private or notarial acts are left out: the corpus does not publish them. Every type is `normatif` or
+`judiciaire`, the two reading contexts.
 Each level 2 type names its parent. The catalogue includes `decret-en-conseil-d-etat` for review. Its title currently reads as `decret`.
 « Loi de finances » and « Loi de finances rectificative » read as `loi`, with « Loi » as the type span.
 
@@ -23,7 +28,8 @@ and half-open code-point offsets. Multiple candidate keys mean the input leaves 
 type phrases throughout the text.
 
 Aliases default to the type's category. An alias group can declare `context` explicitly. Set `requires_reference = true` to accept an
-alias only when the reference reader finds a prefixed number immediately after it. The matcher applies the condition and chooses
+alias only when the reference reader finds a prefixed number immediately after it. Use it for a form that is also a common word
+(« Rapport », « Décharge », « Interpellation »), and list its specific phrases (« Rapport annuel ») without the condition. The matcher applies the condition and chooses
 the longest complete form.
 
 [`aliases.toml`](../data/lexicon/aliases.toml) holds the phrases for both `lexcite types` and the annotation reader used by

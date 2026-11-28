@@ -148,3 +148,93 @@ fn an_invalid_bundle_fails_during_loading() {
         assert!(error.to_string().contains(message), "{error}");
     }
 }
+
+#[test]
+fn reads_parliamentary_foreign_community_and_procedural_forms() {
+    let lexicon = Lexicon::load(DEFAULT_LEXICON).unwrap();
+    for (title, raw, key) in [
+        (
+            "Arrêté royal du 12 mars 1999",
+            "Arrêté royal",
+            "arrete-royal",
+        ),
+        (
+            "Loi spéciale de réformes institutionnelles",
+            "Loi spéciale",
+            "loi-speciale",
+        ),
+        (
+            "Projet de loi portant code minier",
+            "Projet de loi",
+            "projet-de-loi",
+        ),
+        (
+            "Question écrite n° 123",
+            "Question écrite",
+            "question-ecrite",
+        ),
+        (
+            "Acte additionnel n° 01/2003",
+            "Acte additionnel",
+            "acte-additionnel",
+        ),
+        (
+            "Règlement délégué n° 2019/980",
+            "Règlement délégué",
+            "reglement-delegue",
+        ),
+        (
+            "Exequatur de la sentence arbitrale",
+            "Exequatur",
+            "exequatur",
+        ),
+        (
+            "Ordonnance d’injonction de payer n° 4",
+            "Ordonnance d’injonction de payer",
+            "ordonnance-d-injonction-de-payer",
+        ),
+        (
+            "Citation directe du 3 mai 2010",
+            "Citation directe",
+            "citation",
+        ),
+        (
+            "Note de service n° 12",
+            "Note de service",
+            "note-de-service",
+        ),
+        (
+            "Certificat d’enregistrement Vol. A 12",
+            "Certificat d’enregistrement",
+            "certificat-d-enregistrement",
+        ),
+    ] {
+        let mention = lexicon.title(title, None).unwrap();
+        assert_eq!(mention.raw, raw);
+        assert_eq!(mention.candidates, [key]);
+    }
+}
+
+#[test]
+fn a_common_word_names_an_act_only_before_a_number() {
+    let lexicon = Lexicon::load(DEFAULT_LEXICON).unwrap();
+    for prose in [
+        "Décret sur le concordat préventif à la faillite",
+        "inconstitutionnalité de l'interpellation du requérant",
+        "par rapport à la loi",
+        "donner décharge au comptable",
+    ] {
+        let found: Vec<_> = lexicon
+            .mentions(prose, None)
+            .into_iter()
+            .flat_map(|m| m.candidates)
+            .collect();
+        for key in ["concordat", "interpellation", "rapport", "decharge"] {
+            assert!(!found.contains(&key), "{prose:?} reads {key}");
+        }
+    }
+    let mention = lexicon
+        .title("Rapport n° 3 de la commission", None)
+        .unwrap();
+    assert_eq!(mention.candidates, ["rapport"]);
+}

@@ -6,7 +6,7 @@ Every crate of the workspace has one version, and one release publishes every to
 
 - Require Rust 1.99 to build the workspace.
 - Add `lexcite types` to report source spans, candidate French type keys and the bundle revision. The catalogue has
-  43 root forms and 27 subtypes. Each vocabulary section lives in its own TOML file and Lexcite embeds the assembled
+  63 root forms and 63 subtypes. Each vocabulary section lives in its own TOML file and Lexcite embeds the assembled
   bundle at build time. The Rust catalogue API lives under `lexcite::lexicon::types`.
 - Generate the annotation reader's document type patterns from `aliases.toml`, which also supplies the French taxonomy aliases.
 - Give rôles and types of appeal French taxonomy keys in `rolls.toml` and `appeals.toml`. Expose the keys through
@@ -22,6 +22,12 @@ Every crate of the workspace has one version, and one release publishes every to
   build generates `lexicon::WORK_TYPES`, `lexicon::JURISDICTIONS`, and `lexicon::RELATION_TYPES` from them. The
   `PLATFORM_*` constants, the generators that read platform exports, and the `work_types.csv` and `jurisdictions.csv`
   snapshots are gone. `dataset/` keeps the corpus snapshot for tests and benchmarks only. Keys and output are unchanged.
+- Add 56 types to the French catalogue of `lexcite types`: parliamentary acts (`projet-de-loi`, `amendement`,
+  `question-ecrite`), Belgian and Swiss forms (`arrete-royal`, `loi-speciale`, `arrete-federal`), community acts
+  (`acte-additionnel`, `reglement-delegue`, `communique-final`), Cour des comptes and court acts (`debet`, `exequatur`,
+  `titre-executoire`), procedural acts (`assignation`, `exploit`, `commandement`, `proces-verbal`), and land titles
+  (`certificat-d-enregistrement`). Forms that are also common words name an act only before a reference number. `parse`,
+  `normalize` and `cite` output is unchanged.
 - Add `lexkit::inflect`, a deterministic French inflector: the feminine and plural of adjectives and past
   participles, and the plural and singular of nouns, with their exceptions (`beau` → `belle`, `public` → `publique`,
   `travail` → `travaux`, `sous-section` → `sous-sections`). A word with two accepted forms (`idéal`, `ciel`) or an

@@ -30,6 +30,7 @@ annotations = [
 ]
 
 [[aliases]]
+type_key = "loi-cadre"
 forms = ["loi-cadre", "loi cadre"]
 annotations = [
   { value = "loi", work_type = "framework-law", family = "legislation" },
@@ -452,7 +453,22 @@ annotations = [
 ]
 
 [[aliases]]
-forms = ["note de service", "note d orientation", "note d information"]
+type_key = "note-de-service"
+forms = ["note de service"]
+annotations = [
+  { value = "other", work_type = "note", family = "administrative" },
+]
+
+[[aliases]]
+type_key = "note-d-orientation"
+forms = ["note d orientation"]
+annotations = [
+  { value = "other", work_type = "note", family = "administrative" },
+]
+
+[[aliases]]
+type_key = "note-d-information"
+forms = ["note d information"]
 annotations = [
   { value = "other", work_type = "note", family = "administrative" },
 ]
@@ -806,7 +822,123 @@ annotations = [
 ]
 
 [[aliases]]
-forms = ["acte de signification", "acte d huissier", "exploit d huissier", "exploit", "acte de notification", "signification", "publication de l extrait", "iteratif commandement", "extrait de jugement", "extrait d arret", "extrait", "assignation en justice", "assignation", "citation directe", "citation", "sommation de payer", "sommation interpellative", "sommation", "commandement de payer", "commandement", "proces verbal de saisie", "proces verbal", "pv de saisie", "pv", "requete aux fins d ordonnance", "requete", "notification", "mise en demeure"]
+type_key = "exploit"
+forms = ["acte de signification", "acte d huissier", "exploit d huissier"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "exploit"
+requires_reference = true
+forms = ["exploit"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "exploit"
+forms = ["acte de notification"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "exploit"
+requires_reference = true
+forms = ["signification"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+forms = ["publication de l extrait"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "commandement"
+forms = ["iteratif commandement"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+forms = ["extrait de jugement", "extrait d arret", "extrait"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "assignation"
+forms = ["assignation en justice", "assignation"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "citation"
+forms = ["citation directe"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "citation"
+requires_reference = true
+forms = ["citation"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "sommation"
+forms = ["sommation de payer", "sommation interpellative", "sommation"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "commandement"
+forms = ["commandement de payer", "commandement"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "proces-verbal"
+forms = ["proces verbal de saisie", "proces verbal", "pv de saisie"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "proces-verbal"
+requires_reference = true
+forms = ["pv"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "requete"
+forms = ["requete aux fins d ordonnance", "requete"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "exploit"
+requires_reference = true
+forms = ["notification"]
+annotations = [
+  { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
+]
+
+[[aliases]]
+type_key = "mise-en-demeure"
+forms = ["mise en demeure"]
 annotations = [
   { value = "other", work_type = "procedural-act", family = "judicial", mode = "judicial" },
 ]
@@ -1051,3 +1183,202 @@ forms = ["Ordonnances de référé"]
 type_key = "avis-consultatif"
 context = "judiciaire"
 forms = ["Avis consultatif"]
+
+# Formes ajoutées au catalogue français, lues par `lexcite types` seulement.
+
+[[aliases]]
+type_key = "senatus-consulte"
+forms = ["Sénatus-consulte", "Sénatus-consultes"]
+
+[[aliases]]
+type_key = "arrete-loi"
+forms = ["Arrêté-loi", "Arrêtés-lois"]
+
+[[aliases]]
+type_key = "concordat"
+forms = ["Concordat intercantonal", "Concordats intercantonaux"]
+
+[[aliases]]
+type_key = "concordat"
+requires_reference = true
+forms = ["Concordat", "Concordats"]
+
+[[aliases]]
+type_key = "projet-de-loi"
+forms = ["Projet de loi", "Projets de loi"]
+
+[[aliases]]
+type_key = "proposition-de-loi"
+forms = ["Proposition de loi", "Propositions de loi"]
+
+[[aliases]]
+type_key = "proposition-de-resolution"
+forms = ["Proposition de résolution", "Propositions de résolution"]
+
+[[aliases]]
+type_key = "amendement"
+requires_reference = true
+forms = ["Amendement", "Amendements"]
+
+[[aliases]]
+type_key = "question-parlementaire"
+forms = ["Question parlementaire", "Questions parlementaires"]
+
+[[aliases]]
+type_key = "interpellation"
+forms = ["Interpellation parlementaire", "Interpellations parlementaires"]
+
+[[aliases]]
+type_key = "interpellation"
+requires_reference = true
+forms = ["Interpellation", "Interpellations"]
+
+[[aliases]]
+type_key = "rapport"
+forms = ["Rapport annuel", "Rapports annuels", "Rapport général", "Rapports généraux"]
+
+[[aliases]]
+type_key = "rapport"
+requires_reference = true
+forms = ["Rapport", "Rapports"]
+
+[[aliases]]
+type_key = "acte-additionnel"
+forms = ["Acte additionnel", "Actes additionnels"]
+
+[[aliases]]
+type_key = "livre-blanc"
+forms = ["Livre blanc", "Livres blancs"]
+
+[[aliases]]
+type_key = "livre-vert"
+forms = ["Livre vert", "Livres verts"]
+
+[[aliases]]
+type_key = "communication"
+forms = ["Communication de la Commission", "Communications de la Commission"]
+
+[[aliases]]
+type_key = "corrigendum"
+forms = ["Corrigendum", "Corrigenda", "Rectificatif", "Rectificatifs"]
+
+[[aliases]]
+type_key = "memorandum"
+forms = ["Mémorandum", "Mémorandums"]
+
+[[aliases]]
+type_key = "certificat-d-enregistrement"
+forms = ["Certificat d’enregistrement", "Certificats d’enregistrement"]
+
+[[aliases]]
+type_key = "loi-ordinaire"
+forms = ["Loi ordinaire", "Lois ordinaires"]
+
+[[aliases]]
+type_key = "loi-cadre"
+forms = ["Lois-cadres", "Lois cadres"]
+
+[[aliases]]
+type_key = "loi-d-habilitation"
+forms = ["Loi d’habilitation", "Lois d’habilitation"]
+
+[[aliases]]
+type_key = "loi-speciale"
+forms = ["Loi spéciale", "Lois spéciales"]
+
+[[aliases]]
+type_key = "loi-federale"
+forms = ["Loi fédérale", "Lois fédérales"]
+
+[[aliases]]
+type_key = "proposition-de-loi-constitutionnelle"
+forms = ["Proposition de loi constitutionnelle", "Propositions de loi constitutionnelle"]
+
+[[aliases]]
+type_key = "sous-amendement"
+forms = ["Sous-amendement", "Sous-amendements"]
+
+[[aliases]]
+type_key = "question-ecrite"
+forms = ["Question écrite", "Questions écrites"]
+
+[[aliases]]
+type_key = "question-orale"
+forms = ["Question orale", "Questions orales"]
+
+[[aliases]]
+type_key = "rapport-parlementaire"
+forms = ["Rapport parlementaire", "Rapports parlementaires"]
+
+[[aliases]]
+type_key = "rapport-au-president-de-la-republique"
+forms = ["Rapport au Président de la République"]
+
+[[aliases]]
+type_key = "arrete-royal"
+forms = ["Arrêté royal", "Arrêtés royaux"]
+
+[[aliases]]
+type_key = "arrete-du-gouvernement"
+forms = ["Arrêté du Gouvernement", "Arrêtés du Gouvernement"]
+
+[[aliases]]
+type_key = "arrete-federal"
+forms = ["Arrêté fédéral", "Arrêtés fédéraux"]
+
+[[aliases]]
+type_key = "arrete-du-conseil-federal"
+forms = ["Arrêté du Conseil fédéral", "Arrêtés du Conseil fédéral"]
+
+[[aliases]]
+type_key = "reglement-delegue"
+forms = ["Règlement délégué", "Règlements délégués"]
+
+[[aliases]]
+type_key = "reglement-d-execution"
+forms = ["Règlement d’exécution", "Règlements d’exécution"]
+
+[[aliases]]
+type_key = "communique-final"
+forms = ["Communiqué final", "Communiqués finaux"]
+
+[[aliases]]
+type_key = "contrat-de-concession"
+forms = ["Contrat de concession", "Contrats de concession"]
+
+[[aliases]]
+type_key = "contrat-de-location"
+forms = ["Contrat de location", "Contrats de location"]
+
+[[aliases]]
+type_key = "debet"
+forms = ["Débet", "Débets"]
+
+[[aliases]]
+type_key = "decharge"
+requires_reference = true
+forms = ["Décharge", "Décharges"]
+
+[[aliases]]
+type_key = "titre-executoire"
+forms = ["Titre exécutoire", "Titres exécutoires"]
+
+[[aliases]]
+type_key = "exequatur"
+forms = ["Exequatur"]
+
+[[aliases]]
+type_key = "ordonnance-d-injonction-de-payer"
+forms = ["Ordonnance d’injonction de payer", "Ordonnances d’injonction de payer"]
+
+[[aliases]]
+type_key = "requisitoire"
+forms = ["Réquisitoire", "Réquisitoires"]
+
+[[aliases]]
+type_key = "commission-rogatoire"
+forms = ["Commission rogatoire", "Commissions rogatoires"]
+
+[[aliases]]
+type_key = "mandat-d-arret"
+forms = ["Mandat d’arrêt", "Mandats d’arrêt"]

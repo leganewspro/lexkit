@@ -447,3 +447,378 @@ label = "Avis consultatif"
 definition = "Forme désignée par « Avis consultatif »."
 category = "normatif"
 parent = "avis"
+
+# Formes ajoutées : actes parlementaires, belges, suisses, communautaires,
+# fonciers, juridictionnels et de procédure.
+
+[[types]]
+key = "senatus-consulte"
+label = "Sénatus-consulte"
+definition = "Acte historique du Sénat à valeur constitutionnelle ou législative."
+category = "normatif"
+
+[[types]]
+key = "arrete-loi"
+label = "Arrêté-loi"
+definition = "Arrêté pris par l’exécutif avec force de loi, notamment en droit belge."
+category = "normatif"
+
+[[types]]
+key = "concordat"
+label = "Concordat"
+definition = "Accord conclu entre États ou entre cantons."
+category = "normatif"
+
+[[types]]
+key = "projet-de-loi"
+label = "Projet de loi"
+definition = "Texte de loi déposé par le gouvernement devant le Parlement."
+category = "normatif"
+
+[[types]]
+key = "proposition-de-loi"
+label = "Proposition de loi"
+definition = "Texte de loi déposé par un ou plusieurs parlementaires."
+category = "normatif"
+
+[[types]]
+key = "proposition-de-resolution"
+label = "Proposition de résolution"
+definition = "Texte soumis au vote d’une assemblée en vue d’adopter une résolution."
+category = "normatif"
+
+[[types]]
+key = "amendement"
+label = "Amendement"
+definition = "Modification proposée à un texte en discussion devant une assemblée."
+category = "normatif"
+
+[[types]]
+key = "question-parlementaire"
+label = "Question parlementaire"
+definition = "Question posée par un parlementaire au gouvernement."
+category = "normatif"
+
+[[types]]
+key = "interpellation"
+label = "Interpellation"
+definition = "Demande par laquelle un parlementaire invite le gouvernement à s’expliquer."
+category = "normatif"
+
+[[types]]
+key = "rapport"
+label = "Rapport"
+definition = "Document qui rend compte d’une étude, d’une mission ou d’un examen."
+category = "normatif"
+
+[[types]]
+key = "acte-additionnel"
+label = "Acte additionnel"
+definition = "Acte des chefs d’État d’une organisation d’intégration, comme l’UEMOA ou la CEMAC, qui complète son traité."
+category = "normatif"
+
+[[types]]
+key = "livre-blanc"
+label = "Livre blanc"
+definition = "Document d’orientation qui présente des propositions d’action."
+category = "normatif"
+
+[[types]]
+key = "livre-vert"
+label = "Livre vert"
+definition = "Document de consultation qui ouvre un débat public sur un sujet."
+category = "normatif"
+
+[[types]]
+key = "communication"
+label = "Communication"
+definition = "Document par lequel une institution, notamment la Commission européenne, expose sa position."
+category = "normatif"
+
+[[types]]
+key = "corrigendum"
+label = "Corrigendum"
+definition = "Rectificatif qui corrige une erreur matérielle d’un texte publié."
+category = "normatif"
+
+[[types]]
+key = "memorandum"
+label = "Mémorandum"
+definition = "Note diplomatique ou administrative qui expose une position."
+category = "normatif"
+
+[[types]]
+key = "certificat-d-enregistrement"
+label = "Certificat d’enregistrement"
+definition = "Titre de propriété foncière ou immobilière délivré par le conservateur des titres immobiliers."
+category = "normatif"
+
+[[types]]
+key = "loi-ordinaire"
+label = "Loi ordinaire"
+definition = "Loi adoptée selon la procédure législative ordinaire."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "loi-cadre"
+label = "Loi-cadre"
+definition = "Loi qui fixe les principes d’une matière et renvoie leur mise en œuvre à d’autres textes."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "loi-d-habilitation"
+label = "Loi d’habilitation"
+definition = "Loi qui autorise le gouvernement à prendre des mesures relevant du domaine de la loi."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "loi-speciale"
+label = "Loi spéciale"
+definition = "Loi adoptée à une majorité spéciale, notamment en droit belge."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "loi-federale"
+label = "Loi fédérale"
+definition = "Loi de l’État fédéral, notamment en droit suisse."
+category = "normatif"
+parent = "loi"
+
+[[types]]
+key = "proposition-de-loi-constitutionnelle"
+label = "Proposition de loi constitutionnelle"
+definition = "Proposition de loi qui tend à réviser la Constitution."
+category = "normatif"
+parent = "proposition-de-loi"
+
+[[types]]
+key = "sous-amendement"
+label = "Sous-amendement"
+definition = "Amendement qui modifie un autre amendement."
+category = "normatif"
+parent = "amendement"
+
+[[types]]
+key = "question-ecrite"
+label = "Question écrite"
+definition = "Question parlementaire posée par écrit et publiée avec sa réponse."
+category = "normatif"
+parent = "question-parlementaire"
+
+[[types]]
+key = "question-orale"
+label = "Question orale"
+definition = "Question parlementaire posée en séance."
+category = "normatif"
+parent = "question-parlementaire"
+
+[[types]]
+key = "rapport-parlementaire"
+label = "Rapport parlementaire"
+definition = "Rapport d’une commission ou d’un membre d’une assemblée."
+category = "normatif"
+parent = "rapport"
+
+[[types]]
+key = "rapport-au-president-de-la-republique"
+label = "Rapport au Président de la République"
+definition = "Rapport qui présente une ordonnance ou un décret au chef de l’État."
+category = "normatif"
+parent = "rapport"
+
+[[types]]
+key = "arrete-royal"
+label = "Arrêté royal"
+definition = "Arrêté pris par le Roi, en droit belge."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-du-gouvernement"
+label = "Arrêté du Gouvernement"
+definition = "Arrêté d’un gouvernement de région ou de communauté."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-federal"
+label = "Arrêté fédéral"
+definition = "Acte de l’Assemblée fédérale, en droit suisse."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "arrete-du-conseil-federal"
+label = "Arrêté du Conseil fédéral"
+definition = "Arrêté pris par le Conseil fédéral, en droit suisse."
+category = "normatif"
+parent = "arrete"
+
+[[types]]
+key = "reglement-delegue"
+label = "Règlement délégué"
+definition = "Règlement qui complète ou modifie un acte législatif sur délégation, notamment en droit de l’Union européenne."
+category = "normatif"
+parent = "reglement"
+
+[[types]]
+key = "reglement-d-execution"
+label = "Règlement d’exécution"
+definition = "Règlement qui fixe les conditions d’application d’un autre acte."
+category = "normatif"
+parent = "reglement"
+
+[[types]]
+key = "note-de-service"
+label = "Note de service"
+definition = "Note interne qui donne des instructions aux agents d’un service."
+category = "normatif"
+parent = "note"
+
+[[types]]
+key = "note-d-orientation"
+label = "Note d’orientation"
+definition = "Note qui fixe les orientations d’une politique ou d’une action."
+category = "normatif"
+parent = "note"
+
+[[types]]
+key = "note-d-information"
+label = "Note d’information"
+definition = "Note qui porte une information à la connaissance de ses destinataires."
+category = "normatif"
+parent = "note"
+
+[[types]]
+key = "communique-final"
+label = "Communiqué final"
+definition = "Communiqué publié à l’issue d’une réunion, notamment d’un sommet de chefs d’État."
+category = "normatif"
+parent = "communique"
+
+[[types]]
+key = "contrat-de-concession"
+label = "Contrat de concession"
+definition = "Contrat par lequel l’État ou une collectivité accorde un droit de jouissance ou d’exploitation."
+category = "normatif"
+parent = "contrat"
+
+[[types]]
+key = "contrat-de-location"
+label = "Contrat de location"
+definition = "Contrat par lequel un bien, notamment foncier, est donné en location."
+category = "normatif"
+parent = "contrat"
+
+[[types]]
+key = "debet"
+label = "Débet"
+definition = "Décision de la Cour des comptes qui constitue un comptable débiteur des sommes manquantes."
+category = "judiciaire"
+
+[[types]]
+key = "decharge"
+label = "Décharge"
+definition = "Décision de la Cour des comptes qui libère un comptable de sa responsabilité."
+category = "judiciaire"
+
+[[types]]
+key = "titre-executoire"
+label = "Titre exécutoire"
+definition = "Acte qui permet de poursuivre l’exécution forcée d’une obligation."
+category = "judiciaire"
+
+[[types]]
+key = "exequatur"
+label = "Exequatur"
+definition = "Décision qui rend exécutoire un jugement ou une sentence rendus à l’étranger."
+category = "judiciaire"
+parent = "decision-judiciaire"
+
+[[types]]
+key = "ordonnance-d-injonction-de-payer"
+label = "Ordonnance d’injonction de payer"
+definition = "Ordonnance qui enjoint au débiteur de payer une créance."
+category = "judiciaire"
+parent = "ordonnance-juridictionnelle"
+
+[[types]]
+key = "exploit"
+label = "Exploit"
+definition = "Acte dressé et signifié par un huissier de justice."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "assignation"
+label = "Assignation"
+definition = "Acte par lequel le demandeur cite son adversaire à comparaître devant une juridiction."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "citation"
+label = "Citation"
+definition = "Acte qui appelle une partie ou un témoin à comparaître."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "sommation"
+label = "Sommation"
+definition = "Acte d’huissier qui enjoint de faire ou de déclarer quelque chose."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "commandement"
+label = "Commandement"
+definition = "Acte d’huissier qui enjoint au débiteur de payer avant une saisie."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "proces-verbal"
+label = "Procès-verbal"
+definition = "Acte qui constate des faits, des déclarations ou des opérations."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "requete"
+label = "Requête"
+definition = "Demande écrite adressée à une juridiction ou à un juge."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "mise-en-demeure"
+label = "Mise en demeure"
+definition = "Acte qui somme un débiteur d’exécuter son obligation."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "requisitoire"
+label = "Réquisitoire"
+definition = "Acte par lequel le ministère public présente ses réquisitions."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "commission-rogatoire"
+label = "Commission rogatoire"
+definition = "Acte par lequel un juge délègue un acte d’instruction à une autre autorité."
+category = "judiciaire"
+parent = "acte-de-procedure"
+
+[[types]]
+key = "mandat-d-arret"
+label = "Mandat d’arrêt"
+definition = "Ordre d’arrêter une personne et de la conduire devant l’autorité judiciaire."
+category = "judiciaire"
+parent = "acte-de-procedure"
