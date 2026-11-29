@@ -1,4 +1,4 @@
-//! The identity key of section 2 and the Identified Work fingerprint.
+//! The identity key of section 2: the key of a title, and the keys of an Identified Work.
 
 use crate::lexicon::{identity_family_of_work_type, related_work_types, IdentityFamily};
 use crate::text::{fold_char, is_combining};
@@ -15,9 +15,9 @@ pub fn fold_name(s: &str) -> String {
     folded.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// A number as a fingerprint writes it: no spaces, lower case, and `/` for a `-`
+/// A number as an identity key writes it: no spaces, lower case, and `/` for a `-`
 /// between two digits, since `11-002` and `11/002` are the same law.
-fn fingerprint_number(number: &str) -> String {
+fn key_number(number: &str) -> String {
     let chars: Vec<char> = number
         .chars()
         .filter(|c| !c.is_whitespace())
@@ -41,11 +41,11 @@ fn fingerprint_number(number: &str) -> String {
 }
 
 /// The numbers of a text in the form an identity key writes them: each in the form of
-/// `fingerprint_number`, empty ones dropped, repeated ones kept once, in the order they came.
+/// `key_number`, empty ones dropped, repeated ones kept once, in the order they came.
 pub fn key_numbers<S: AsRef<str>>(numbers: &[S]) -> Vec<String> {
     let mut seen = Vec::new();
     for number in numbers {
-        let number = fingerprint_number(number.as_ref());
+        let number = key_number(number.as_ref());
         if !number.is_empty() && !seen.contains(&number) {
             seen.push(number);
         }

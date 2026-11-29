@@ -67,6 +67,9 @@ pub struct Item {
     pub kind: Option<String>,
     #[serde(default)]
     pub date: Option<String>,
+    /// The Work the text belongs to, when the record is a version of it.
+    #[serde(default)]
+    pub work_id: Option<String>,
     #[serde(skip)]
     pub row: u64,
 }
@@ -183,6 +186,7 @@ fn read_csv(reader: impl Read, input: &Input) -> Result<Vec<Item>> {
             jurisdiction: get(jc),
             kind: get(kc),
             date: get(dc),
+            work_id: None,
             row: i as u64 + 1,
         });
     }

@@ -4,6 +4,7 @@ use crate::citation::{Citation, CitationRole};
 use crate::identity::{citation_keys, citation_loose_keys};
 use crate::reading::document_type::{attached_at, match_type, TypeContext};
 use crate::reading::name::date_after_name;
+use crate::reading::reference::prefix_at;
 use crate::reading::zone::{assemble, parse_zone};
 use crate::record::{Act, ReferenceKind};
 use crate::text::Text;
@@ -33,6 +34,14 @@ fn named_acts(t: &Text) -> Vec<Citation> {
         };
         let type_end = dt.m.end().unwrap_or(i);
         let mut zone = parse_zone(t, type_end);
+        if zone.refs.is_empty() && zone.dates.is_empty() {
+            if let Some(q) = qualifiers_before_number(t, type_end) {
+                let qualified = parse_zone(t, q);
+                if !qualified.refs.is_empty() {
+                    zone = qualified;
+                }
+            }
+        }
         if zone.dates.is_empty() && !attached_at(t, i) {
             if let Some((d, e)) = date_after_name(t, zone.end.max(type_end)) {
                 zone.dates.push((zone.refs.len().checked_sub(1), d));
@@ -81,6 +90,39 @@ fn named_acts(t: &Text) -> Vec<Citation> {
         i = end.max(i + 1);
     }
     out
+}
+
+/// Words that qualify an act and cannot stand between its type and its number.
+const NOT_QUALIFIERS: &[&str] = &[
+    "a", "au", "aux", "de", "des", "du", "dont", "en", "et", "l", "la", "le", "les", "ou", "par",
+    "pour", "sous", "sur",
+];
+
+/// The end of at most two qualifying words after a type (« arrêté exceptionnel », « ordonnance
+/// procédurale ») when a number prefix follows them at once. A function word or a second type ends
+/// the search, so the number of another act is never given to this one.
+fn qualifiers_before_number(t: &Text, type_end: usize) -> Option<usize> {
+    let mut p = type_end;
+    for _ in 0..2 {
+        let w = t.skip_ws(p);
+        if w == p && p != type_end {
+            return None;
+        }
+        let e = t.word_end(w)?;
+        if NOT_QUALIFIERS.contains(&t.folded(w, e).as_str())
+            || match_type(t, w, TypeContext::Normative).is_some()
+        {
+            return None;
+        }
+        p = e;
+        if t.at(p).is_some_and(|c| !c.is_whitespace()) {
+            return None;
+        }
+        if prefix_at(t, t.skip_ws(p)).is_some() {
+            return Some(p);
+        }
+    }
+    None
 }
 
 /// Acts named by a Markdown link to a Work.

@@ -146,13 +146,11 @@ def relations(binary, works, relations_csv):
     known = {(r["source_work_id"], r["target_work_id"]) for r in rels}
     known |= {(t, s) for s, t in known}
     non_visa = [r for r in rels if r["relation"] != "based-on"]
-    selfs = [(c["id"], x) for c in out for x in c["citations"] if x["role"] == "self"]
     return {
         "cited": len(cited),
         "identifiable": sum(1 for _, x in cited if x["keys"]),
         "resolved": sum(1 for _, x in cited if x.get("resolved_work_id")),
         "with_relation": sum(1 for _, x in cited if x.get("relation")),
-        "self_resolved": sum(1 for i, x in selfs if x.get("resolved_work_id") == i),
         "platform_non_visa": len(non_visa),
         # A title names the other act whichever way the platform stores the relation.
         "platform_recovered": sum(

@@ -97,6 +97,32 @@ pub fn read_reference(t: &Text, p: usize) -> Option<(usize, usize)> {
                 }
             }
         }
+        // Spaced continuation of an administrative number: `034 CAB/MIN.FIN/2022`,
+        // `MININTER SEDECAC/SLBJ/050/2024`, `MIN. COMEXT/2022`. The next run
+        // continues the number when it starts with a capital letter, carries a
+        // slash and does not open a new reference. A run starting with a digit
+        // never continues it, so a date such as `06/12/2024` is not absorbed.
+        // A comma or semicolon before the space separates the numbers of a joint
+        // act, and a `du` glued to the last digit (`MIN/2017du`) is left to the
+        // date reader.
+        let mut next_end = t.run_end(q);
+        if next_end - q > 3
+            && t.folded(next_end - 2, next_end) == "du"
+            && t.chars[next_end - 3].is_ascii_digit()
+        {
+            next_end -= 2;
+        }
+        if t.chars[q].is_uppercase()
+            && !matches!(t.chars[e - 1], ',' | ';')
+            && prefix_at(t, q).is_none()
+            && t.chars[q..next_end].contains(&'/')
+            && t.chars[p..e]
+                .iter()
+                .any(|c| c.is_ascii_digit() || *c == '/')
+        {
+            e = next_end;
+            continue;
+        }
         break;
     }
     // A closing dot after a digit ends the sentence; after a letter it ends an abbreviation (`T.P.`).

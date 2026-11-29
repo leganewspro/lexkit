@@ -38,9 +38,9 @@ psql "\copy (
 ) to stdout with csv header" > "$OUT/work_relations.csv"
 
 psql "\copy (
-    select id, type, numbers::text as numbers, date, title, status, fingerprint
+    select id, type, numbers::text as numbers, date, title, status
     from identified_works
-    order by fingerprint nulls last, id
+    order by id
 ) to stdout with csv header" > "$OUT/identified_works.csv"
 
 wc -l "$OUT"/*.csv

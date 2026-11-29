@@ -349,7 +349,7 @@ fn ec18_avenant_and_parent_contract() {
     assert_eq!(raws(&r, 1), vec!["010/11"]);
     assert_eq!(r.acts[1].spec_relations(), vec!["amends"]);
     assert!(r.identity.basis.contains(&IdentityField::ParentContract));
-    // The current fingerprint cannot encode the parent or the sequence number.
+    // The current identity key cannot encode the parent or the sequence number.
     assert_eq!(r.identity.sufficiency, Sufficiency::Insufficient);
     assert!(normalize(&r).key.is_none());
 }
@@ -378,7 +378,7 @@ fn ec20_constitution() {
 }
 
 #[test]
-fn agreement_fingerprints_require_reference_numbers_or_identifiable_parties() {
+fn agreement_keys_require_reference_numbers_or_identifiable_parties() {
     for (title, expected) in [
         (
             "Convention relative aux droits des personnes handicapées",

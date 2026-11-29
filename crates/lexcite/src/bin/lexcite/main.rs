@@ -197,7 +197,12 @@ fn run(cli: Cli) -> Result<()> {
             for item in &items {
                 let mut cites = scan(&item.title, statement);
                 if let Some(idx) = &index {
-                    idx.resolve_all(&mut cites);
+                    // A title is its Work; a text names its Work with `work_id`.
+                    let source =
+                        item.work_id
+                            .as_deref()
+                            .or(if title { item.id.as_deref() } else { None });
+                    idx.resolve_all_from(&mut cites, source);
                 }
                 emit(
                     &mut out,

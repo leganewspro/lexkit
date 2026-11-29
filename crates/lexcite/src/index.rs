@@ -21,6 +21,9 @@ pub struct IndexedWork {
     pub title: String,
     /// The Work Type the corpus files it under, or the one its title names.
     pub work_type: Option<String>,
+    /// The strict identity key of the title, when it has one.
+    #[serde(skip)]
+    pub key: Option<String>,
 }
 
 /// Whether a citation found its Work, and why not when it did not.
@@ -67,6 +70,7 @@ impl WorkIndex {
                 .filter(|s| !s.is_empty())
                 .map(str::to_string)
                 .or_else(|| n.work_type.map(str::to_string)),
+            key: n.key.clone(),
         });
         for key in n.keys.iter().chain(&n.loose_keys) {
             self.by_key.entry(key.clone()).or_default().push(i);
@@ -99,6 +103,41 @@ impl WorkIndex {
 
     /// The Work a citation names, by its identity keys.
     pub fn resolve(&self, c: &Citation) -> (CitationResolution, Option<&IndexedWork>) {
+        self.resolve_from(c, None)
+    }
+
+    /// The Works a citing Work cannot cite: itself, and every record of the index with its strict
+    /// identity key, which the catalogue holds as the same act.
+    fn same_act(&self, source: Option<&str>) -> Vec<usize> {
+        let Some(source) = source else {
+            return Vec::new();
+        };
+        let own: Vec<usize> = (0..self.works.len())
+            .filter(|&i| self.works[i].id.eq_ignore_ascii_case(source))
+            .collect();
+        let keys: Vec<&str> = own
+            .iter()
+            .filter_map(|&i| self.works[i].key.as_deref())
+            .collect();
+        (0..self.works.len())
+            .filter(|&i| {
+                own.contains(&i)
+                    || self.works[i]
+                        .key
+                        .as_deref()
+                        .is_some_and(|k| keys.contains(&k))
+            })
+            .collect()
+    }
+
+    /// The Work a citation of the Work `source` names. The citing Work and the records that share its
+    /// strict identity key are never candidates.
+    pub fn resolve_from(
+        &self,
+        c: &Citation,
+        source: Option<&str>,
+    ) -> (CitationResolution, Option<&IndexedWork>) {
+        let excluded = self.same_act(source);
         if let Some(id) = &c.linked_work_id {
             let found = self.works.iter().find(|w| w.id.eq_ignore_ascii_case(id));
             return (CitationResolution::Resolved, found);
@@ -115,6 +154,7 @@ impl WorkIndex {
                 .collect();
             found.sort_unstable();
             found.dedup();
+            found.retain(|i| !excluded.contains(i));
             found
         };
         // The keys of the cited type first; a text of another type with the same numbers and day only
@@ -134,8 +174,13 @@ impl WorkIndex {
 
     /// Resolve every citation in place.
     pub fn resolve_all(&self, cites: &mut [Citation]) {
+        self.resolve_all_from(cites, None);
+    }
+
+    /// Resolve every citation of the Work `source` in place.
+    pub fn resolve_all_from(&self, cites: &mut [Citation], source: Option<&str>) {
         for c in cites.iter_mut() {
-            if let (CitationResolution::Resolved, Some(w)) = self.resolve(c) {
+            if let (CitationResolution::Resolved, Some(w)) = self.resolve_from(c, source) {
                 c.resolved_work_id = Some(w.id.clone());
             }
         }
@@ -154,6 +199,30 @@ mod tests {
             w3,normative-act,decree,Décret n° 13/056 du 21 octobre 2013 portant statut\n\
             w4,normative-act,ordinance,Ordonnance n° 13/056 du 21 octobre 2013 portant nomination\n";
         WorkIndex::from_csv(csv.as_bytes()).unwrap()
+    }
+
+    #[test]
+    fn a_work_never_cites_itself_or_a_record_with_its_key() {
+        let csv = "id,kind,type,title\n\
+            j1,case-law,judgment,Monsieur X C/ Monsieur Y –Arrêt n°121/2023 du 25 mai 2023\n\
+            j2,case-law,judgment,Monsieur X C/ Monsieur Y –Arrêt n°121/2023 du 25 mai 2023\n\
+            j3,case-law,judgment,Société Z C/ Société W –Arrêt n°114/2023 du 25 mai 2023\n";
+        let idx = WorkIndex::from_csv(csv.as_bytes()).unwrap();
+        let own = scan("Arrêt N° 121/2023 du 25 mai 2023", Statement::Text);
+        assert_eq!(idx.resolve(&own[0]).0, CitationResolution::Ambiguous);
+        // Without the citing record, its duplicate would be the only candidate left.
+        let (r, w) = idx.resolve_from(&own[0], Some("j1"));
+        assert_eq!(
+            (r, w.map(|w| w.id.as_str())),
+            (CitationResolution::Unknown, None)
+        );
+        let other = scan("Arrêt N° 114/2023 du 25 mai 2023", Statement::Text);
+        assert_eq!(
+            idx.resolve_from(&other[0], Some("j1"))
+                .1
+                .map(|w| w.id.as_str()),
+            Some("j3")
+        );
     }
 
     #[test]

@@ -97,11 +97,11 @@ detection and the accuracy of each field of the matched pairs, overall and per c
 | Extraction, gold records exact | 8 of 8 |
 | Citations, detection | 68 of 71 found, no extra (precision 1.00, recall 0.96, F1 0.98) |
 | Citations, relation, date, numbers, Work Type | 1.00 each on the citations found |
-| Corpus, sufficient / partial / insufficient | 4,296 / 723 / 287 |
+| Corpus, sufficient / partial / insufficient | 4,391 / 628 / 287 |
 | Corpus, unparseable | 46 |
-| Corpus, subjects clear / ambiguous | 2,646 / 719 |
-| Relations, cited acts resolved to a Work | 180 of 641 |
-| Relations, platform non-visa relations also stated in a title | 36 of 146 |
+| Corpus, subjects clear / ambiguous | 2,749 / 624 |
+| Relations, cited acts resolved to a Work | 185 of 650 |
+| Relations, platform non-visa relations also stated in a title | 37 of 146 |
 
 The first 42 statements were used to find and fix gaps of the scanner, so their score is not an independent measure.
 The arrêté's statements were held out, except its three international instruments, whose dates (after a comma, after

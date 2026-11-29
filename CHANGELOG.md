@@ -4,6 +4,19 @@ Every crate of the workspace has one version, and one release publishes every to
 
 ## Unreleased
 
+- `cite` never resolves a citation to the Work that cites it, nor to a record sharing that Work's strict identity key.
+  A title is its own Work; a text names its Work with the new optional `work_id` field of the input (output schema 4
+  is unchanged). On the corpus, `cite --title` no longer resolves 3,619 titles to themselves, and the benchmark drops
+  its `self_resolved` count, which this rule makes zero.
+- Read spaced administrative numbers in full (`034 CAB/MIN.FIN/2022`, `MININTER SEDECAC/SLBJ/050/2024`). A run that
+  starts with a capital letter and carries a slash continues the number; a run that starts with a digit, a comma or a
+  new reference prefix does not, so a date is never absorbed.
+- Allow up to two qualifying words between a type and its number (« arrêté exceptionnel n° … »). A function word or a
+  second type ends the search, so another act's number is never taken.
+- Together these make 95 more corpus titles sufficient and 103 more subjects clear, and resolve 5 more relations.
+- Stop naming identity keys « fingerprint » in code and docs, and drop the `fingerprint` column the platform no longer
+  has from the `identified_works.csv` snapshot and its export.
+
 - Use Work Kind throughout the French catalogue. Bundle schema 2 uses `kind` in `types.toml` and accepts
   `normative-act` or `case-law` for alias contexts and `lexcite types --context`. The `types` JSONL records carry
   the new bundle revision. Their field layout remains schema 1.

@@ -125,7 +125,7 @@ A citation that fits several Works stays unresolved.
 | --- | --- | --- |
 | `works.csv` | 5,306 | `id`, `kind`, `type` (Work Type key), `title`, `date` (`published_on`), `jurisdiction`, `status`, `reference` |
 | `work_relations.csv` | 3,436 | `relation`, source and target Work ids and titles |
-| `identified_works.csv` | 1,865 | `type`, `numbers`, `date`, `title`, `status`, `fingerprint` |
+| `identified_works.csv` | 1,865 | `type`, `numbers`, `date`, `title`, `status` |
 
 The platform rewrites legacy titles before storing them: a held Jurisdiction moves to the `jurisdiction` column and a roll
 is spelled out (`Rôle Constitutionnel 1699`). The parser reads both forms.
