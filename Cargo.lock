@@ -713,7 +713,7 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "lexcite"
-version = "0.10.1"
+version = "0.11.0"
 dependencies = [
  "ablaut",
  "clap",
@@ -730,7 +730,7 @@ dependencies = [
 
 [[package]]
 name = "lexkit"
-version = "0.10.1"
+version = "0.11.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -738,7 +738,7 @@ dependencies = [
 
 [[package]]
 name = "lextree"
-version = "0.10.1"
+version = "0.11.0"
 dependencies = [
  "clap",
  "fancy-regex",

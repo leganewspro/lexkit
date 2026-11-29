@@ -2,7 +2,7 @@
 
 Every crate of the workspace has one version, and one release publishes every tool (see [docs/release.md](docs/release.md)).
 
-## Unreleased
+## 0.11.0 - 2026-11-29
 
 - `cite` never resolves a citation to the Work that cites it, nor to a record sharing that Work's strict identity key.
   A title is its own Work; a text names its Work with the new optional `work_id` field of the input (output schema 4
