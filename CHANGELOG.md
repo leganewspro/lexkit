@@ -2,6 +2,13 @@
 
 Every crate of the workspace has one version, and one release publishes every tool (see [docs/release.md](docs/release.md)).
 
+## Unreleased
+
+- `lextree clean` joins the lines a PDF cut inside a sentence, under the new rule B6 (rules version 2). A line is
+  joined to the next one when it is long for its text and does not end a sentence, and the chain it starts ends one.
+  Headings, page numbers, lines in capitals, lists, enumerations, tables and paragraph openers such as « Vu » or
+  « Attendu » are never joined, and short lines laid out on purpose stay apart.
+
 ## 0.11.0 - 2026-11-29
 
 - `cite` never resolves a citation to the Work that cites it, nor to a record sharing that Work's strict identity key.

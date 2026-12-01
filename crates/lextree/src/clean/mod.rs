@@ -1,7 +1,7 @@
 //! Cleans a text of any origin into a Working Text of paragraphs, lists and tables, and reports what it changed.
 //!
 //! The cleanup runs at native speed beside the structure reading that follows it. The steps run in a fixed order: characters, HTML, glued headings, hyphen
-//! runs, inline markup, blocks, whitespace. Entities are decoded before the Markdown is read, a bold heading is cut
+//! runs, inline markup, blocks, whitespace, wrapped lines. Entities are decoded before the Markdown is read, a bold heading is cut
 //! from the text before its markers go, the inline markers go before the blocks are read so a bold-wrapped list item
 //! is the list item it is, and the spacing is settled last.
 //!
@@ -19,6 +19,7 @@ mod html;
 mod inline;
 mod list_runs;
 pub(crate) mod php;
+mod reflow;
 mod report;
 mod residue;
 mod rule;
@@ -34,7 +35,7 @@ pub use rule::{Rule, RuleClass};
 
 /// The version of the rule catalogue. A caller stores it with the
 /// Working Text it produced, so a later change of the rules is never mistaken for the cleanup that ran.
-pub const RULES_VERSION: u32 = 1;
+pub const RULES_VERSION: u32 = 2;
 
 /// A Working Text and the report of the cleanup that produced it.
 #[derive(Debug, Clone)]
@@ -46,7 +47,7 @@ pub struct Cleaned {
 /// Cleans one text.
 pub fn clean(text: &str) -> Cleaned {
     let mut recorder = Recorder::default();
-    let steps: [fn(&str, &mut Recorder) -> String; 7] = [
+    let steps: [fn(&str, &mut Recorder) -> String; 8] = [
         character::process,
         html::process,
         heading_cut::process,
@@ -54,6 +55,7 @@ pub fn clean(text: &str) -> Cleaned {
         inline::process,
         block::process,
         whitespace::process,
+        reflow::process,
     ];
     let mut text = text.to_string();
     for step in steps {

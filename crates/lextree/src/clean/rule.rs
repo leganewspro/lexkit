@@ -23,6 +23,7 @@ pub enum Rule {
     SpaceRuns,
     WideGap,
     BlankLines,
+    WrappedLines,
     HeadingCut,
     Escapes,
     Headings,
@@ -54,7 +55,7 @@ pub enum RuleClass {
 
 impl Rule {
     /// Every rule, in the order of the catalogue.
-    pub const ALL: [Rule; 27] = [
+    pub const ALL: [Rule; 28] = [
         Rule::ControlCharacters,
         Rule::Normalization,
         Rule::InvisibleCharacters,
@@ -67,6 +68,7 @@ impl Rule {
         Rule::SpaceRuns,
         Rule::WideGap,
         Rule::BlankLines,
+        Rule::WrappedLines,
         Rule::HeadingCut,
         Rule::Escapes,
         Rule::Headings,
@@ -98,6 +100,7 @@ impl Rule {
             Rule::SpaceRuns => "B4",
             Rule::WideGap => "B4a",
             Rule::BlankLines => "B5",
+            Rule::WrappedLines => "B6",
             Rule::HeadingCut => "C0",
             Rule::Escapes => "C1",
             Rule::Headings => "C2",
@@ -128,6 +131,7 @@ impl Rule {
             | Rule::EdgeSpaces
             | Rule::SpaceRuns
             | Rule::BlankLines
+            | Rule::WrappedLines
             | Rule::HeadingCut => RuleClass::Layout,
             Rule::Escapes
             | Rule::Headings
@@ -158,6 +162,7 @@ impl Rule {
             Rule::SpaceRuns => "Runs of spaces collapsed",
             Rule::WideGap => "Wide gap between words flagged",
             Rule::BlankLines => "Stacks of blank lines collapsed",
+            Rule::WrappedLines => "Lines wrapped inside a sentence joined",
             Rule::HeadingCut => "Line cut before a glued bold heading",
             Rule::Escapes => "Backslash escapes removed",
             Rule::Headings => "Heading marks removed",
@@ -189,7 +194,7 @@ impl Serialize for Rule {
 
 /// A count per rule, indexed by the rule's place in the catalogue.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct RuleCounts([u64; 27]);
+pub(crate) struct RuleCounts([u64; 28]);
 
 impl RuleCounts {
     pub(crate) fn add(&mut self, rule: Rule, edits: u64) {
@@ -216,6 +221,7 @@ mod tests {
     fn the_catalogue_is_in_natural_order() {
         let codes: Vec<_> = Rule::ALL.iter().map(|r| r.code()).collect();
         assert_eq!(&codes[9..12], ["B4", "B4a", "B5"]);
-        assert_eq!(&codes[22..25], ["C8", "C9", "C10"]);
+        assert_eq!(&codes[9..13], ["B4", "B4a", "B5", "B6"]);
+        assert_eq!(&codes[23..26], ["C8", "C9", "C10"]);
     }
 }

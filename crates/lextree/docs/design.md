@@ -6,7 +6,7 @@ follows (headings, divisions, articles) reads that grammar only.
 
 ## Cleanup
 
-`clean::clean` runs seven steps in a fixed order. Each is a pure function of the text and the run's `Recorder`.
+`clean::clean` runs eight steps in a fixed order. Each is a pure function of the text and the run's `Recorder`.
 
 | Step | Module | Rules | What it does |
 | --- | --- | --- | --- |
@@ -17,6 +17,7 @@ follows (headings, divisions, articles) reads that grammar only.
 | Inline markup | `inline` | C1, C7, C9, C10 | Escapes, emphasis, code, links (label kept) and images |
 | Blocks | `block`, `list_runs` | B2, B3, C2 to C6, D1, D2 | Quote and heading marks, rules, page chrome, canonical lists and tables |
 | Whitespace | `whitespace` | B3, B4, B4a, B5 | Space runs, edge spaces, blank-line stacks |
+| Wrapped lines | `reflow` | B6 | A sentence a PDF cut at the page width becomes one line again |
 
 The order matters: entities are decoded before the Markdown is read, a bold heading is cut before its markers go, the
 inline markers go before the blocks are read so a bold-wrapped list item is the list item it is, and the spacing is
@@ -40,6 +41,20 @@ for the same source.
   with the PHP pipeline on every stored text of the dev database: 5,327 texts, no difference in text, counts or samples.
 
 A change to a rule from now on is made here, raises `RULES_VERSION`, and updates the expected files with the reason.
+
+### Rules version 2: wrapped lines (B6)
+
+Text extracted from a PDF keeps the page width, so a sentence arrives as several lines. B6 joins a line to the next
+one when the line is long for its text, does not end a sentence and does not end with a hyphen, and the next line is
+neither a heading, a page number, a line in capitals, a list or enumeration line, a table line, nor a paragraph opener
+(« Vu », « Considérant », « Attendu », « Fait à »). A chain of joins is kept only when it ends a sentence. The width
+is three quarters of the length nine prose lines in ten stay under, between 30 and 50 characters, so short lines laid
+out on purpose (a court's composition, signatories) stay apart. It runs last, on settled spacing.
+
+The platform's PHP pipeline has no B6, so its stored Working Texts are rules version 1. In the legacy fixtures, B6
+joins 53 lines in three CCJA decisions, all inside a sentence, and `data/clean_fixtures.v1.jsonl` holds those texts
+and counts. The platform test cases are unchanged. `scripts/parity.sh` compares with the PHP pipeline and now differs
+by B6 exactly.
 
 ## Next
 

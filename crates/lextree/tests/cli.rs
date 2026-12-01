@@ -38,7 +38,7 @@ fn answers_every_line_in_order() {
     assert_eq!(lines[0]["id"], "b");
     assert_eq!(lines[0]["text"], "Le Président");
     assert_eq!(lines[0]["schema_version"], 1);
-    assert_eq!(lines[0]["rules_version"], 1);
+    assert_eq!(lines[0]["rules_version"], 2);
     assert_eq!(lines[0]["counts"], serde_json::json!({"B4": 1, "C7": 1}));
     assert_eq!(lines[1]["id"], 7);
     assert_eq!(lines[1]["text"], "");

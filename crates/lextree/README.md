@@ -27,11 +27,12 @@ printf '%s\n' '{"id":"1","text":"Le  **Président**\r\n\r\n\r\n- un"}' | ../../t
 ```
 
 ```json
-{"counts":{"B1":3,"B4":1,"B5":1,"C7":1},"id":"1","rules_version":1,"samples":[{"after":"Président","before":"**Président**","rule":"C7"}],"schema_version":1,"text":"Le Président\n\n- un"}
+{"counts":{"B1":3,"B4":1,"B5":1,"C7":1},"id":"1","rules_version":2,"samples":[{"after":"Président","before":"**Président**","rule":"C7"}],"schema_version":1,"text":"Le Président\n\n- un"}
 ```
 
 - `schema_version` is the version of this output line. It changes when a field is removed, renamed or given another meaning.
-- `rules_version` is the version of the rule catalogue, the platform's `TextCleanupPipeline::VERSION`. It changes with any rule.
+- `rules_version` is the version of the rule catalogue. Version 1 was the platform's `TextCleanupPipeline::VERSION`;
+  version 2 adds B6, which joins the lines a PDF cut inside a sentence. It changes with any rule.
 - `counts` holds the number of edits of each rule that fired, by rule code. `samples` holds at most five edits per rule, each
   cut to 80 columns. Samples hold legal wording: show them to reviewers, never log them.
 
