@@ -44,12 +44,15 @@ A change to a rule from now on is made here, raises `RULES_VERSION`, and updates
 
 ### Rules version 2: wrapped lines (B6)
 
-Text extracted from a PDF keeps the page width, so a sentence arrives as several lines. B6 joins a line to the next
-one when the line is long for its text, does not end a sentence and does not end with a hyphen, and the next line is
-neither a heading, a page number, a line in capitals, a list or enumeration line, a table line, nor a paragraph opener
-(« Vu », « Considérant », « Attendu », « Fait à »). A chain of joins is kept only when it ends a sentence. The width
-is three quarters of the length nine prose lines in ten stay under, between 30 and 50 characters, so short lines laid
-out on purpose (a court's composition, signatories) stay apart. It runs last, on settled spacing.
+Text extracted from a PDF keeps the page width, so a sentence arrives as several lines. B6 joins a line that does not
+end a sentence or a hyphen to the next one when the line is long for its text, ends with a comma or a word a sentence
+cannot end on (« à », « de », « la », « leur »), or starts in lowercase like the next one. The last cue rejoins a
+justified line a converter spread one word per line. The next line must be neither a heading, a page number, a line in
+capitals, a list or enumeration line, a table line, nor a paragraph opener (« Vu », « Considérant », « Attendu »,
+« Fait à »). A chain of joins is kept only when it ends a sentence. The width is three quarters of the length nine
+prose lines in ten stay under, between 30 and 50 characters, so short lines laid out on purpose (a court's
+composition, signatories) stay apart. It runs last, on settled spacing. On the Code du travail extracted from a
+two-column PDF, B6 makes 4,115 joins and takes 7,146 lines down to 3,141.
 
 The platform's PHP pipeline has no B6, so its stored Working Texts are rules version 1. In the legacy fixtures, B6
 joins 53 lines in three CCJA decisions, all inside a sentence, and `data/clean_fixtures.v1.jsonl` holds those texts

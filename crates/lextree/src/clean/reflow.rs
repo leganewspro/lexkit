@@ -4,12 +4,17 @@
 //! reads one paragraph per line, so a line that stops mid-sentence is rejoined with the line that continues it, with
 //! one space between them. The step only reads the layout and keeps every word.
 //!
-//! In a paragraph wrapped at the page width, every line but the last one runs close to that width. So a line is
-//! joined to the next one only when it is long for this text and does not end a sentence, and the next line reads as
-//! its continuation: it does not open a paragraph of its own (« Vu », « Considérant », « Attendu », « Fait à »). The
-//! width is read from the text itself, so a narrow two-column PDF reflows too, while short lines laid out on purpose
-//! (a court's composition, a list of signatories) stay apart. A chain of joins is kept only when its last line ends a
-//! sentence (`.`, `;`, `:`, `!`, `?`), so a title block or a signature that never ends with punctuation stays as it was.
+//! A line that does not end a sentence is joined to the next one when one of these shows the sentence goes on:
+//!
+//! - the line is long for this text, as every line of a wrapped paragraph but its last one is. The width is read
+//!   from the text itself, so a narrow two-column PDF reflows too;
+//! - the line ends with a comma or a word that cannot end a sentence (« à », « de », « la », « leur »);
+//! - the line starts in lowercase, so it is already the middle of a sentence, and the next one does too. A justified
+//!   line that a converter spread over one word per line (« le », « montant », « de ») is joined this way.
+//!
+//! The next line must not open a paragraph of its own (« Vu », « Considérant », « Attendu », « Fait à »). A chain of
+//! joins is kept only when its last line ends a sentence (`.`, `;`, `:`, `!`, `?`), so a title block, a court's
+//! composition or a signature that never ends with punctuation stays as it was.
 //!
 //! Some lines are never joined, before or after: a blank line, a heading (« Article 3 », « TITRE II »), a line
 //! in capitals, a page number, a table line. A list line (`- `, `1. `) or an enumerated line (« 1° », « a) ») starts
@@ -23,6 +28,13 @@ const WRAPPED_WIDTH: usize = 50;
 
 /// The shortest width a narrow text may lower the threshold to.
 const NARROWEST_WIDTH: usize = 30;
+
+/// Words that cannot end a French sentence, so a line that stops on one goes on to the next line.
+const BINDING_WORDS: [&str; 36] = [
+    "à", "au", "aux", "avec", "ce", "ces", "cet", "cette", "dans", "de", "des", "dont", "du", "en",
+    "entre", "et", "la", "le", "les", "leur", "leurs", "ni", "ou", "par", "pour", "que", "qui",
+    "sa", "sans", "ses", "son", "sous", "sur", "un", "une", "y",
+];
 
 pattern!(
     HEADING_LINE,
@@ -106,12 +118,32 @@ fn wrap_width(lines: &[&str]) -> usize {
 
 /// Whether `next` continues the sentence `line` left open.
 fn continues(line: &str, next: &str, width: usize) -> bool {
-    !is_fixed(next)
-        && !is_match(&ENUMERATION, next)
-        && !is_match(&OPENER, next)
-        && !ends_sentence(line)
-        && !line.ends_with('-')
-        && line.chars().count() >= width
+    if is_fixed(next)
+        || is_match(&ENUMERATION, next)
+        || is_match(&OPENER, next)
+        || ends_sentence(line)
+        || line.ends_with('-')
+    {
+        return false;
+    }
+
+    let starts_lowercase = |text: &str| text.chars().next().is_some_and(char::is_lowercase);
+
+    line.chars().count() >= width
+        || line.ends_with(',')
+        || ends_with_binding_word(line)
+        || (starts_lowercase(line) && starts_lowercase(next))
+}
+
+/// Whether the last word of the line, after any elision (« l' », « d' »), is one a sentence cannot end on.
+fn ends_with_binding_word(line: &str) -> bool {
+    let word = line
+        .rsplit(|c: char| c.is_whitespace() || c == '\'' || c == '’')
+        .next()
+        .unwrap_or("")
+        .to_lowercase();
+
+    BINDING_WORDS.contains(&word.as_str())
 }
 
 /// A line that is never joined to another one.
@@ -237,6 +269,44 @@ mod tests {
             "et Maître Jean Bosco MONBLE, Greffier ;"
         );
         assert_eq!(reflow(text), text);
+    }
+
+    #[test]
+    fn a_narrow_column_and_a_justified_line_spread_word_by_word_are_joined() {
+        let text = concat!(
+            "Article 1er :\n",
+            "Le présent Code est applicable à\n",
+            "tous les travailleurs et à tous les\n",
+            "employeurs, y compris ceux des\n",
+            "entreprises publiques exerçant leur\n",
+            "activité professionnelle sur l'étendue de\n",
+            "la République Démocratique du Congo,\n",
+            "quels que soient la race, le sexe, l'état\n",
+            "civil, la religion, l'opinion politique,\n",
+            "l'ascendance nationale, l'origine sociale\n",
+            "et la nationalité des parties, la nature des\n",
+            "prestations,\n",
+            "le\n",
+            "montant\n",
+            "de\n",
+            "la\n",
+            "rémunération ou le lieu de conclusion\n",
+            "du contrat, dès lors que ce dernier\n",
+            "s'exécute en République Démocratique\n",
+            "du Congo."
+        );
+        assert_eq!(
+            reflow(text),
+            concat!(
+                "Article 1er :\n",
+                "Le présent Code est applicable à tous les travailleurs et à tous les employeurs, y compris ceux des ",
+                "entreprises publiques exerçant leur activité professionnelle sur l'étendue de la République ",
+                "Démocratique du Congo, quels que soient la race, le sexe, l'état civil, la religion, l'opinion ",
+                "politique, l'ascendance nationale, l'origine sociale et la nationalité des parties, la nature des ",
+                "prestations, le montant de la rémunération ou le lieu de conclusion du contrat, dès lors que ce ",
+                "dernier s'exécute en République Démocratique du Congo."
+            )
+        );
     }
 
     #[test]
