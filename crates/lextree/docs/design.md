@@ -63,8 +63,15 @@ justified line a converter spread one word per line. The next line must be neith
 capitals, a list or enumeration line, a table line, nor a paragraph opener (« Vu », « Considérant », « Attendu »,
 « Fait à »). A chain of joins is kept only when it ends a sentence. The width is three quarters of the length nine
 prose lines in ten stay under, between 30 and 50 characters, so short lines laid out on purpose (a court's
-composition, signatories) stay apart. It runs last, on settled spacing. On the Code du travail extracted from a
-two-column PDF, B6 makes 4,115 joins and takes 7,146 lines down to 3,141.
+composition, signatories) stay apart. It runs last, on settled spacing.
+
+`pdftotext` reads each page in reading order, so a page that opens with one wide column and goes on with two narrow
+ones comes out as the wide block, then the left column, then the right one. A column or page break leaves a blank line,
+even inside a sentence, so B6 also joins across one blank line when it interrupts wrapped lines (two or more in the
+chain) or a line ending on a binding word, the line before it does not end with a comma, and the line after it starts
+in lowercase. A one-line paragraph before a gap (« Au fond, ») stays a paragraph. The width stays measured over the
+whole text: measured per block, a court's composition of short lines would read as wrapped. On the Code du travail
+extracted from a two-column PDF, D3 and B6 take 7,146 lines down to 2,617.
 
 The platform's PHP pipeline has no B6, so its stored Working Texts are rules version 1. In the legacy fixtures, B6
 joins 53 lines in three CCJA decisions, all inside a sentence, and `data/clean_fixtures.v1.jsonl` holds those texts

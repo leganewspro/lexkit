@@ -63,42 +63,66 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
     let lines: Vec<&str> = text.split('\n').collect();
     let width = wrap_width(&lines);
     let mut out: Vec<String> = Vec::with_capacity(lines.len());
-    let mut chain: Vec<&str> = Vec::new();
+    let mut chain: Vec<usize> = Vec::new();
 
     for (i, &line) in lines.iter().enumerate() {
-        let inside_sentence = match (chain.last(), lines.get(i + 1)) {
-            (Some(&last), Some(&next)) => {
-                is_match(&PAGE_NUMBER, line) && continues(last, next, width)
-            }
-            _ => false,
-        };
+        let open = chain
+            .iter()
+            .rev()
+            .find(|&&last| !lines[last].trim().is_empty())
+            .map(|&last| (lines[last], width));
 
-        if inside_sentence {
-            rec.edit(Rule::PageFurniture, line, "");
-            continue;
-        }
-
-        if let Some(&last) = chain.last() {
-            if continues(last, line, width) {
-                chain.push(line);
+        if let (Some((last, width)), Some(&next)) = (open, lines.get(i + 1)) {
+            if is_match(&PAGE_NUMBER, line) && continues(last, next, width) {
+                rec.edit(Rule::PageFurniture, line, "");
                 continue;
             }
-            flush(&mut chain, &mut out, rec);
+
+            // A column or a page ends with a blank line, even inside a sentence. The sentence goes on when the
+            // gap interrupts wrapped lines (at least two in the chain) or a line ending on a word a sentence cannot
+            // end on, and the line after it starts in lowercase, which no paragraph does. A one-line paragraph, or
+            // a line ending with a comma, followed by a gap is otherwise a paragraph the source meant (« Au fond, »).
+            // The blank line stays in the chain, so it is written back if the chain is not joined.
+            if line.trim().is_empty()
+                && !last.ends_with(',')
+                && (chain.len() >= 2 || ends_with_binding_word(last))
+                && starts_lowercase(next)
+                && continues(last, next, width)
+            {
+                chain.push(i);
+                continue;
+            }
+        }
+
+        if let Some((last, width)) = open {
+            if continues(last, line, width) {
+                chain.push(i);
+                continue;
+            }
+            flush(&mut chain, &lines, &mut out, rec);
         }
 
         if is_fixed(line) {
             out.push(line.to_string());
         } else {
-            chain.push(line);
+            chain.push(i);
         }
     }
-    flush(&mut chain, &mut out, rec);
+    flush(&mut chain, &lines, &mut out, rec);
 
     out.join("\n")
 }
 
 /// Writes a chain of lines: joined when it ends a sentence, as it was otherwise.
-fn flush(chain: &mut Vec<&str>, out: &mut Vec<String>, rec: &mut Recorder) {
+fn flush(chain: &mut Vec<usize>, lines: &[&str], out: &mut Vec<String>, rec: &mut Recorder) {
+    let all: Vec<&str> = chain.iter().map(|&i| lines[i]).collect();
+    chain.clear();
+    let chain: Vec<&str> = all
+        .iter()
+        .copied()
+        .filter(|line| !line.trim().is_empty())
+        .collect();
+
     if chain.len() > 1 && chain.last().is_some_and(|line| ends_sentence(line)) {
         for pair in chain.windows(2) {
             rec.edit(
@@ -109,9 +133,8 @@ fn flush(chain: &mut Vec<&str>, out: &mut Vec<String>, rec: &mut Recorder) {
         }
         out.push(chain.join(" "));
     } else {
-        out.extend(chain.iter().map(|line| (*line).to_string()));
+        out.extend(all.iter().map(|line| (*line).to_string()));
     }
-    chain.clear();
 }
 
 /// The length from which a line reads as wrapped: three quarters of the length most prose lines stay under, and
@@ -141,12 +164,14 @@ fn continues(line: &str, next: &str, width: usize) -> bool {
         return false;
     }
 
-    let starts_lowercase = |text: &str| text.chars().next().is_some_and(char::is_lowercase);
-
     line.chars().count() >= width
         || line.ends_with(',')
         || ends_with_binding_word(line)
         || (starts_lowercase(line) && starts_lowercase(next))
+}
+
+fn starts_lowercase(text: &str) -> bool {
+    text.chars().next().is_some_and(char::is_lowercase)
 }
 
 /// Whether the last word of the line, after any elision (« l' », « d' »), is one a sentence cannot end on.
@@ -335,6 +360,49 @@ mod tests {
     #[test]
     fn a_page_number_between_two_sentences_stays() {
         let text = "Le texte est adopté.\n7\nLe texte suivant.";
+        assert_eq!(reflow(text), text);
+    }
+
+    #[test]
+    fn a_page_that_switches_from_one_to_two_columns_reflows_each_part() {
+        let text = concat!(
+            "LOI N° 15/2004 PORTANT CODE DU TRAVAIL\n",
+            "Le présent Code règle les rapports entre employeurs et travailleurs sur toute l'étendue\n",
+            "du territoire national, dans les conditions fixées ci-après.\n",
+            "Article 1er\n",
+            "Le présent Code est applicable à\n",
+            "tous les travailleurs et à tous les\n",
+            "employeurs exerçant leur activité.\n",
+            "Article 2\n",
+            "Le travail forcé est interdit sous\n",
+            "\n",
+            "toutes ses formes et en tout lieu.\n",
+            "Article 3"
+        );
+        assert_eq!(
+            reflow(text),
+            concat!(
+                "LOI N° 15/2004 PORTANT CODE DU TRAVAIL\n",
+                "Le présent Code règle les rapports entre employeurs et travailleurs sur toute l'étendue du ",
+                "territoire national, dans les conditions fixées ci-après.\n",
+                "Article 1er\n",
+                "Le présent Code est applicable à tous les travailleurs et à tous les employeurs exerçant leur activité.\n",
+                "Article 2\n",
+                "Le travail forcé est interdit sous toutes ses formes et en tout lieu.\n",
+                "Article 3"
+            )
+        );
+    }
+
+    #[test]
+    fn a_one_line_paragraph_before_a_gap_stays_a_paragraph() {
+        let text = "Au fond,\n\nannule le jugement attaqué pour violation de la loi ;";
+        assert_eq!(reflow(text), text);
+    }
+
+    #[test]
+    fn a_blank_line_before_a_capital_still_ends_the_paragraph() {
+        let text = "Le texte est adopté par\n\nLe Président de la République";
         assert_eq!(reflow(text), text);
     }
 
