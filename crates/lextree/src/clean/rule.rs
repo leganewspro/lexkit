@@ -39,6 +39,7 @@ pub enum Rule {
     Images,
     PageChrome,
     SourceLine,
+    PageFurniture,
 }
 
 /// How far a rule may go. Layout and notation keep every word; a repair changes a character, an exclusion removes
@@ -55,7 +56,7 @@ pub enum RuleClass {
 
 impl Rule {
     /// Every rule, in the order of the catalogue.
-    pub const ALL: [Rule; 28] = [
+    pub const ALL: [Rule; 29] = [
         Rule::ControlCharacters,
         Rule::Normalization,
         Rule::InvisibleCharacters,
@@ -84,6 +85,7 @@ impl Rule {
         Rule::Images,
         Rule::PageChrome,
         Rule::SourceLine,
+        Rule::PageFurniture,
     ];
 
     pub fn code(self) -> &'static str {
@@ -116,6 +118,7 @@ impl Rule {
             Rule::Images => "C10",
             Rule::PageChrome => "D1",
             Rule::SourceLine => "D2",
+            Rule::PageFurniture => "D3",
         }
     }
 
@@ -141,7 +144,11 @@ impl Rule {
             | Rule::Emphasis
             | Rule::Html
             | Rule::Links => RuleClass::Notation,
-            Rule::Rules | Rule::RuleRuns | Rule::Images | Rule::PageChrome => RuleClass::Exclusion,
+            Rule::Rules
+            | Rule::RuleRuns
+            | Rule::Images
+            | Rule::PageChrome
+            | Rule::PageFurniture => RuleClass::Exclusion,
             Rule::UnreadableCharacter | Rule::WideGap | Rule::TableRemnant | Rule::SourceLine => {
                 RuleClass::Advice
             }
@@ -178,6 +185,7 @@ impl Rule {
             Rule::Images => "Images removed",
             Rule::PageChrome => "Page chrome removed",
             Rule::SourceLine => "Source line kept and flagged",
+            Rule::PageFurniture => "Running headers, footers and page numbers removed",
         }
     }
 
@@ -194,7 +202,7 @@ impl Serialize for Rule {
 
 /// A count per rule, indexed by the rule's place in the catalogue.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct RuleCounts([u64; 28]);
+pub(crate) struct RuleCounts([u64; 29]);
 
 impl RuleCounts {
     pub(crate) fn add(&mut self, rule: Rule, edits: u64) {

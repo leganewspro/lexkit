@@ -17,7 +17,9 @@
 //! composition or a signature that never ends with punctuation stays as it was.
 //!
 //! Some lines are never joined, before or after: a blank line, a heading (« Article 3 », « TITRE II »), a line
-//! in capitals, a page number, a table line. A list line (`- `, `1. `) or an enumerated line (« 1° », « a) ») starts
+//! in capitals, a page number, a table line. A page number that sits inside a sentence, between a line that leaves it
+//! open and the line that goes on with it, is what a page break left in pasted text: it is removed under D3, the
+//! rule that removes page furniture. A list line (`- `, `1. `) or an enumerated line (« 1° », « a) ») starts
 //! a new paragraph, but can take its own continuation. A line ending with a hyphen is left alone, since the hyphen
 //! may belong to the word (« Kasaï-Oriental »).
 
@@ -63,7 +65,19 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
     let mut out: Vec<String> = Vec::with_capacity(lines.len());
     let mut chain: Vec<&str> = Vec::new();
 
-    for line in lines {
+    for (i, &line) in lines.iter().enumerate() {
+        let inside_sentence = match (chain.last(), lines.get(i + 1)) {
+            (Some(&last), Some(&next)) => {
+                is_match(&PAGE_NUMBER, line) && continues(last, next, width)
+            }
+            _ => false,
+        };
+
+        if inside_sentence {
+            rec.edit(Rule::PageFurniture, line, "");
+            continue;
+        }
+
         if let Some(&last) = chain.last() {
             if continues(last, line, width) {
                 chain.push(line);
@@ -307,6 +321,21 @@ mod tests {
                 "dernier s'exécute en République Démocratique du Congo."
             )
         );
+    }
+
+    #[test]
+    fn a_page_number_inside_a_sentence_is_removed() {
+        let text = "des enfants en vue de leur\n7\nutilisation dans des conflits armés ;";
+        assert_eq!(
+            reflow(text),
+            "des enfants en vue de leur utilisation dans des conflits armés ;"
+        );
+    }
+
+    #[test]
+    fn a_page_number_between_two_sentences_stays() {
+        let text = "Le texte est adopté.\n7\nLe texte suivant.";
+        assert_eq!(reflow(text), text);
     }
 
     #[test]

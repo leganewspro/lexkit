@@ -1,7 +1,8 @@
 //! Cleans a text of any origin into a Working Text of paragraphs, lists and tables, and reports what it changed.
 //!
-//! The cleanup runs at native speed beside the structure reading that follows it. The steps run in a fixed order: characters, HTML, glued headings, hyphen
-//! runs, inline markup, blocks, whitespace, wrapped lines. Entities are decoded before the Markdown is read, a bold heading is cut
+//! The cleanup runs at native speed beside the structure reading that follows it. The steps run in a fixed order: page furniture, characters, HTML, glued
+//! headings, hyphen runs, inline markup, blocks, whitespace, wrapped lines. Page furniture goes first, while the form
+//! feeds still mark the pages. Entities are decoded before the Markdown is read, a bold heading is cut
 //! from the text before its markers go, the inline markers go before the blocks are read so a bold-wrapped list item
 //! is the list item it is, and the spacing is settled last.
 //!
@@ -18,6 +19,7 @@ mod heading_cut;
 mod html;
 mod inline;
 mod list_runs;
+mod pages;
 pub(crate) mod php;
 mod reflow;
 mod report;
@@ -44,9 +46,23 @@ pub struct Cleaned {
     pub report: Report,
 }
 
+/// What a caller knows about a source that the text alone does not tell.
+#[derive(Debug, Clone, Default)]
+pub struct Options {
+    /// Running headers and footers to remove, written as the lines read with `#` for any number. Detection finds
+    /// most of them in a paginated text; these also reach text without page breaks.
+    pub furniture: Vec<String>,
+}
+
 /// Cleans one text.
 pub fn clean(text: &str) -> Cleaned {
+    clean_with(text, &Options::default())
+}
+
+/// Cleans one text with what the caller knows about its source.
+pub fn clean_with(text: &str, options: &Options) -> Cleaned {
     let mut recorder = Recorder::default();
+    let mut text = pages::process(text, &options.furniture, &mut recorder);
     let steps: [fn(&str, &mut Recorder) -> String; 8] = [
         character::process,
         html::process,
@@ -57,7 +73,6 @@ pub fn clean(text: &str) -> Cleaned {
         whitespace::process,
         reflow::process,
     ];
-    let mut text = text.to_string();
     for step in steps {
         text = step(&text, &mut recorder);
     }

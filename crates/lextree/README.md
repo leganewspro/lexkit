@@ -20,7 +20,9 @@ make build
 make test
 ```
 
-`lextree clean` reads one JSON object per line, `{"id": …, "text": "…"}`, and writes one per line, in the same order:
+`lextree clean` reads one JSON object per line, `{"id": …, "text": "…"}`, and writes one per line, in the same order.
+An optional `"furniture": ["Journal Officiel – # octobre # – Code de Travail", "Page #"]` names running headers and
+footers to remove, with `#` for any number; a paginated text also has its furniture detected:
 
 ```bash
 printf '%s\n' '{"id":"1","text":"Le  **Président**\r\n\r\n\r\n- un"}' | ../../target/release/lextree clean
@@ -32,7 +34,8 @@ printf '%s\n' '{"id":"1","text":"Le  **Président**\r\n\r\n\r\n- un"}' | ../../t
 
 - `schema_version` is the version of this output line. It changes when a field is removed, renamed or given another meaning.
 - `rules_version` is the version of the rule catalogue. Version 1 was the platform's `TextCleanupPipeline::VERSION`;
-  version 2 adds B6, which joins the lines a PDF cut inside a sentence. It changes with any rule.
+  version 2 adds D3, which removes running headers, footers and page numbers, and B6, which joins the lines a PDF cut
+  inside a sentence. It changes with any rule.
 - `counts` holds the number of edits of each rule that fired, by rule code. `samples` holds at most five edits per rule, each
   cut to 80 columns. Samples hold legal wording: show them to reviewers, never log them.
 

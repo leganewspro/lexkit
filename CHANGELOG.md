@@ -4,6 +4,11 @@ Every crate of the workspace has one version, and one release publishes every to
 
 ## Unreleased
 
+- `lextree clean` removes the running headers, footers and page numbers of a paginated text under the new rule D3,
+  then joins its pages, so a sentence over two pages is rejoined. A line that edges at least two pages in five is
+  furniture, digits aside; headings never are. Callers can name furniture with the optional `furniture` field of an
+  input line, written with `#` for any number, which also reaches text without page breaks.
+
 - `lextree clean` joins the lines a PDF cut inside a sentence, under the new rule B6 (rules version 2). A line is
   joined to the next one when it does not end a sentence and is long for its text, ends with a comma or a word such
   as « de » or « la », or starts in lowercase like the next one, and the chain it starts ends a sentence. Narrow

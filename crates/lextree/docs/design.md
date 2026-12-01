@@ -6,10 +6,11 @@ follows (headings, divisions, articles) reads that grammar only.
 
 ## Cleanup
 
-`clean::clean` runs eight steps in a fixed order. Each is a pure function of the text and the run's `Recorder`.
+`clean::clean` runs nine steps in a fixed order. Each is a pure function of the text and the run's `Recorder`.
 
 | Step | Module | Rules | What it does |
 | --- | --- | --- | --- |
+| Page furniture | `pages` | D3 | Running headers, footers and page numbers of a paginated text removed, pages joined |
 | Characters | `character` | A1 to A6, B1 | Control and zero-width characters, line breaks, entities, soft hyphens, NFC, unusual spaces |
 | HTML | `html` | C8 | A closed list of tags: block tags and `<br>` end the line, inline tags go |
 | Glued headings | `heading_cut` | C0 | A bold heading stuck to the text before it gets its own line, before the markers go |
@@ -42,7 +43,18 @@ for the same source.
 
 A change to a rule from now on is made here, raises `RULES_VERSION`, and updates the expected files with the reason.
 
-### Rules version 2: wrapped lines (B6)
+### Rules version 2: page furniture (D3) and wrapped lines (B6)
+
+A PDF repeats its furniture on every page (a journal's running title, the page number), and `pdftotext` marks each
+page with a form feed. D3 runs first, while the form feeds are there. It reads the first and last three lines of each
+page, reduced to a shape (lowercase, single spaces, each run of digits as `#`), and a shape that edges at least two
+pages in five, and at least three pages, is furniture. Only those edge lines are removed, a heading is never
+furniture, and the pages are then joined without the blank lines around the break, so B6 can rejoin a sentence that
+runs over two pages. A caller can also name furniture with `clean_with` and `Options::furniture`, or the `furniture`
+field of a `lextree clean` input line, written with `#` for any number. A named line is removed wherever it stands
+as a whole line, with or without form feeds. B6 also drops a lone page number that sits inside an open sentence,
+counted under D3, for text pasted without its page breaks. On the Code du travail, D3 removes the running title and
+the page number of 77 pages.
 
 Text extracted from a PDF keeps the page width, so a sentence arrives as several lines. B6 joins a line that does not
 end a sentence or a hyphen to the next one when the line is long for its text, ends with a comma or a word a sentence

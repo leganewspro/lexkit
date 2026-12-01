@@ -1,6 +1,7 @@
 //! `lextree`: clean legal texts into Working Texts from the command line.
 //!
-//! `lextree clean` reads JSON lines `{"id", "text"}` and writes `{"schema_version", "rules_version", "id", "text",
+//! `lextree clean` reads JSON lines `{"id", "text", "furniture"?}` and writes
+//! `{"schema_version", "rules_version", "id", "text",
 //! "counts", "samples"}` per line, in the input order.
 
 use std::io::{self, BufWriter};
@@ -34,6 +35,9 @@ struct Item {
     #[serde(default)]
     id: serde_json::Value,
     text: String,
+    /// Running headers and footers to remove, with `#` for any number.
+    #[serde(default)]
+    furniture: Vec<String>,
 }
 
 fn run(cli: Cli) -> Result<()> {
@@ -42,7 +46,14 @@ fn run(cli: Cli) -> Result<()> {
             let items: Vec<(u64, Item)> = read_jsonl(io::stdin().lock())?;
             let cleaned: Vec<_> = items
                 .par_iter()
-                .map(|(_, item)| lextree::clean::clean(&item.text))
+                .map(|(_, item)| {
+                    lextree::clean::clean_with(
+                        &item.text,
+                        &lextree::clean::Options {
+                            furniture: item.furniture.clone(),
+                        },
+                    )
+                })
                 .collect();
             let mut out = BufWriter::new(io::stdout().lock());
             for ((_, item), c) in items.iter().zip(cleaned) {
