@@ -9,11 +9,15 @@
 //! - the line is long for this text, as every line of a wrapped paragraph but its last one is. The width is read
 //!   from the text itself, so a narrow two-column PDF reflows too;
 //! - the line ends with a comma or a word that cannot end a sentence (« à », « de », « la », « leur »);
-//! - the line starts in lowercase, so it is already the middle of a sentence, and the next one does too. A justified
-//!   line that a converter spread over one word per line (« le », « montant », « de ») is joined this way.
+//! - the next line starts in lowercase, and the line is already the middle of a sentence (it starts in lowercase too)
+//!   or a fragment of one or two words. A justified line that a converter spread over one word per line (« le »,
+//!   « montant », « de », or « Sociales », « et », « Famille, ») is joined this way;
+//! - the line is a fragment of one or two words inside a sentence already open, whatever the case of the next line
+//!   (« Travail et la ⏎ Prévoyance ⏎ Sociale »): a sentence does not end on a bare word.
 //!
 //! The next line must not open a paragraph of its own (« Vu », « Considérant », « Attendu », « Fait à »). A chain of
-//! joins is kept only when its last line ends a sentence (`.`, `;`, `:`, `!`, `?`), so a title block, a court's
+//! joins is kept only when its last line ends a sentence (`.`, `;`, `:`, `!`, `?`) or comes right before a list or
+//! enumeration line, which a clause introduces even when the source lost its colon. A title block, a court's
 //! composition or a signature that never ends with punctuation stays as it was.
 //!
 //! Some lines are never joined, before or after: a blank line, a heading (« Article 3 », « TITRE II »), a line
@@ -51,7 +55,7 @@ pattern!(
 );
 pattern!(
     ENUMERATION,
-    r"^(?:-\s|\d+\.\s|\d+\s?°|\d+\)|[a-zA-Z]\)|[ivxIVX]{1,6}\)|[•·▪–—*]\s)"
+    r"^\s*(?:-\s|\d+\.\s|\d+\s?°|\d+\)|[a-zA-Z]\)|[ivxIVX]{1,6}\)|[•·▪–—*]\s)"
 );
 pattern!(
     OPENER,
@@ -66,6 +70,12 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
     let mut chain: Vec<usize> = Vec::new();
 
     for (i, &line) in lines.iter().enumerate() {
+        let filled = chain
+            .iter()
+            .filter(|&&j| !lines[j].trim().is_empty())
+            .count();
+        // The last line was itself joined to the one before it, so it stands inside an open sentence.
+        let inside = filled >= 2;
         let open = chain
             .iter()
             .rev()
@@ -73,7 +83,7 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
             .map(|&last| (lines[last], width));
 
         if let (Some((last, width)), Some(&next)) = (open, lines.get(i + 1)) {
-            if is_match(&PAGE_NUMBER, line) && continues(last, next, width) {
+            if is_match(&PAGE_NUMBER, line) && continues(last, next, width, inside) {
                 rec.edit(Rule::PageFurniture, line, "");
                 continue;
             }
@@ -87,7 +97,7 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
                 && !last.ends_with(',')
                 && (chain.len() >= 2 || ends_with_binding_word(last))
                 && starts_lowercase(next)
-                && continues(last, next, width)
+                && continues(last, next, width, inside)
             {
                 chain.push(i);
                 continue;
@@ -95,11 +105,13 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
         }
 
         if let Some((last, width)) = open {
-            if continues(last, line, width) {
+            if continues(last, line, width, inside) {
                 chain.push(i);
                 continue;
             }
-            flush(&mut chain, &lines, &mut out, rec);
+            // A clause that introduces a list ends where the list starts, even when the source lost its colon.
+            let before_list = is_match(&ENUMERATION, line);
+            flush(&mut chain, &lines, before_list, &mut out, rec);
         }
 
         if is_fixed(line) {
@@ -108,13 +120,19 @@ pub(super) fn process(text: &str, rec: &mut Recorder) -> String {
             chain.push(i);
         }
     }
-    flush(&mut chain, &lines, &mut out, rec);
+    flush(&mut chain, &lines, false, &mut out, rec);
 
     out.join("\n")
 }
 
-/// Writes a chain of lines: joined when it ends a sentence, as it was otherwise.
-fn flush(chain: &mut Vec<usize>, lines: &[&str], out: &mut Vec<String>, rec: &mut Recorder) {
+/// Writes a chain of lines: joined when it ends a sentence or introduces a list, as it was otherwise.
+fn flush(
+    chain: &mut Vec<usize>,
+    lines: &[&str],
+    before_list: bool,
+    out: &mut Vec<String>,
+    rec: &mut Recorder,
+) {
     let all: Vec<&str> = chain.iter().map(|&i| lines[i]).collect();
     chain.clear();
     let chain: Vec<&str> = all
@@ -123,7 +141,7 @@ fn flush(chain: &mut Vec<usize>, lines: &[&str], out: &mut Vec<String>, rec: &mu
         .filter(|line| !line.trim().is_empty())
         .collect();
 
-    if chain.len() > 1 && chain.last().is_some_and(|line| ends_sentence(line)) {
+    if chain.len() > 1 && (before_list || chain.last().is_some_and(|line| ends_sentence(line))) {
         for pair in chain.windows(2) {
             rec.edit(
                 Rule::WrappedLines,
@@ -153,8 +171,9 @@ fn wrap_width(lines: &[&str]) -> usize {
     (typical * 3 / 4).clamp(NARROWEST_WIDTH, WRAPPED_WIDTH)
 }
 
-/// Whether `next` continues the sentence `line` left open.
-fn continues(line: &str, next: &str, width: usize) -> bool {
+/// Whether `next` continues the sentence `line` left open. `inside` says that `line` was itself joined to the line
+/// before it.
+fn continues(line: &str, next: &str, width: usize, inside: bool) -> bool {
     if is_fixed(next)
         || is_match(&ENUMERATION, next)
         || is_match(&OPENER, next)
@@ -167,7 +186,13 @@ fn continues(line: &str, next: &str, width: usize) -> bool {
     line.chars().count() >= width
         || line.ends_with(',')
         || ends_with_binding_word(line)
-        || (starts_lowercase(line) && starts_lowercase(next))
+        || (starts_lowercase(next) && (starts_lowercase(line) || is_fragment(line)))
+        || (inside && is_fragment(line))
+}
+
+/// A line of one or two words, which a converter leaves when it spreads a justified line one word per line.
+fn is_fragment(line: &str) -> bool {
+    line.split_whitespace().count() <= 2
 }
 
 fn starts_lowercase(text: &str) -> bool {
@@ -404,6 +429,71 @@ mod tests {
     fn a_blank_line_before_a_capital_still_ends_the_paragraph() {
         let text = "Le texte est adopté par\n\nLe Président de la République";
         assert_eq!(reflow(text), text);
+    }
+
+    #[test]
+    fn a_capitalized_word_left_alone_by_a_justified_line_is_joined() {
+        let text = concat!(
+            "Un arrêté interministériel, pris par\n",
+            "les Ministres ayant dans leurs\n",
+            "attributions respectivement le Travail et\n",
+            "la Prévoyance Sociale et les Affaires\n",
+            "Sociales\n",
+            "et\n",
+            "Famille,\n",
+            "détermine\n",
+            "l'organisation et le fonctionnement du\n",
+            "Comité National de lutte contre les pires\n",
+            "formes de travail des enfants."
+        );
+        assert_eq!(
+            reflow(text),
+            concat!(
+                "Un arrêté interministériel, pris par les Ministres ayant dans leurs attributions respectivement le ",
+                "Travail et la Prévoyance Sociale et les Affaires Sociales et Famille, détermine l'organisation et le ",
+                "fonctionnement du Comité National de lutte contre les pires formes de travail des enfants."
+            )
+        );
+    }
+
+    #[test]
+    fn a_fragment_inside_a_sentence_goes_on_to_a_capitalized_line() {
+        let text = concat!(
+            "modalités fixées par arrêté du Ministre\n",
+            "ayant le Travail et la\n",
+            "Prévoyance\n",
+            "Sociale dans ses attributions."
+        );
+        assert_eq!(
+            reflow(text),
+            "modalités fixées par arrêté du Ministre ayant le Travail et la Prévoyance Sociale dans ses attributions."
+        );
+    }
+
+    #[test]
+    fn a_name_opening_a_signature_is_not_a_fragment_inside_a_sentence() {
+        let text = "Fait à Kinshasa, le 16 octobre 2002\nJoseph KABILA\nPrésident de la République";
+        assert_eq!(reflow(text), text);
+    }
+
+    #[test]
+    fn a_clause_introducing_a_list_is_joined_without_its_colon() {
+        let text = concat!(
+            "déterminent par branche d'activité\n",
+            "économique\n",
+            "et\n",
+            "par\n",
+            "catégorie\n",
+            "professionnelle, s'il y a lieu\n",
+            "a) les modalités d'application de l'article précédent ;"
+        );
+        assert_eq!(
+            reflow(text),
+            concat!(
+                "déterminent par branche d'activité économique et par catégorie professionnelle, s'il y a lieu\n",
+                "a) les modalités d'application de l'article précédent ;"
+            )
+        );
     }
 
     #[test]

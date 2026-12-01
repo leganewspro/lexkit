@@ -71,7 +71,13 @@ even inside a sentence, so B6 also joins across one blank line when it interrupt
 chain) or a line ending on a binding word, the line before it does not end with a comma, and the line after it starts
 in lowercase. A one-line paragraph before a gap (« Au fond, ») stays a paragraph. The width stays measured over the
 whole text: measured per block, a court's composition of short lines would read as wrapped. On the Code du travail
-extracted from a two-column PDF, D3 and B6 take 7,146 lines down to 2,617.
+extracted from a two-column PDF, D3 and B6 take 7,146 lines down to 2,279.
+
+A justified line that a converter spread one word per line leaves fragments of one or two words, some capitalized
+(« Sociales », « Prévoyance »). A fragment goes on to the next line when that line starts in lowercase, or when the
+fragment itself was joined to the line before it: a sentence does not end on a bare word. A chain that comes right
+before a list or enumeration line (« a) », « 1° », « - », indented or not) also counts as ended, since it introduces
+the list even when the extraction lost its colon.
 
 The platform's PHP pipeline has no B6, so its stored Working Texts are rules version 1. In the legacy fixtures, B6
 joins 53 lines in three CCJA decisions, all inside a sentence, and `data/clean_fixtures.v1.jsonl` holds those texts
