@@ -21,7 +21,9 @@ Every crate of the workspace has one version, and one release publishes every to
   as « de » or « la », or starts in lowercase like the next one, and the chain it starts ends a sentence. Narrow
   columns and justified lines spread one word per line are rejoined.
   Headings, page numbers, lines in capitals, lists, enumerations, tables and paragraph openers such as « Vu » or
-  « Attendu » are never joined, and short lines laid out on purpose stay apart.
+  « Attendu » are never joined, and short lines laid out on purpose stay apart. When a join puts a list item next to
+  a list of another kind or a paragraph, the blank line between them is written in the same run, so a second cleanup
+  of a Working Text changes nothing.
 
 ## 0.11.0 - 2026-11-29
 

@@ -63,7 +63,7 @@ pub fn clean(text: &str) -> Cleaned {
 pub fn clean_with(text: &str, options: &Options) -> Cleaned {
     let mut recorder = Recorder::default();
     let mut text = pages::process(text, &options.furniture, &mut recorder);
-    let steps: [fn(&str, &mut Recorder) -> String; 8] = [
+    let steps: [fn(&str, &mut Recorder) -> String; 7] = [
         character::process,
         html::process,
         heading_cut::process,
@@ -71,10 +71,19 @@ pub fn clean_with(text: &str, options: &Options) -> Cleaned {
         inline::process,
         block::process,
         whitespace::process,
-        reflow::process,
     ];
     for step in steps {
         text = step(&text, &mut recorder);
+    }
+    let joined = reflow::process(&text, &mut recorder);
+    // A join can put a list item next to a list of another kind or a paragraph, which the block step separates with
+    // a blank line. That step ran before the join, so it runs again on the joined text, and the text settles in one
+    // cleanup. Its blank lines are layout it would have written anyway, so this pass counts nothing.
+    if joined != text {
+        let mut layout = Recorder::default();
+        text = whitespace::process(&block::process(&joined, &mut layout), &mut layout);
+    } else {
+        text = joined;
     }
     Cleaned {
         text,

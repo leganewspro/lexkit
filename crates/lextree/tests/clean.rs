@@ -161,3 +161,20 @@ fn the_report_serializes_as_the_platform_reads_it() {
         serde_json::json!({"rule": "A4", "before": "&amp;", "after": "&"})
     );
 }
+
+#[test]
+fn a_joined_list_item_is_separated_from_the_list_after_it_in_one_run() {
+    // The bullet ends on « la », so B6 joins the bold line to it. The joined item then borders a numbered list, which
+    // the block step separates with a blank line: the first run must write it, or a second run would.
+    for source in [
+        "+ dommages-intérêts arrêt été la\n**la Président Cour.**\n3. Cour arrêt",
+        "1. Texte arrêt\n2. Texte de\nla Cour.\nété arrêt premier",
+    ] {
+        let once = text(source);
+        assert_eq!(text(&once), once, "a second run changed {source:?}");
+    }
+    assert_eq!(
+        text("+ dommages-intérêts arrêt été la\n**la Président Cour.**\n3. Cour arrêt"),
+        "- dommages-intérêts arrêt été la la Président Cour.\n\n3. Cour arrêt"
+    );
+}
