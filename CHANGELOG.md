@@ -4,6 +4,8 @@ Every crate of the workspace has one version, and one release publishes every to
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-02
+
 - `lextree toc` proposes an editable table of contents from recognized French legal headings. `lextree apply`
   checks the reviewed outline against the Working Text and builds a unit tree that preserves every byte of that text.
   A division title cut over several lines, such as « Chapitre VI: » followed by « DE LA RESILIATION DU » and
