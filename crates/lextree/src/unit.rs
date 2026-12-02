@@ -1,11 +1,10 @@
 //! The kinds of structural unit a French legal text is divided into.
 //!
-//! The values are stable keys that a caller can store as they are. Only the kinds a heading keyword names are listed;
-//! paragraph, alinea, point and body units come from layout, not from a keyword.
+//! The keys and ranks match the platform's StructuralUnitType.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum UnitKind {
     Preamble,
@@ -16,7 +15,11 @@ pub enum UnitKind {
     Section,
     Subsection,
     Article,
+    Paragraph,
+    Alinea,
+    Point,
     Annex,
+    Body,
 }
 
 impl UnitKind {
@@ -31,8 +34,29 @@ impl UnitKind {
             "section" => Some(UnitKind::Section),
             "sous-section" => Some(UnitKind::Subsection),
             "article" | "art" => Some(UnitKind::Article),
-            "annexe" => Some(UnitKind::Annex),
+            "paragraphe" | "§" => Some(UnitKind::Paragraph),
+            "alinéa" | "alinea" => Some(UnitKind::Alinea),
+            "point" => Some(UnitKind::Point),
+            "annexe" | "annexes" => Some(UnitKind::Annex),
             _ => None,
+        }
+    }
+
+    /// Lower ranks can contain higher ranks.
+    pub fn rank(self) -> i8 {
+        match self {
+            Self::Body => -1,
+            Self::Annex => 0,
+            Self::Book => 1,
+            Self::Part => 2,
+            Self::Title => 3,
+            Self::Chapter => 4,
+            Self::Section => 5,
+            Self::Subsection => 6,
+            Self::Article => 7,
+            Self::Preamble | Self::Paragraph => 8,
+            Self::Alinea => 9,
+            Self::Point => 10,
         }
     }
 

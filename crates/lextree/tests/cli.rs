@@ -1,11 +1,13 @@
-//! `lextree clean` reads JSON lines and answers each one, in order, with its schema and rule versions.
+//! The CLI reads and writes JSON Lines, including the TOC exchanged during review.
 
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-fn run(input: &str) -> (bool, String, String) {
+use serde_json::{json, Value};
+
+fn run(command: &str, input: &str) -> (bool, String, String) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_lextree"))
-        .arg("clean")
+        .arg(command)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -27,8 +29,10 @@ fn run(input: &str) -> (bool, String, String) {
 
 #[test]
 fn answers_every_line_in_order() {
-    let (ok, out, _) =
-        run("{\"id\":\"b\",\"text\":\"Le  **Président**\"}\n{\"id\":7,\"text\":\"\"}\n");
+    let (ok, out, _) = run(
+        "clean",
+        "{\"id\":\"b\",\"text\":\"Le  **Président**\"}\n{\"id\":7,\"text\":\"\"}\n",
+    );
     assert!(ok);
     let lines: Vec<serde_json::Value> = out
         .lines()
@@ -47,7 +51,40 @@ fn answers_every_line_in_order() {
 
 #[test]
 fn refuses_a_line_that_is_not_json() {
-    let (ok, _, err) = run("{\"id\":\"a\",\"text\":\"x\"}\nnot json\n");
+    let (ok, _, err) = run("clean", "{\"id\":\"a\",\"text\":\"x\"}\nnot json\n");
     assert!(!ok);
     assert!(err.contains("line 2"), "{err}");
+}
+
+#[test]
+fn applies_the_reviewed_toc_from_the_command_line() {
+    let text = "Article 1. Texte.\nArticle 2. Suite.\n";
+    let request = json!({ "id": "draft", "text": text }).to_string();
+    let (ok, out, err) = run("toc", &request);
+    assert!(ok, "{err}");
+    let mut proposal: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(proposal["id"], "draft");
+    assert_eq!(proposal["schema_version"], 1);
+    let id = proposal.as_object_mut().unwrap().remove("id").unwrap();
+    proposal["entries"].as_array_mut().unwrap().remove(0);
+    let mut request = json!({ "id": id, "text": text, "toc": proposal });
+
+    let input = request.to_string();
+    let (ok, out, err) = run("apply", &input);
+    assert!(ok, "{err}");
+    let result: Value = serde_json::from_str(&out).unwrap();
+    let content = &result["body"]["content"];
+    assert_eq!(result["id"], "draft");
+    assert_eq!(result["schema_version"], 1);
+    assert_eq!(result["body"]["kind"], "body");
+    assert_eq!(content[0]["text"], "Article 1. Texte.\n");
+    assert_eq!(content[1]["unit"]["number"], "2");
+    assert_eq!(content[1]["unit"]["content"][0]["text"], " Suite.\n");
+    assert_eq!(run("apply", &input), (true, out, String::new()));
+
+    request["text"] = json!("Article 1. Autre texte.\nArticle 2. Suite.\n");
+    let (ok, out, err) = run("apply", &request.to_string());
+    assert!(!ok);
+    assert!(out.is_empty());
+    assert!(err.contains("line 1: TOC source digest"), "{err}");
 }

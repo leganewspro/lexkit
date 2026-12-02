@@ -3,9 +3,8 @@
 //! Some sources, converted from a document, hold hundreds of articles on a single line. A word like « Article » inside
 //! a sentence is a cross-reference, not a heading, so a candidate in the middle of a line must be marked as one:
 //! wrapped in bold markers, or a capitalized keyword that follows the end of a sentence and is followed by a number
-//! and a separator, or a capitalized Livre, Titre, Chapitre or Section with a number and a colon. At the start of a
-//! line any keyword counts. The cleanup uses it to cut a bold heading glued
-//! to the text before it, and the structure reading will build on it. French legal vocabulary only.
+//! and a separator, or a capitalized division with a number and a colon. Cleanup uses this to cut glued bold
+//! headings. The TOC reader also checks the syntax of headings in the Working Text.
 
 use crate::unit::UnitKind;
 
@@ -25,15 +24,37 @@ crate::clean::pattern!(
 );
 crate::clean::pattern!(SENTENCE_END, r"[.;:!?»)]$");
 crate::clean::pattern!(SEPARATOR, r"^[.:\-–—]");
+crate::clean::pattern!(
+    NUMBER,
+    concat!(
+        r"(?ix)^(?:",
+        r"(?:[0-9]+(?:[.-][0-9]+)*|(?-i:[IVXLCDM]{1,8}))",
+        r"(?:[ \t]?(?:ème|ère|er|re|e))?(?:[ \t]?(?:quater|quinquies|sexies|bis|ter))?",
+        r"|premi(?:er|ère)|unique|second[e]?|(?:deux|trois|quatr|cinq|six|sept|huit|neuf|dix)(?:ième)?|quatre|un[e]?",
+        r")(?![\p{L}\p{N}])"
+    )
+);
+crate::clean::pattern!(POINT_LETTER, r"^[a-zA-Z](?=[.)])");
 
 const LAYOUT: [char; 6] = [' ', '\t', '\n', '\r', '\x0B', '\x0C'];
 
 /// The code-point positions, after the first one, at which a heading starts in the line. With `marked_only`, only
 /// headings wrapped in bold markers count, which are the ones to trust in a line that is not too long.
 pub fn starts_in(line: &str, marked_only: bool) -> Vec<usize> {
-    let mut starts = Vec::new();
     let mut byte = 0;
     let mut position = 0;
+    inline_starts(line, marked_only)
+        .into_iter()
+        .map(|start| {
+            position += line[byte..start].chars().count();
+            byte = start;
+            position
+        })
+        .collect()
+}
+
+pub(crate) fn inline_starts(line: &str, marked_only: bool) -> Vec<usize> {
+    let mut starts = Vec::new();
     for caps in HEADING.captures_iter(line) {
         let Ok(caps) = caps else {
             return starts;
@@ -42,11 +63,88 @@ pub fn starts_in(line: &str, marked_only: bool) -> Vec<usize> {
         if m.start() == 0 || !starts_a_heading(line, &caps, marked_only) {
             continue;
         }
-        position += line[byte..m.start()].chars().count();
-        byte = m.start();
-        starts.push(position);
+        starts.push(m.start());
     }
     starts
+}
+
+pub(crate) struct Heading<'a> {
+    pub kind: UnitKind,
+    pub number: Option<&'a str>,
+    pub title: Option<&'a str>,
+    pub quote: &'a str,
+}
+
+pub(crate) fn read(text: &str) -> Option<Heading<'_>> {
+    let bracketed = text
+        .strip_prefix('[')
+        .and_then(|text| text.strip_suffix(']'));
+    let label = bracketed.unwrap_or(text);
+    let keyword_end = label
+        .find(|c: char| !c.is_alphabetic() && c != '-' && c != '§')
+        .unwrap_or(label.len());
+    let keyword = &label[..keyword_end];
+    let kind = UnitKind::of_keyword(keyword)?;
+    if bracketed.is_some() && kind != UnitKind::Annex {
+        return None;
+    }
+
+    let after_keyword = &label[keyword_end..];
+    let rest = after_keyword.strip_prefix('.').unwrap_or(after_keyword);
+    let rest = rest.trim_start();
+    let number = NUMBER.find(rest).ok().flatten().or_else(|| {
+        (kind == UnitKind::Point)
+            .then(|| POINT_LETTER.find(rest).ok().flatten())
+            .flatten()
+    });
+    let unnumbered = matches!(kind, UnitKind::Annex | UnitKind::Preamble);
+    if (number.is_none() && !unnumbered) || (number.is_some() && kind == UnitKind::Preamble) {
+        return None;
+    }
+    if number.is_some() && rest.len() == after_keyword.len() && keyword != "§" {
+        return None;
+    }
+
+    let tail = number.map_or(after_keyword, |m| &rest[m.end()..]);
+    let separators: &[_] = if kind == UnitKind::Point {
+        &['.', ':', '-', '–', '—', ')']
+    } else {
+        &['.', ':', '-', '–', '—']
+    };
+    let trimmed_tail = tail.trim_start();
+    let after_separator = trimmed_tail.strip_prefix(separators);
+    if trimmed_tail.starts_with("..") {
+        return None;
+    }
+    let title = after_separator.unwrap_or(trimmed_tail).trim_start();
+    let title = if trimmed_tail.starts_with('.') {
+        title
+            .strip_prefix(&['-', '–', '—'][..])
+            .unwrap_or(title)
+            .trim_start()
+    } else {
+        title
+    };
+
+    let quote = if kind == UnitKind::Article {
+        if !trimmed_tail.is_empty() && after_separator.is_none() {
+            return None;
+        }
+        &text[..text.len() - title.len()]
+    } else {
+        let division_title = kind.is_division() && title.starts_with(char::is_uppercase);
+        if !title.is_empty() && after_separator.is_none() && !division_title {
+            return None;
+        }
+        text
+    };
+
+    Some(Heading {
+        kind,
+        number: number.map(|m| m.as_str()),
+        title: (kind != UnitKind::Article && !title.is_empty()).then_some(title),
+        quote: quote.trim_end(),
+    })
 }
 
 fn starts_a_heading(line: &str, caps: &fancy_regex::Captures, marked_only: bool) -> bool {

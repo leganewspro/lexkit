@@ -4,6 +4,11 @@ Every crate of the workspace has one version, and one release publishes every to
 
 ## Unreleased
 
+- `lextree toc` proposes an editable table of contents from recognized French legal headings. `lextree apply`
+  checks the reviewed outline against the Working Text and builds a unit tree that preserves every byte of that text.
+  A division title cut over several lines, such as « Chapitre VI: » followed by « DE LA RESILIATION DU » and
+  « CONTRAT », becomes a one-line title, and its anchor quote spans those lines without changing the text.
+
 - `lextree clean` removes the running headers, footers and page numbers of a paginated text under the new rule D3,
   then joins its pages, so a sentence over two pages is rejoined. A line that edges at least two pages in five is
   furniture, digits aside; headings never are. Callers can name furniture with the optional `furniture` field of an

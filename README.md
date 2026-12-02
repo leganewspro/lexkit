@@ -6,7 +6,7 @@ value points back to the characters it came from, and a wrong reading can be tra
 | Tool | Reads | Writes |
 | --- | --- | --- |
 | [lexcite](crates/lexcite/README.md) | Titles and statements | Annotation records, identity keys, citations and the relation each states |
-| [lextree](crates/lextree/README.md) | Whole texts | A Working Text of paragraphs, lists and tables, with a report of every edit |
+| [lextree](crates/lextree/README.md) | Whole texts | A cleanup report, a reviewable table of contents and a tree of legal units |
 
 Both read and write JSON lines with a `schema_version`, so the Leganews platform runs them as short-lived processes and
 pins their output, not their version. The shared [lexkit](crates/lexkit/src/lib.rs) crate holds what both use: text as

@@ -84,8 +84,30 @@ joins 53 lines in three CCJA decisions, all inside a sentence, and `data/clean_f
 and counts. The platform test cases are unchanged. `scripts/parity.sh` compares with the PHP pipeline and now differs
 by B6 exactly.
 
-## Next
+## Table of contents
 
-Structure reading: find the headings of a Working Text (`heading` already finds where they start in a line, with the
-platform's rules), number them (`IV`, `premier`, `12 bis`, `unique`), and nest them into a tree of units
-(`unit::UnitKind`) with code-point offsets into the Working Text, the same offset unit lexcite uses.
+`heading` recognizes a closed list of French labels from `UnitKind`, which follows the platform's structural unit
+types and ranks. A proposed heading starts at the beginning of a line or at an inline boundary recognized by the
+existing heading scanner. Numbered labels accept forms such as « IV », « 1er », « premier », « 12 bis » and
+« unique ». « Préambule » and « Annexe » also work without a number. The scanner leaves list items and table rows
+in the text. It keeps prose after an Article label in the Article's content and reads division titles from the
+heading line. A division title cut over the following lines, as PDF extraction often leaves it, continues the
+heading while those lines are in capitals, blank lines included, up to eight lines. A heading line without a title
+also takes one following line in mixed case that does not end like a sentence. The anchor quote then spans those
+lines, so the Working Text and its line numbers stay unchanged, and the title joins them on one line. Bare numerals
+and unlabelled subdivisions stay in the text for review.
+
+`toc::extract` assigns proposed depths by rank. Units of the same rank are siblings, and a Preamble or an Annex
+starts at the root. A closing formula of the form « Fait à …, le … » after the last Article of the main text
+proposes a Body boundary before the Annex or at the end of that Article. The outline is a flat list so reviewers
+can change a depth or add an anchor without moving text.
+
+`structure::apply` reads the reviewed outline. It checks the schema, the SHA-256 digest of the Working Text,
+and every heading quote against its line and Unicode code-point column. Anchors must be in source order and
+cannot overlap. Each depth names an open parent whose rank permits the child. Text between anchors belongs to
+the unit open immediately before the next boundary. Body boundaries close the open units and leave their own
+anchor text in the Body. The result interleaves text and children in reading order, including preface and
+signature text, so every byte of the Working Text can be reconstructed.
+
+The TOC contract is shared by generation, review and application. The application step uses the approved
+anchors and depths directly, so another producer can supply a TOC using the same contract.

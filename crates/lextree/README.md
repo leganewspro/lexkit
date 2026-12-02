@@ -8,7 +8,7 @@ under one rule of a closed catalogue (A1 to D2), with exact counts and a few sam
 The rules are the Leganews platform's text cleanup (plan 52), moved to Rust. On the 5,327 stored texts of the platform's
 dev database, `lextree clean` writes the same Working Text, the same counts and the same samples as the PHP pipeline,
 and takes 0.33 s for the whole corpus with its input and output, where the PHP pipeline takes 1.7 s for the cleanup
-alone. Reading the structure (Livre, Titre, Chapitre, Section, Article) on top of the Working Text is the next step.
+alone. The `toc` and `apply` commands use the Working Text to propose and then build a tree of legal units.
 
 ## Usage
 
@@ -39,6 +39,38 @@ printf '%s\n' '{"id":"1","text":"Le  **Président**\r\n\r\n\r\n- un"}' | ../../t
 - `counts` holds the number of edits of each rule that fired, by rule code. `samples` holds at most five edits per rule, each
   cut to 80 columns. Samples hold legal wording: show them to reviewers, never log them.
 
+### Review and apply a table of contents
+
+With `lextree` and `jq` on your PATH, run cleanup once and use its Working Text for both commands. This example
+reviews one record.
+
+```bash
+printf '%s\n' '{"id":"act","text":"Chapitre I : Dispositions générales\nArticle 1er. Le présent arrêté entre en vigueur ce jour."}' \
+  | lextree clean > working.jsonl
+lextree toc < working.jsonl > outline.jsonl
+jq . outline.jsonl > reviewed.json
+```
+
+Open `reviewed.json`. Each entry has a unit kind, a depth, an optional number and title, and a source anchor.
+Add or remove entries to correct the boundaries, or edit `depth` to change the hierarchy. The anchor's `line` and
+`column` are one-based Unicode code-point positions in the Working Text. Copy the exact heading into `quote`. Most
+headings start in column 1. Keep entries in source order and keep their quotes on one line. The number and title are
+metadata and can be corrected independently of the quote.
+
+```bash
+jq -c --slurpfile review reviewed.json \
+  '. + {toc: ($review[0] | del(.id))}' working.jsonl | lextree apply
+```
+
+`toc` writes `id`, `schema_version`, `source_digest` and `entries`. For `apply`, put the last three fields inside
+`toc` beside the original `id` and `text`. The digest ties the outline to the exact Working Text. If you edit the
+Working Text, extract a new outline before applying it.
+
+`apply` writes `id`, `schema_version` and the root `body`. Each unit's `heading.quote` is followed by its ordered
+`content` of text and child units. Reading them recursively reproduces the Working Text. An entry of kind `body`
+with depth 0 and empty number and title fields (`null`) resumes the root at the anchor, as for a closing signature.
+An empty outline returns the entire text in the Body.
+
 ## Tasks
 
 ```bash
@@ -50,5 +82,5 @@ make entities    # regenerate the HTML entity table from PHP
 
 ## Documentation
 
-- [Design](docs/design.md): the steps of the cleanup, how parity with the platform is kept, and what comes next
+- [Design](docs/design.md): cleanup rules, platform parity and how the reviewed outline becomes a unit tree
 - [Release](../../docs/release.md): how a release of the workspace is cut
