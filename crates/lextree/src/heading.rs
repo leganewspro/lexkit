@@ -12,12 +12,13 @@ crate::clean::pattern!(
     HEADING,
     concat!(
         r"(?i)(?:(?<![*])(?P<marks>\*{1,3})|(?<!\S))",
-        r"(?P<keyword>pr[ée]ambule|livre|partie|titre|chapitre|sous-section|section|article|art|annexe)(?![\p{L}])",
+        r"(?P<keyword>pr[ée]ambule|livre|partie|titre|chapitre|sous-section|section|paragraphe|article|art|annexe|§)(?![\p{L}])",
         r"\.?\s*(?P<number>",
         r"\d+(?:\s?(?:er|re|ère|e|ème|bis|ter|quater|quinquies|sexies))?(?![\p{L}\p{N}])",
         r"|(?-i:[IVXLCDM]{1,8}(?:er|re|e)?)(?![\p{L}\p{N}])",
-        r"|premier|première|unique|second|seconde",
-        r"|(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix)(?:ième)?(?![\p{L}])",
+        r"|premi(?:er|[eè]re)|unique|second|seconde",
+        r"|(?:deux|trois|quatr|cinq|six|sept|huit|neuf|dix|onz|douz|treiz|quatorz|quinz|seiz)i[eè]me(?![\p{L}])",
+        r"|(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize)(?![\p{L}])",
         r"|un(?![\p{L}])|une(?![\p{L}])",
         r")?"
     )
@@ -30,11 +31,46 @@ crate::clean::pattern!(
         r"(?ix)^(?:",
         r"(?:[0-9]+(?:[.-][0-9]+)*|(?-i:[IVXLCDM]{1,8}))",
         r"(?:[ \t]?(?:ème|ère|er|re|e))?(?:[ \t]?(?:quater|quinquies|sexies|bis|ter))?",
-        r"|premi(?:er|ère)|unique|second[e]?|(?:deux|trois|quatr|cinq|six|sept|huit|neuf|dix)(?:ième)?|quatre|un[e]?",
+        // « Article 150 h : » and « Article 14 a) : »: one letter after the number, then a separator or the end.
+        r"(?:[ \t]?[a-z](?=\)?[ \t]*(?:[:.\-–—]|$)))?",
+        r"|premi(?:er|[eè]re)|unique|second[e]?",
+        r"|(?:deux|trois|quatr|cinq|six|sept|huit|neuf|dix|onz|douz|treiz|quatorz|quinz|seiz)i[eè]me",
+        r"|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|un[e]?",
         r")(?![\p{L}\p{N}])"
     )
 );
 crate::clean::pattern!(POINT_LETTER, r"^[a-zA-Z](?=[.)])");
+
+const MAX_ARTICLE_TITLE_CHARS: usize = 80;
+const MAX_ARTICLE_TITLE_WORDS: usize = 8;
+
+/// First words of a sentence that never open an article title.
+const SENTENCE_OPENERS: [&str; 24] = [
+    "le",
+    "la",
+    "les",
+    "l",
+    "un",
+    "une",
+    "il",
+    "elle",
+    "ils",
+    "elles",
+    "tout",
+    "toute",
+    "tous",
+    "toutes",
+    "nul",
+    "nulle",
+    "aucun",
+    "aucune",
+    "ce",
+    "cette",
+    "ces",
+    "quiconque",
+    "lorsque",
+    "sauf",
+];
 
 const LAYOUT: [char; 6] = [' ', '\t', '\n', '\r', '\x0B', '\x0C'];
 
@@ -106,6 +142,11 @@ pub(crate) fn read(text: &str) -> Option<Heading<'_>> {
     }
 
     let tail = number.map_or(after_keyword, |m| &rest[m.end()..]);
+    let lettered = number.is_some_and(|m| m.as_str().ends_with(|c: char| c.is_ascii_alphabetic()));
+    let tail = match tail.strip_prefix(')') {
+        Some(after) if lettered && kind != UnitKind::Point => after,
+        _ => tail,
+    };
     let separators: &[_] = if kind == UnitKind::Point {
         &['.', ':', '-', '–', '—', ')']
     } else {
@@ -126,11 +167,17 @@ pub(crate) fn read(text: &str) -> Option<Heading<'_>> {
         title
     };
 
+    let article_title =
+        kind == UnitKind::Article && after_separator.is_some() && is_article_title(title);
     let quote = if kind == UnitKind::Article {
         if !trimmed_tail.is_empty() && after_separator.is_none() {
             return None;
         }
-        &text[..text.len() - title.len()]
+        if article_title {
+            text
+        } else {
+            &text[..text.len() - title.len()]
+        }
     } else {
         let division_title = kind.is_division() && title.starts_with(char::is_uppercase);
         if !title.is_empty() && after_separator.is_none() && !division_title {
@@ -142,9 +189,30 @@ pub(crate) fn read(text: &str) -> Option<Heading<'_>> {
     Some(Heading {
         kind,
         number: number.map(|m| m.as_str()),
-        title: (kind != UnitKind::Article && !title.is_empty()).then_some(title),
+        title: ((kind != UnitKind::Article || article_title) && !title.is_empty()).then_some(title),
         quote: quote.trim_end(),
     })
+}
+
+/// Whether the rest of an article's heading line is its title, as in « Article 2 : Définitions », and not its first
+/// sentence. A title is a short noun phrase that starts with a capital and does not end like a sentence. A rest that
+/// opens like a sentence, « Le présent arrêté entre en vigueur », and « Abrogé » are the article's text.
+fn is_article_title(rest: &str) -> bool {
+    let rest = rest.trim();
+    let first = rest
+        .split(|c: char| c.is_whitespace() || c == '\'' || c == '’')
+        .next()
+        .unwrap_or_default()
+        .to_lowercase();
+    !SENTENCE_OPENERS.contains(&first.as_str())
+        && rest.chars().count() <= MAX_ARTICLE_TITLE_CHARS
+        && rest.split_whitespace().count() <= MAX_ARTICLE_TITLE_WORDS
+        && rest.starts_with(char::is_uppercase)
+        && !rest.ends_with(['.', ';', ':', ',', '!', '?', '…'])
+        && !rest
+            .trim_start_matches('(')
+            .to_lowercase()
+            .starts_with("abrog")
 }
 
 fn starts_a_heading(line: &str, caps: &fancy_regex::Captures, marked_only: bool) -> bool {
@@ -172,6 +240,11 @@ fn starts_a_heading(line: &str, caps: &fancy_regex::Captures, marked_only: bool)
     let before = line[..m.start()].trim_end_matches(LAYOUT);
     let after = line[m.end()..].trim_start_matches(LAYOUT);
     if crate::clean::is_match(&SENTENCE_END, before) && crate::clean::is_match(&SEPARATOR, after) {
+        return true;
+    }
+    // « …prononcée. §5. De la confiscation » after a joined line: a « § » that follows the end of a sentence opens a
+    // Paragraphe, while « l'article 5 §2 » is a reference.
+    if keyword == "§" && crate::clean::is_match(&SENTENCE_END, before) {
         return true;
     }
     // « Section 3 : Des conditions » glued to a footnote, or a capitalized « Chapitre Ier » right after a bold

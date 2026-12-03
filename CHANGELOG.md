@@ -4,6 +4,16 @@ Every crate of the workspace has one version, and one release publishes every to
 
 ## Unreleased
 
+- `lextree toc` reads more headings of the Congolese codes:
+  - a « § » Paragraphe that follows the end of a sentence in the middle of a line, as in « …prononcée. §5. De la
+    confiscation spéciale. », where lines were joined; « l'article 5 §2 » stays a reference;
+  - ordinals written without accents or past ten, such as « LIVRE DEUXIEME », « Titre PREMIERE » or « Chapitre
+    onzième »; the capital lines below such a heading are still read as its title;
+  - article numbers with one letter, « Article 150 h : » and « Article 14 a) : », whose number is « 150 h » and
+    « 14 a »;
+  - article titles, « Article 2 : Définitions » and « Article 3 - Champ d'application ». A title is a short noun phrase
+    that starts with a capital and does not end like a sentence; « Article 4 : Le présent code entre en vigueur » and
+    « Article 5 : Abrogé » keep their rest as text. The anchor quote of a titled article holds its title.
 - `lextree toc` and `lextree apply` place a Paragraphe between the Sous-section and the Article, so it holds the
   articles that follow it, as in the Congolese codes. A Paragraphe used to open inside the previous article, and its
   own articles were left beside it. A Paragraphe title is now read like a division title.

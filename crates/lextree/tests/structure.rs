@@ -121,6 +121,71 @@ fn a_paragraphe_groups_the_articles_that_follow_it() {
 }
 
 #[test]
+fn reads_paragraph_signs_ordinal_words_lettered_articles_and_article_titles() {
+    let text = concat!(
+        "LIVRE DEUXIEME\n",
+        "DES INFRACTIONS ET DE LEUR REPRESSION\n",
+        "EN PARTICULIER\n",
+        "§. 4 De l'amende.\n",
+        "Article 150 h : L'amende est fixée.\n",
+        "La confiscation est prononcée. §5. De la confiscation spéciale.\n",
+        "Article 14 a) : La confiscation est prononcée.\n",
+        "Article 2 : Définitions\n",
+        "Article 3 - Champ d'application\n",
+        "Article 4 : Le présent code entre en vigueur\n",
+        "Article 5 : Abrogé\n",
+        "Selon l'article 5 §2, rien ne change.\n",
+    );
+    let toc = extract(text);
+    let units: Vec<_> = toc
+        .entries
+        .iter()
+        .map(|entry| {
+            (
+                entry.kind,
+                entry.depth,
+                entry.number.as_deref(),
+                entry.title.as_deref(),
+                entry.anchor.line,
+            )
+        })
+        .collect();
+    assert_eq!(
+        units,
+        [
+            (
+                Book,
+                1,
+                Some("DEUXIEME"),
+                Some("DES INFRACTIONS ET DE LEUR REPRESSION EN PARTICULIER"),
+                1
+            ),
+            (Paragraph, 2, Some("4"), Some("De l'amende."), 4),
+            (Article, 3, Some("150 h"), None, 5),
+            (
+                Paragraph,
+                2,
+                Some("5"),
+                Some("De la confiscation spéciale."),
+                6
+            ),
+            (Article, 3, Some("14 a"), None, 7),
+            (Article, 3, Some("2"), Some("Définitions"), 8),
+            (Article, 3, Some("3"), Some("Champ d'application"), 9),
+            (Article, 3, Some("4"), None, 10),
+            (Article, 3, Some("5"), None, 11),
+        ]
+    );
+    assert_eq!(toc.entries[4].anchor.quote, "Article 14 a) :");
+    assert_eq!(toc.entries[5].anchor.quote, "Article 2 : Définitions");
+
+    let body = apply(text, &toc).unwrap();
+    let mut reconstructed = String::new();
+    read_unit(&body, &mut reconstructed);
+    assert_eq!(reconstructed, text);
+}
+
+#[test]
 fn keeps_references_lists_and_tables_as_text() {
     let text = concat!(
         "Article 5 de la présente loi est modifié.\n",
