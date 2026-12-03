@@ -11,9 +11,10 @@ Every crate of the workspace has one version, and one release publishes every to
     onzième »; the capital lines below such a heading are still read as its title;
   - article numbers with one letter, « Article 150 h : » and « Article 14 a) : », whose number is « 150 h » and
     « 14 a »;
-  - article titles, « Article 2 : Définitions » and « Article 3 - Champ d'application ». A title is a short noun phrase
-    that starts with a capital and does not end like a sentence; « Article 4 : Le présent code entre en vigueur » and
-    « Article 5 : Abrogé » keep their rest as text. The anchor quote of a titled article holds its title.
+  - article titles, « Article 2 : Définitions » or « Article 2 - Définitions », with the body on the next line. The
+    rest of an article heading is its title only when the heading ends its line, starts with a capital and does not
+    end like a sentence, so « Article 4 : Le présent code entre en vigueur. » and « Article 5 : Abrogé » keep their
+    rest as text. The anchor quote of a titled article holds its title.
 - `lextree toc` and `lextree apply` place a Paragraphe between the Sous-section and the Article, so it holds the
   articles that follow it, as in the Congolese codes. A Paragraphe used to open inside the previous article, and its
   own articles were left beside it. A Paragraphe title is now read like a division title.

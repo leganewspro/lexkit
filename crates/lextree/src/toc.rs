@@ -83,7 +83,7 @@ pub fn extract(text: &str) -> Toc {
         starts.push(line.len());
         let mut start = 0;
         for end in starts {
-            if let Some(heading) = heading::read(line[start..end].trim_end()) {
+            if let Some(heading) = heading::read(line[start..end].trim_end(), end == line.len()) {
                 if heading.kind == UnitKind::Annex {
                     if let Some(anchor) = signature.take() {
                         entries.push(body_boundary(anchor));
@@ -204,7 +204,7 @@ fn may_be_title(line: &str) -> bool {
             .chars()
             .find(|c| c.is_alphabetic())
             .is_some_and(char::is_uppercase)
-        && heading::read(line).is_none()
+        && heading::read(line, true).is_none()
         && heading::inline_starts(line, false).is_empty()
         && !crate::clean::is_match(&LIST_LINE, line)
         && !crate::clean::is_match(&SIGNATURE, line)

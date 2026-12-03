@@ -132,9 +132,11 @@ fn reads_paragraph_signs_ordinal_words_lettered_articles_and_article_titles() {
         "Article 14 a) : La confiscation est prononcée.\n",
         "Article 2 : Définitions\n",
         "Article 3 - Champ d'application\n",
-        "Article 4 : Le présent code entre en vigueur\n",
+        "Article 4 : Le présent code entre en vigueur.\n",
         "Article 5 : Abrogé\n",
         "Selon l'article 5 §2, rien ne change.\n",
+        "Article 6 : Le champ d'application\n",
+        "Le présent code s'applique à tous.\n",
     );
     let toc = extract(text);
     let units: Vec<_> = toc
@@ -174,6 +176,7 @@ fn reads_paragraph_signs_ordinal_words_lettered_articles_and_article_titles() {
             (Article, 3, Some("3"), Some("Champ d'application"), 9),
             (Article, 3, Some("4"), None, 10),
             (Article, 3, Some("5"), None, 11),
+            (Article, 3, Some("6"), Some("Le champ d'application"), 13),
         ]
     );
     assert_eq!(toc.entries[4].anchor.quote, "Article 14 a) :");

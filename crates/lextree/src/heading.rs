@@ -41,36 +41,7 @@ crate::clean::pattern!(
 );
 crate::clean::pattern!(POINT_LETTER, r"^[a-zA-Z](?=[.)])");
 
-const MAX_ARTICLE_TITLE_CHARS: usize = 80;
-const MAX_ARTICLE_TITLE_WORDS: usize = 8;
-
-/// First words of a sentence that never open an article title.
-const SENTENCE_OPENERS: [&str; 24] = [
-    "le",
-    "la",
-    "les",
-    "l",
-    "un",
-    "une",
-    "il",
-    "elle",
-    "ils",
-    "elles",
-    "tout",
-    "toute",
-    "tous",
-    "toutes",
-    "nul",
-    "nulle",
-    "aucun",
-    "aucune",
-    "ce",
-    "cette",
-    "ces",
-    "quiconque",
-    "lorsque",
-    "sauf",
-];
+const MAX_ARTICLE_TITLE_CHARS: usize = 120;
 
 const LAYOUT: [char; 6] = [' ', '\t', '\n', '\r', '\x0B', '\x0C'];
 
@@ -111,7 +82,10 @@ pub(crate) struct Heading<'a> {
     pub quote: &'a str,
 }
 
-pub(crate) fn read(text: &str) -> Option<Heading<'_>> {
+/// Reads a heading at the start of `text`. `ends_line` says that nothing follows `text` on its line: only then can the
+/// rest of an article heading be its title, since an article's title stands alone on the heading line and its body
+/// starts on the next one.
+pub(crate) fn read(text: &str, ends_line: bool) -> Option<Heading<'_>> {
     let bracketed = text
         .strip_prefix('[')
         .and_then(|text| text.strip_suffix(']'));
@@ -167,8 +141,10 @@ pub(crate) fn read(text: &str) -> Option<Heading<'_>> {
         title
     };
 
-    let article_title =
-        kind == UnitKind::Article && after_separator.is_some() && is_article_title(title);
+    let article_title = kind == UnitKind::Article
+        && ends_line
+        && after_separator.is_some()
+        && is_article_title(title);
     let quote = if kind == UnitKind::Article {
         if !trimmed_tail.is_empty() && after_separator.is_none() {
             return None;
@@ -194,19 +170,12 @@ pub(crate) fn read(text: &str) -> Option<Heading<'_>> {
     })
 }
 
-/// Whether the rest of an article's heading line is its title, as in « Article 2 : Définitions », and not its first
-/// sentence. A title is a short noun phrase that starts with a capital and does not end like a sentence. A rest that
-/// opens like a sentence, « Le présent arrêté entre en vigueur », and « Abrogé » are the article's text.
+/// Whether the rest of an article's heading line is its title, as in « Article 2 : Définitions » with the body on
+/// the next line, and not a body written on the heading line. A title starts with a capital, is not longer than a line
+/// of title and does not end like a sentence; « Abrogé » is the text of a repealed article, not a title.
 fn is_article_title(rest: &str) -> bool {
     let rest = rest.trim();
-    let first = rest
-        .split(|c: char| c.is_whitespace() || c == '\'' || c == '’')
-        .next()
-        .unwrap_or_default()
-        .to_lowercase();
-    !SENTENCE_OPENERS.contains(&first.as_str())
-        && rest.chars().count() <= MAX_ARTICLE_TITLE_CHARS
-        && rest.split_whitespace().count() <= MAX_ARTICLE_TITLE_WORDS
+    rest.chars().count() <= MAX_ARTICLE_TITLE_CHARS
         && rest.starts_with(char::is_uppercase)
         && !rest.ends_with(['.', ';', ':', ',', '!', '?', '…'])
         && !rest
@@ -260,6 +229,17 @@ mod tests {
     fn a_bold_heading_glued_to_a_footnote_starts_one() {
         let line = "[1] Modifié par la loi. 1er**Article. 83.** Le texte suit.";
         assert_eq!(starts_in(line, true), vec![27]);
+    }
+
+    #[test]
+    fn an_article_title_needs_the_heading_to_end_its_line() {
+        let titled = read("Article 2 : Définitions", true).expect("heading");
+        assert_eq!(titled.title, Some("Définitions"));
+        assert_eq!(titled.quote, "Article 2 : Définitions");
+
+        let followed = read("Article 2 : Définitions", false).expect("heading");
+        assert_eq!(followed.title, None);
+        assert_eq!(followed.quote, "Article 2 :");
     }
 
     #[test]
