@@ -42,7 +42,8 @@ impl UnitKind {
         }
     }
 
-    /// Lower ranks can contain higher ranks.
+    /// Lower ranks can contain higher ranks. A Paragraphe groups articles, as in the Congolese codes, so it sits between
+    /// the Sous-section and the Article.
     pub fn rank(self) -> i8 {
         match self {
             Self::Body => -1,
@@ -53,14 +54,14 @@ impl UnitKind {
             Self::Chapter => 4,
             Self::Section => 5,
             Self::Subsection => 6,
-            Self::Article => 7,
-            Self::Preamble | Self::Paragraph => 8,
+            Self::Paragraph => 7,
+            Self::Preamble | Self::Article => 8,
             Self::Alinea => 9,
             Self::Point => 10,
         }
     }
 
-    /// Whether the kind groups other units: Livre, Partie, Titre, Chapitre, Section and Sous-section.
+    /// Whether the kind groups other units: Livre, Partie, Titre, Chapitre, Section, Sous-section and Paragraphe.
     pub fn is_division(self) -> bool {
         matches!(
             self,
@@ -70,6 +71,7 @@ impl UnitKind {
                 | UnitKind::Chapter
                 | UnitKind::Section
                 | UnitKind::Subsection
+                | UnitKind::Paragraph
         )
     }
 }

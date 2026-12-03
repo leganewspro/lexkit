@@ -26,8 +26,8 @@ fn extracts_the_french_unit_vocabulary_and_keeps_the_signature_at_the_root() {
         "Chapitre II : Des autorités\n",
         "Section unique\n",
         "Sous-section II\n",
-        "ART. 12 bis : Le ministre fixe les modalités.\n",
         "§ 1er : Champ d’application\n",
+        "ART. 12 bis : Le ministre fixe les modalités.\n",
         "Alinéa premier\n",
         "Point a) Des demandes\n",
         "Fait à Kinshasa, le 1er avril 2010.\nAuteur\n",
@@ -50,8 +50,8 @@ fn extracts_the_french_unit_vocabulary_and_keeps_the_signature_at_the_root() {
             (Chapter, 4, Some("II")),
             (Section, 5, Some("unique")),
             (Subsection, 6, Some("II")),
-            (Article, 7, Some("12 bis")),
-            (Paragraph, 8, Some("1er")),
+            (Paragraph, 7, Some("1er")),
+            (Article, 8, Some("12 bis")),
             (Alinea, 9, Some("premier")),
             (Point, 10, Some("a")),
             (Body, 0, None),
@@ -60,7 +60,7 @@ fn extracts_the_french_unit_vocabulary_and_keeps_the_signature_at_the_root() {
         ]
     );
     assert_eq!(toc.entries[4].title.as_deref(), Some("Des autorités"));
-    assert_eq!(toc.entries[7].anchor.quote, "ART. 12 bis :");
+    assert_eq!(toc.entries[8].anchor.quote, "ART. 12 bis :");
 
     let body = apply(text, &toc).unwrap();
     assert!(matches!(
@@ -70,6 +70,54 @@ fn extracts_the_french_unit_vocabulary_and_keeps_the_signature_at_the_root() {
     let mut reconstructed = String::new();
     read_unit(&body, &mut reconstructed);
     assert_eq!(reconstructed, text);
+}
+
+#[test]
+fn a_paragraphe_groups_the_articles_that_follow_it() {
+    let text = concat!(
+        "Section II : DES ATTEINTES A LA SURETE INTERIEURE DE L'ETAT\n",
+        "Paragraphe 1 : Des attentats et complots contre le Chef de l'Etat.\n",
+        "Article 193 : L'attentat contre la vie du Chef de l'Etat sera puni de mort.\n",
+        "Article 194 : Le complot contre la vie du Chef de l'Etat sera puni.\n",
+        "Paragraphe 2 : Des attentats contre l'autorité de l'Etat.\n",
+        "Article 195 : L'attentat sera puni.\n",
+    );
+    let toc = extract(text);
+    let units: Vec<_> = toc
+        .entries
+        .iter()
+        .map(|entry| (entry.kind, entry.depth, entry.number.as_deref()))
+        .collect();
+    assert_eq!(
+        units,
+        [
+            (Section, 1, Some("II")),
+            (Paragraph, 2, Some("1")),
+            (Article, 3, Some("193")),
+            (Article, 3, Some("194")),
+            (Paragraph, 2, Some("2")),
+            (Article, 3, Some("195")),
+        ]
+    );
+
+    let body = apply(text, &toc).unwrap();
+    let Content::Unit { unit: section } = &body.content[0] else {
+        panic!("the section opens the text");
+    };
+    let paragraphs: Vec<_> = section
+        .content
+        .iter()
+        .filter_map(|block| match block {
+            Content::Unit { unit } => Some(
+                unit.content
+                    .iter()
+                    .filter(|block| matches!(block, Content::Unit { unit } if unit.kind == Article))
+                    .count(),
+            ),
+            Content::Text { .. } => None,
+        })
+        .collect();
+    assert_eq!(paragraphs, [2, 1]);
 }
 
 #[test]
