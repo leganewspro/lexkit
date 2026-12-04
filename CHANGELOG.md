@@ -2,7 +2,7 @@
 
 Every crate of the workspace has one version, and one release publishes every tool (see [docs/release.md](docs/release.md)).
 
-## Unreleased
+## 0.12.0 - 2026-12-04
 
 - `lextree toc` reads more headings of the Congolese codes:
   - a « § » Paragraphe that follows the end of a sentence in the middle of a line, as in « …prononcée. §5. De la
@@ -18,8 +18,6 @@ Every crate of the workspace has one version, and one release publishes every to
 - `lextree toc` and `lextree apply` place a Paragraphe between the Sous-section and the Article, so it holds the
   articles that follow it, as in the Congolese codes. A Paragraphe used to open inside the previous article, and its
   own articles were left beside it. A Paragraphe title is now read like a division title.
-
-## 0.12.0 - 2026-12-02
 
 - `lextree toc` proposes an editable table of contents from recognized French legal headings. `lextree apply`
   checks the reviewed outline against the Working Text and builds a unit tree that preserves every byte of that text.
