@@ -1,26 +1,30 @@
 #!/usr/bin/env python3
 """Benchmark lexcite and compare the result with the saved baseline.
 
-usage: python3 scripts/benchmark.py [--bin ../../target/release/lexcite] [--update-baseline] [--no-gate]
+usage: python3 scripts/benchmark.py --corpus DIR [--bin ../../target/release/lexcite] [--update-baseline] [--no-gate]
+
+The corpus is not part of this repository. DIR (or the LEXCITE_CORPUS variable) holds works.csv,
+work_relations.csv, citations.v1.jsonl, gold/v1/*.jsonl and baseline.json.
 
 Measures, with the release binary:
   extraction   gold title records (tests/data/edge_cases.v1.jsonl, plus every record
-               of gold/v1/*.jsonl whose review_status is reviewed or adjudicated),
+               of the corpus gold/v1/*.jsonl whose review_status is reviewed or adjudicated),
                scored field by field with scripts/compare.py
-  citations    gold citation records (tests/data/citations.v1.jsonl), scored with
+  citations    gold citation records (the corpus citations.v1.jsonl), scored with
                scripts/compare_citations.py
-  corpus       dataset/works.csv: families, sufficiency, flags, subjects, schema validity,
+  corpus       the corpus works.csv: families, sufficiency, flags, subjects, schema validity,
                shared identity keys, corpus dates that differ from the title
   relations    citations found in the corpus titles, resolved against the corpus,
-               compared with dataset/work_relations.csv
+               compared with the corpus work_relations.csv
   speed        best of three runs of `parse` over the corpus
 
 Writes benchmarks/latest.json and prints each metric beside the baseline
-(benchmarks/baseline.json). The run fails (exit 1) when a quality metric
+(the corpus baseline.json). The run fails (exit 1) when a quality metric
 falls below the baseline or a record breaks the schema; --no-gate only reports.
 --update-baseline saves this run as the new baseline.
 """
 import argparse
+import os
 import collections
 import csv
 import importlib.util
@@ -65,10 +69,10 @@ def load(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
-def extraction(binary):
+def extraction(binary, corpus_dir):
     compare = module("compare")
     gold = load(ROOT / "tests/data/edge_cases.v1.jsonl")
-    for path in sorted((ROOT / "gold").glob("*/*.jsonl")):
+    for path in sorted((corpus_dir / "gold").glob("*/*.jsonl")):
         gold += [
             r for r in load(path)
             if "acts" in r and r.get("annotation", {}).get("review_status") in ("reviewed", "adjudicated")
@@ -89,9 +93,9 @@ def extraction(binary):
     }
 
 
-def citations(binary):
+def citations(binary, corpus_dir):
     cc = module("compare_citations")
-    gold = load(ROOT / "tests/data/citations.v1.jsonl")
+    gold = load(corpus_dir / "citations.v1.jsonl")
     pred = run(binary, ["cite"], "\n".join(r["text"] for r in gold) + "\n")
     totals, diffs = cc.score(gold, pred)
     s = cc.summary(totals["all"])
@@ -185,11 +189,16 @@ def flatten(d, prefix=""):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", default=str(ROOT.parent.parent / "target/release/lexcite"))
-    ap.add_argument("--works", default=str(ROOT / "dataset/works.csv"))
-    ap.add_argument("--relations", default=str(ROOT / "dataset/work_relations.csv"))
+    ap.add_argument("--corpus", default=os.environ.get("LEXCITE_CORPUS"))
     ap.add_argument("--update-baseline", action="store_true")
     ap.add_argument("--no-gate", action="store_true")
     a = ap.parse_args()
+    if not a.corpus or not Path(a.corpus).is_dir():
+        print("no corpus: pass --corpus DIR or set LEXCITE_CORPUS (the corpus is not part of this repository)", file=sys.stderr)
+        return 2
+    corpus_dir = Path(a.corpus)
+    a.works = str(corpus_dir / "works.csv")
+    a.relations = str(corpus_dir / "work_relations.csv")
     if not Path(a.bin).exists():
         print(f"no binary at {a.bin}; run `cargo build --release` first", file=sys.stderr)
         return 2
@@ -197,8 +206,8 @@ def main():
     version = subprocess.run([a.bin, "--version"], capture_output=True, text=True).stdout.strip()
     result = {
         "binary": version,
-        "extraction": extraction(a.bin),
-        "citations": citations(a.bin),
+        "extraction": extraction(a.bin, corpus_dir),
+        "citations": citations(a.bin, corpus_dir),
         "corpus": corpus(a.bin, a.works),
         "relations": relations(a.bin, a.works, a.relations),
         "speed": speed(a.bin, a.works),
@@ -207,7 +216,7 @@ def main():
     out_dir.mkdir(exist_ok=True)
     (out_dir / "latest.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    base_path = out_dir / "baseline.json"
+    base_path = corpus_dir / "baseline.json"
     base = json.loads(base_path.read_text(encoding="utf-8")) if base_path.exists() else {}
     cur, old = flatten(result), flatten(base)
     regressions = []

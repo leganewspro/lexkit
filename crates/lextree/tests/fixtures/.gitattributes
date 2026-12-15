@@ -1,2 +1,2 @@
-# Keep the CRLF line breaks of the legacy texts: the cleanup tests rely on them.
+# Keep the CRLF line breaks of the fixtures: they stand for the legacy texts, and the cleanup tests rely on them.
 *.md -text

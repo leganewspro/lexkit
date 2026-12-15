@@ -291,11 +291,8 @@ fn rejects_stale_or_invalid_review_edits() {
 }
 
 #[test]
-fn structures_a_real_budget_act_through_cleanup_and_recovers_every_byte() {
-    let text = clean(include_str!(
-        "fixtures/legislation/01A0024B27C8736DB8D78BE9A3138D76.md"
-    ))
-    .text;
+fn structures_a_budget_act_through_cleanup_and_recovers_every_byte() {
+    let text = clean(include_str!("fixtures/synthetic/budget-act.md")).text;
     let toc = extract(&text);
     let articles: Vec<_> = toc
         .entries

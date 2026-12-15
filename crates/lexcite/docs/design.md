@@ -14,7 +14,7 @@ and the platform's resolver refuses to guess when several Works fit. `WorkIndex`
 
 ## Glossary
 
-lexcite speaks the platform's language ([domain model](../../../../platform/docs/shared/domain-model.md)) in its code and
+lexcite speaks the platform's language (its domain model) in its code and
 in its own outputs (`normalize`, `cite`). The annotation record keeps the specification's field names, because the
 schema fixes them; `record.rs` maps them with serde.
 
@@ -167,9 +167,6 @@ src/citation/           scan: finder, phrases, governance, scope
 src/index.rs            WorkIndex
 src/bin/lexcite/        the command line: main (commands), input (lines, CSV, JSONL), stats
 schema/                 the specification's JSON Schema
-tests/                  EC01 to EC20, gold title and citation records, corpus regressions
-scripts/                benchmark.py, compare.py, compare_citations.py, sample_gold.py, export-dataset.sh
-gold/v1/                calibration drafts and blind titles to annotate
-benchmarks/             baseline.json, the numbers the benchmark compares against
-dataset/                export of the platform corpus
+tests/                  EC01 to EC20, gold title records, corpus regressions
+scripts/                benchmark.py, compare.py, compare_citations.py, sample_gold.py (they read the corpus, which is not in this repository)
 ```

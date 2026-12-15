@@ -1,6 +1,6 @@
 # Checks every push to main and every pull request: formatting, lints and the tests of every crate of the workspace.
 # A change to the shared lexkit crate can break both tools, so every crate is tested whatever the change touches.
-# The benchmark gates (`make lexcite.benchmark`) and the cleanup parity check (`crates/lextree/scripts/parity.sh`) run locally.
+# The benchmark gate (`make lexcite.benchmark`) needs the corpus, which is not in this repository, so it runs locally.
 name: CI
 
 on:

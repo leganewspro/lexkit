@@ -20,7 +20,7 @@ Each level 2 type names its parent. The catalogue includes `decret-en-conseil-d-
 printf '%s\n' 'Loi de finances rectificative n°21/028' | lexcite types
 printf '%s\n' 'Vu l’Ordonnance - loi n°011/2012' | lexcite types --mentions
 printf '%s\n' 'Ordonnance n° 1' | lexcite types --context case-law
-lexcite types -i crates/lexcite/dataset/works.csv
+lexcite types -i "$LEXCITE_CORPUS/works.csv"
 ```
 
 Each output line carries the parser version and the SHA-256 of the assembled bundle. Mentions carry their original text

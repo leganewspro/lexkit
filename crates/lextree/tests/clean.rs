@@ -1,9 +1,12 @@
 //! The cleanup gives what the platform's PHP pipeline gave.
 //!
 //! `data/clean_cases.v1.jsonl` holds the cases of the platform's `TextCleanupPipelineTest`, exported from its data
-//! providers. `fixtures/` holds the platform's real legacy texts (CRLF kept, see `.gitattributes`), and
-//! `data/clean_fixtures.v1.jsonl` the Working Text and counts the PHP pipeline wrote for each. The other tests are the
-//! platform's single tests, rewritten.
+//! providers. `fixtures/synthetic/` holds made-up texts in the shape of the legacy texts (CRLF kept, see
+//! `.gitattributes`) that together fire every rule the legacy texts fire, and `data/synthetic_fixtures.v1.jsonl` the
+//! Working Text and counts lextree writes for each, as a regression check. The platform's own legacy texts are not
+//! part of this repository: set `LEXTREE_FIXTURES` to a directory holding them and their
+//! `clean_fixtures.v1.jsonl` (written by the PHP pipeline) to check them too. The other tests are the platform's
+//! single tests, rewritten.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -54,13 +57,30 @@ struct Fixture {
     counts: BTreeMap<String, u64>,
 }
 
+/// The fixtures in this repository, then those of `LEXTREE_FIXTURES` when it is set, each with its source text.
+fn fixtures() -> Vec<(Fixture, String)> {
+    let mut dirs = vec![(data("fixtures"), data("data/synthetic_fixtures.v1.jsonl"))];
+    if let Some(dir) = std::env::var_os("LEXTREE_FIXTURES") {
+        let dir = PathBuf::from(dir);
+        let list = dir.join("clean_fixtures.v1.jsonl");
+        dirs.push((dir, list));
+    }
+    let mut all = Vec::new();
+    for (dir, list) in dirs {
+        for line in fs::read_to_string(&list).unwrap().lines() {
+            let fixture: Fixture = serde_json::from_str(line).unwrap();
+            let source = fs::read_to_string(dir.join(&fixture.name)).unwrap();
+            all.push((fixture, source));
+        }
+    }
+    all
+}
+
 #[test]
-fn the_platform_fixtures_give_the_same_working_text_and_counts() {
-    let expected = fs::read_to_string(data("data/clean_fixtures.v1.jsonl")).unwrap();
-    let mut seen = 0;
-    for line in expected.lines() {
-        let fixture: Fixture = serde_json::from_str(line).unwrap();
-        let source = fs::read_to_string(data("fixtures").join(&fixture.name)).unwrap();
+fn the_fixtures_give_the_same_working_text_and_counts() {
+    let fixtures = fixtures();
+    assert!(fixtures.len() >= 3);
+    for (fixture, source) in fixtures {
         let cleaned = clean(&source);
         assert_eq!(cleaned.text, fixture.text, "{}", fixture.name);
         let counts: BTreeMap<String, u64> = cleaned
@@ -70,19 +90,12 @@ fn the_platform_fixtures_give_the_same_working_text_and_counts() {
             .map(|(r, n)| (r.code().to_string(), n))
             .collect();
         assert_eq!(counts, fixture.counts, "{}", fixture.name);
-        seen += 1;
     }
-    assert_eq!(seen, 35);
 }
 
 #[test]
 fn a_real_text_leaves_no_noise_and_settles() {
-    for line in fs::read_to_string(data("data/clean_fixtures.v1.jsonl"))
-        .unwrap()
-        .lines()
-    {
-        let fixture: Fixture = serde_json::from_str(line).unwrap();
-        let source = fs::read_to_string(data("fixtures").join(&fixture.name)).unwrap();
+    for (fixture, source) in fixtures() {
         let cleaned = clean(&source);
         assert!(!cleaned.text.is_empty(), "{}", fixture.name);
         let noise: Vec<_> = residue(&cleaned.text)

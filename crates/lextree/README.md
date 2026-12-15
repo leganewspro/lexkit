@@ -75,8 +75,7 @@ An empty outline returns the entire text in the Body.
 
 ```bash
 make build       # build the release binary
-make test        # unit tests, the platform's cases and fixtures, the command line
-make parity      # compare with the platform's PHP pipeline on the dev database (needs the platform checkout and Docker)
+make test        # unit tests, the platform's cases, the fixtures, the command line (LEXTREE_FIXTURES adds more)
 make entities    # regenerate the HTML entity table from PHP
 ```
 

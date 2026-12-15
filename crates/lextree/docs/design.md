@@ -34,12 +34,14 @@ for the same source.
 - Most rules are the platform's regular expressions, compiled with `fancy-regex` because they use lookarounds. A pattern
   that ran without PHP's `u` flag reads `\s`, `\d` and `\b` as ASCII classes, and is written out that way here.
 - The whitespace rules (B3, B4, B4a) are scans instead of patterns: their lookarounds on fancy-regex's backtracking engine
-  cost seven seconds on the corpus. Each scan gives the matches the pattern gave, and the parity check proves it.
+  cost seven seconds on the corpus. Each scan gives the matches the pattern gave, and the parity check against the platform proved it.
 - The PHP functions whose behaviour a rule depends on (`trim` without a character list, `mb_strimwidth`, `(int)`) are in
   `clean::php`. The entity table is generated from PHP's own `html_entity_decode` (`scripts/gen_entities.php`).
 - `tests/clean.rs` runs the platform's `TextCleanupPipelineTest` cases (exported to `tests/data/clean_cases.v1.jsonl`) and
-  its 35 legacy fixtures with the Working Text and counts PHP wrote for each. `scripts/parity.sh` compares the command
-  with the PHP pipeline on every stored text of the dev database: 5,327 texts, no difference in text, counts or samples.
+  made-up fixtures in the shape of the legacy texts (`tests/fixtures/synthetic/`) that fire every rule the legacy texts
+  fire, with the Working Text and counts lextree writes for each. The platform's 35 legacy texts are not part of this
+  repository; `LEXTREE_FIXTURES` runs them too. A parity check on the platform compared the command with the PHP
+  pipeline on 5,327 stored texts: no difference in text, counts or samples.
 
 A change to a rule from now on is made here, raises `RULES_VERSION`, and updates the expected files with the reason.
 
@@ -79,10 +81,9 @@ fragment itself was joined to the line before it: a sentence does not end on a b
 before a list or enumeration line (« a) », « 1° », « - », indented or not) also counts as ended, since it introduces
 the list even when the extraction lost its colon.
 
-The platform's PHP pipeline has no B6, so its stored Working Texts are rules version 1. In the legacy fixtures, B6
-joins 53 lines in three CCJA decisions, all inside a sentence, and `data/clean_fixtures.v1.jsonl` holds those texts
-and counts. The platform test cases are unchanged. `scripts/parity.sh` compares with the PHP pipeline and now differs
-by B6 exactly.
+The platform's PHP pipeline has no B6, so its stored Working Texts are rules version 1. In the platform's legacy texts,
+B6 joins 53 lines in three CCJA decisions, all inside a sentence. The platform test cases are unchanged, and the parity
+check with the PHP pipeline differs by B6 exactly.
 
 ## Table of contents
 

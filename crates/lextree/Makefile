@@ -1,15 +1,12 @@
 BIN := ../../target/release/lextree
 
-.PHONY: build test parity entities
+.PHONY: build test entities
 
 build:            ## Build the release binary of lextree
 	cargo build --release -p lextree
 
-test:             ## Run the unit tests, the platform's cases and fixtures and the command line tests
+test:             ## Run the unit tests, the platform's cases, the fixtures and the command line tests (LEXTREE_FIXTURES adds more)
 	cargo test -p lextree
-
-parity:           ## Compare lextree clean with the platform's PHP pipeline on every stored text of the dev database
-	sh scripts/parity.sh
 
 entities:         ## Regenerate src/clean/entities.rs from PHP's html_entity_decode
 	curl -sfL https://html.spec.whatwg.org/entities.json -o /tmp/lextree-entities.json

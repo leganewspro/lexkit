@@ -1,13 +1,16 @@
 BIN := ../../target/release/lexcite
-WORKS := dataset/works.csv
+# The corpus is not part of this repository: set LEXCITE_CORPUS to a directory holding works.csv,
+# work_relations.csv, citations.v1.jsonl, gold/v1/ and baseline.json for parse, normalize, cite, benchmark and sample.
+CORPUS ?= $(LEXCITE_CORPUS)
+WORKS := $(CORPUS)/works.csv
 OUT := out
 
-.PHONY: build test parse normalize cite benchmark baseline sample dataset clean
+.PHONY: build test parse normalize cite benchmark baseline sample clean
 
 build:            ## Build the release binary of lexcite
 	cargo build --release -p lexcite
 
-test:             ## Run the unit tests, edge cases and gold records
+test:             ## Run the unit tests and edge cases
 	cargo test -p lexcite
 
 parse: build      ## Annotate every corpus title (out/records.jsonl)
@@ -23,16 +26,13 @@ cite: build       ## Citations in every title, resolved against the corpus (out/
 	$(BIN) cite --title -i $(WORKS) --index $(WORKS) > $(OUT)/citations.jsonl
 
 benchmark: build  ## Score against gold records and the saved baseline
-	python3 scripts/benchmark.py
+	python3 scripts/benchmark.py --corpus "$(CORPUS)"
 
 baseline: build   ## Save this run as the new baseline
-	python3 scripts/benchmark.py --update-baseline
+	python3 scripts/benchmark.py --corpus "$(CORPUS)" --update-baseline
 
-sample: build     ## Draw the 400-title calibration set into gold/v1 (overwrites drafts)
-	python3 scripts/sample_gold.py
-
-dataset:          ## Refresh the corpus snapshot used by tests and benchmarks
-	sh scripts/export-dataset.sh
+sample: build     ## Draw the 400-title calibration set into the corpus gold/v1 (overwrites drafts)
+	LEXCITE_CORPUS="$(CORPUS)" python3 scripts/sample_gold.py
 
 clean:            ## Remove build output and generated files
 	cargo clean -p lexcite

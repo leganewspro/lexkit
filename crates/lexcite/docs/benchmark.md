@@ -4,28 +4,31 @@ Four measures, one command. Build the release binary, then run the benchmark fro
 
 ```sh
 cargo build --release
-python3 scripts/benchmark.py
+python3 scripts/benchmark.py --corpus "$LEXCITE_CORPUS"
 ```
+
+The corpus directory is not part of this repository; it holds `works.csv`, `work_relations.csv`, `citations.v1.jsonl`,
+`gold/v1/` and `baseline.json`.
 
 It prints each metric beside the saved baseline, writes `benchmarks/latest.json`, and exits with 1 when a quality
 metric falls below the baseline or a corpus record breaks the schema. Install `jsonschema` to enable the schema check;
 without it the check is skipped and the run says so. After an intended change, save the new numbers:
 
 ```sh
-python3 scripts/benchmark.py --update-baseline
+python3 scripts/benchmark.py --corpus "$LEXCITE_CORPUS" --update-baseline
 ```
 
-Commit `benchmarks/baseline.json` with the change that moved it, so the diff shows what the change did.
+Save the corpus `baseline.json` with the change that moved it, so the diff shows what the change did.
 
 ## What is measured
 
 | Section | Data | Question it answers |
 | --- | --- | --- |
-| `extraction` | `tests/data/edge_cases.v1.jsonl` and reviewed records of `gold/v1/` | Does `parse` give the record an annotator would? |
-| `citations` | `tests/data/citations.v1.jsonl` | Does `cite` find the acts a statement names, and the relation to each? |
-| `corpus` | `dataset/works.csv` | How much of the corpus is read, and is every record valid? |
-| `relations` | `dataset/works.csv`, `dataset/work_relations.csv` | Which cited acts resolve to a Work, and how many platform relations a title also states? |
-| `speed` | `dataset/works.csv` | Best of three `parse` runs over the corpus, process start included |
+| `extraction` | `tests/data/edge_cases.v1.jsonl` and reviewed records of the corpus `gold/v1/` | Does `parse` give the record an annotator would? |
+| `citations` | the corpus `citations.v1.jsonl` | Does `cite` find the acts a statement names, and the relation to each? |
+| `corpus` | the corpus `works.csv` | How much of the corpus is read, and is every record valid? |
+| `relations` | the corpus `works.csv` and `work_relations.csv` | Which cited acts resolve to a Work, and how many platform relations a title also states? |
+| `speed` | the corpus `works.csv` | Best of three `parse` runs over the corpus, process start included |
 
 Only `extraction` and `citations` compare with hand-checked answers. `corpus` and `relations` have no ground truth:
 they catch regressions and show where to work next, not whether a value is right.
@@ -41,10 +44,10 @@ Speed is reported, never gated.
 section 7 is drawn by:
 
 ```sh
-python3 scripts/sample_gold.py
+LEXCITE_CORPUS=/path/to/corpus python3 scripts/sample_gold.py
 ```
 
-It writes `gold/v1/`:
+It writes the corpus `gold/v1/`:
 
 - `drafts.jsonl`: 360 parser records, `review_status: draft`, with the stratum and the Work id in `annotation.notes`.
 - `blind.jsonl`: 40 titles (10%) with no pre-fill, the anchoring check of section 7.
@@ -62,9 +65,9 @@ To annotate:
 2. Set `annotation.review_status` to `reviewed`, or `adjudicated` after a second decision, and replace the notes with
    the reason for any non-obvious choice.
 3. Annotate the titles of `blind.jsonl` from scratch, in a new file of full records in the same directory
-   (`gold/v1/blind.annotated.jsonl`), with the same review status rule.
+   (`blind.annotated.jsonl`), with the same review status rule.
 
-The benchmark reads every record of `gold/v1/*.jsonl` that is `reviewed` or `adjudicated`, so the extraction score
+The benchmark reads every record of the corpus `gold/v1/*.jsonl` that is `reviewed` or `adjudicated`, so the extraction score
 grows with the annotation. Do not re-run `sample_gold.py` over annotated files: it overwrites `drafts.jsonl` and
 `blind.jsonl`.
 
@@ -72,19 +75,19 @@ Agreement between two annotators (Cohen's kappa, section 7) is not computed yet.
 
 ## Citation gold set
 
-`tests/data/citations.v1.jsonl` holds 58 statements. 42 are drawn from the expression units of the platform's dev
+The corpus `citations.v1.jsonl` holds 58 statements. 42 are drawn from the expression units of the platform's dev
 database, in seven categories: simple visas, visas of joint acts, visas with « telle que modifiée », visas of acts
 without a number, outgoing statements (« Sont abrogées … »), incoming statements (« Modifié par … ») and statements
 with a scope. 16 come from an interministerial arrêté of 30 September 2026 (`decree-visa`, `decree-body`): its visas,
 including three international instruments, and the statements that cite the OHADA Uniform Act by name.
 Each record lists the citations a reader finds, with span, Work Type, numbers, day and the relation to this text under
-the platform's [relation induction](../../../../platform/docs/api/relation-induction.md) rules. The records are drafts
+the platform's relation induction rules. The records are drafts
 checked by Claude; a human must confirm them like any other gold record. Score one run by hand with:
 
 ```sh
-python3 -c 'import json; [print(json.loads(l)["text"]) for l in open("tests/data/citations.v1.jsonl")]' \
+python3 -c 'import json, os; [print(json.loads(l)["text"]) for l in open(os.environ["LEXCITE_CORPUS"] + "/citations.v1.jsonl")]' \
   | target/release/lexcite cite > pred.jsonl
-python3 scripts/compare_citations.py tests/data/citations.v1.jsonl pred.jsonl
+python3 scripts/compare_citations.py "$LEXCITE_CORPUS/citations.v1.jsonl" pred.jsonl
 ```
 
 A predicted citation matches a gold one when their spans overlap. The report gives precision, recall and F1 of
@@ -112,7 +115,7 @@ the gold set with new statements before reading the score as accuracy.
 
 ## Results on the corpus
 
-Measured on `dataset/works.csv` with the release build, which parses the 5,306 titles in about 0.36 s, process start
+Measured on the corpus `works.csv` with the release build, which parses the 5,306 titles in about 0.36 s, process start
 included.
 
 - Every record validates against `schema/annotation.schema.v1.json`.
@@ -146,7 +149,7 @@ included.
 - The relation catalogue keeps the platform's phrases. One platform pattern, `compl[èe]tent?`, never matches
   « complète » alone; this crate uses `complete(?:nt)?`.
 
-## Known gaps from the platform's labelled sample (LEX-07)
+## Known gaps from the platform's labelled sample
 
 The platform drew 200 citation findings from 5,306 stored texts and an editor labelled them (typed relation 25 of 40 correct, partial relation 14 of 25, visa 49 of 54,
 plain citation 72 of 78). The citations were nearly always right; the relation was wrong in three patterns, which the gold set does not cover yet:
@@ -160,4 +163,4 @@ plain citation 72 of 78). The citations were nearly always right; the relation w
 3. **The wrong effect on a list of articles.** « modifie et complète les articles 6, 8, 14… de l'ordonnance-loi 10-001 » gives `partially-repeals` through « est supprimé »
    in the next sentence, where `partially-amends` is right.
 
-Each of the 25 wrong relations is a candidate gold record, with the editor's note where one was written (the platform's labelled sample `docs/shared/citation-labels.csv`, kept in the platform's git history).
+Each of the 25 wrong relations is a candidate gold record, with the editor's note where one was written.

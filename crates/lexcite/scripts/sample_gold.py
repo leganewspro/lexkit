@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the calibration gold set of Annotation Specification v1, section 7.
 
-usage: python3 scripts/sample_gold.py [--works dataset/works.csv] [--bin ../../target/release/lexcite]
-                                      [--out gold/v1] [--seed 20261111] [--blind 0.10]
+usage: python3 scripts/sample_gold.py [--works $LEXCITE_CORPUS/works.csv] [--bin ../../target/release/lexcite]
+                                      [--out $LEXCITE_CORPUS/gold/v1] [--seed 20261111] [--blind 0.10]
 
 Strata (section 7): legislation 90, administrative 100, judicial 70 (CCJA and
 Cour constitutionnelle in similar numbers), agreement 40, unnumbered and other
@@ -21,6 +21,7 @@ The strata come from the parser's own reading, so a misread title can land in
 the wrong stratum. Annotators fix the record; the stratum stays as drawn.
 """
 import argparse
+import os
 import csv
 import json
 import random
@@ -89,9 +90,9 @@ def draw(rng, pool, quota, groups):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--works", default="dataset/works.csv")
+    ap.add_argument("--works", default=os.path.join(os.environ.get("LEXCITE_CORPUS", "corpus"), "works.csv"))
     ap.add_argument("--bin", default="../../target/release/lexcite")
-    ap.add_argument("--out", default="gold/v1")
+    ap.add_argument("--out", default=os.path.join(os.environ.get("LEXCITE_CORPUS", "corpus"), "gold", "v1"))
     ap.add_argument("--seed", type=int, default=20261111)
     ap.add_argument("--blind", type=float, default=0.10)
     a = ap.parse_args()

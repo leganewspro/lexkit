@@ -4,10 +4,10 @@
 line. The input format follows the file extension or `--format lines|csv|jsonl`. `identify` reads JSONL from standard input.
 
 ```sh
-lexcite parse -i dataset/works.csv --stats > records.jsonl
-lexcite normalize -i dataset/works.csv > normalized.jsonl
-lexcite cite --title -i dataset/works.csv --index dataset/works.csv > citations.jsonl
-lexcite types -i dataset/works.csv > types.jsonl
+lexcite parse -i works.csv --stats > records.jsonl
+lexcite normalize -i works.csv > normalized.jsonl
+lexcite cite --title -i works.csv --index works.csv > citations.jsonl
+lexcite types -i works.csv > types.jsonl
 echo "Loi n° 26/017 du 30 juin 2026 modifiant la loi n°17/001 du 08 février 2017" | lexcite parse
 ```
 
@@ -116,10 +116,10 @@ a whole day:
 With `--index`, `resolved_work_id` is set when exactly one Work has one of the citation's keys; when none has, when exactly one has a loose key.
 A citation that fits several Works stays unresolved.
 
-## Dataset
+## Corpus
 
-`dataset/` holds a snapshot of the Leganews platform's corpus for tests and benchmarks, refreshed with
-`scripts/export-dataset.sh` (or `make dataset`). Lexcite's code and catalogues do not read it:
+The benchmarks run on a snapshot of the Leganews platform's corpus, which is not part of this repository (see
+`LEXCITE_CORPUS` in the README). Lexcite's code and catalogues do not read it. Its files are:
 
 | File | Rows | Content |
 | --- | --- | --- |

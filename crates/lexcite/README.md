@@ -1,4 +1,4 @@
-# Leganews Lexcite: Deterministic Citation Detection and Title Normalisation for Congolese Legal Texts
+# Lexcite: Deterministic Citation Detection and Title Normalisation for Congolese Legal Texts
 
 > Follow-up to [Automated Citation Detection in Congolese Legal Texts](https://ieeexplore.ieee.org/document/11299672) (ETNCC 2025)
 
@@ -16,7 +16,7 @@ reproduces the specification's eight gold records exactly, and on a 58-statement
 citations with no false one and the right relation for each; the three it misses are an act cited by name only. Most
 of that set guided development, so a 400-title stratified calibration set is drawn for human annotation to measure
 accuracy independently. Linking the citations found in titles yields 152 resolved references,
-107 of which are relations the platform did not hold yet.
+107 of which are relations the platform did not hold yet. The Leganews corpus these numbers come from is not part of this repository.
 
 ## How to cite the previous work
 
@@ -33,7 +33,7 @@ accuracy independently. Linking the citations found in titles yields 152 resolve
 
 ## Usage
 
-Requires Rust 1.99 or later. Python 3 runs the benchmark scripts, and Docker is needed only to export the dataset again.
+Requires Rust 1.99 or later. Python 3 runs the benchmark scripts.
 
 Run the commands from `crates/lexcite`, or from the repository root as `make lexcite.<task>`.
 
@@ -43,15 +43,12 @@ make build
 make test
 ```
 
-1. **Dataset**
+1. **Corpus**
 
-The corpus is exported from the Leganews platform database into `dataset/`: 5,306 titles, 3,436 known relations
-between them and 1,865 identified but unregistered acts. The export is already included; run it again after a platform
-import.
-
-```bash
-make dataset
-```
+The corpus tasks (`parse`, `normalize`, `cite`, `benchmark`, `baseline`, `sample`) read a corpus directory that is not
+part of this repository: set `LEXCITE_CORPUS` to a directory holding `works.csv` (columns `id`, `kind`, `type`,
+`title`, `date`, `jurisdiction`, `status`, `reference`), `work_relations.csv`, `citations.v1.jsonl`, `gold/v1/` and
+`baseline.json`. The commands themselves read any titles you give them.
 
 2. **Parsing**
 
@@ -71,16 +68,16 @@ The benchmark scores extraction and citation detection against hand-checked reco
 fails when a number falls below the saved baseline.
 
 ```bash
-make benchmark   # compare with benchmarks/baseline.json
+make benchmark   # compare with the corpus baseline.json
 make baseline    # save this run as the new baseline
-make sample      # draw the 400-title calibration set into gold/v1 for annotators
+make sample      # draw the 400-title calibration set into the corpus gold/v1 for annotators
 ```
 
 4. **Tasks**
 
 ```bash
 make build       # build the release binary
-make test        # unit tests, specification edge cases, gold records
+make test        # unit tests and specification edge cases
 make clean       # remove build output and generated files
 ```
 
@@ -90,4 +87,4 @@ make clean       # remove build output and generated files
 - [Design](docs/design.md): how the parser is organised and the decisions behind it
 - [Benchmark](docs/benchmark.md): what is measured, how to annotate, results and known gaps
 - [Lexicon](docs/lexicon.md): how to add a Work Type, an operator or a word, and how the tests check it
-- [Release](../../docs/release.md): how a release of the workspace is cut and how the platform installs it
+- [Release](../../docs/release.md): how a release of the workspace is cut

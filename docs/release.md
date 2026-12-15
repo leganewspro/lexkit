@@ -12,7 +12,7 @@ changes.
 ## Cut a release
 
 1. Set `version` in `[workspace.package]`, move the notes of `CHANGELOG.md` under `## X.Y.Z - date`, and run `make test`,
-   `make lexcite.benchmark` and, when the cleanup changed, `crates/lextree/scripts/parity.sh`.
+   `make lexcite.benchmark` (with `LEXCITE_CORPUS` set) and, when the cleanup changed, the parity check against the platform.
 2. Raise a tool's output schema when a field of its output is removed, renamed or changes meaning: `OUTPUT_SCHEMA_VERSION` in
    `crates/lexcite/src/lib.rs` for `normalize`, `cite` and `identify`, and in `crates/lextree/src/lib.rs` for `clean`. lextree's `toc` output and
    the outline `apply` reads have their own version, `SCHEMA_VERSION` in `crates/lextree/src/toc.rs`, and so does the unit tree `apply` writes,
@@ -24,21 +24,9 @@ changes.
 A release that changes only one tool still gives the other a new version number with the same output. The platform checks a tool's output schema,
 not its version, so it builds with that release unchanged.
 
-## Use it in the platform
+## Use it from another program
 
-The platform images download the latest release when they are built, so a release that keeps the output compatible needs no change in the platform. The
-platform pins the contract, not the version: the image build runs `lexcite normalize` and fails when `schema_version` is not the one the platform reads
-(`LEXCITE_SCHEMA_VERSION` in `api/Dockerfile.prod` and `api/Dockerfile.dev`, and `LexciteOutputDecoder::SCHEMA_VERSION`). The installer picks the
-asset `lexcite-<tag>-<target>.tar.gz` by name, so the lextree tarballs in the same release do not disturb it.
-
-When a release raises lexcite's `OUTPUT_SCHEMA_VERSION`, the platform images stop building until the platform reads the new schema. In one commit, change:
-
-- `LexciteOutputDecoder::SCHEMA_VERSION` and the two `LEXCITE_SCHEMA_VERSION` arguments, which a test keeps equal;
-- the PHP objects that mirror the output (generated from, or checked against, `crates/lexcite/schema/output/*.json`).
-
-A release that adds a field to the output changes nothing in the platform.
-
-lextree works the same way. The image build runs `lextree clean` and fails when `schema_version` or `rules_version` is not the one the platform
-reads (`LEXTREE_SCHEMA_VERSION` and `LEXTREE_RULES_VERSION`, `LextreeOutputDecoder::SCHEMA_VERSION` and `CleanupRule::CATALOGUE_VERSION`). A
-release that raises `RULES_VERSION` therefore needs the platform change in the same window: the new rule codes in `CleanupRule` and their labels,
-and both version arguments. Release lexkit first, then merge the platform change, since the platform build reads the latest release.
+Pin a tool's output contract, not its version: run the binary once at build time and check that `schema_version` (and,
+for `lextree clean`, `rules_version`) is the one your code reads. A release that only adds a field to the output
+changes nothing for you. A release that raises a schema or rules version needs your reader updated in the same
+window. Each tarball is named `<tool>-<tag>-<target>.tar.gz`, so pick the asset of the tool you need by name.
